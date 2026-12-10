@@ -21,6 +21,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Share
@@ -31,6 +33,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -66,6 +69,8 @@ fun CashCounterScreen(
     onUpdateCashCount: (CashCountEntity) -> Unit,
     onResetNotes: () -> Unit,
     onSendBossWhatsApp: () -> Unit,
+    onShareBossPdfWhatsApp: () -> Unit,
+    onPrintBossA4: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val summary = uiState.dailySummary
@@ -218,6 +223,83 @@ fun CashCounterScreen(
                             color = badgeFg.copy(alpha = 0.9f)
                         )
                     }
+                }
+            }
+        }
+
+        // Detailed Boss Settlement & Expenses Breakdown Box (right above physical note inputs)
+        item {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("boss_breakdown_card"),
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "মালিকের পূর্ণ হিসাব ও খরচের বিবরণ",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    HorizontalDivider()
+                    BossBreakdownRow(
+                        label = "আজকের মোট ক্যাশ আদায় (বিল + পুরনো বাকি)",
+                        value = Formatters.rupee(summary.totalCashInHand),
+                        valueColor = ledgerColors.matchedGreen
+                    )
+                    BossBreakdownRow(
+                        label = "আজকের মোট অনলাইন / UPI জমা",
+                        value = Formatters.rupee(summary.totalOnlineUpi),
+                        valueColor = ledgerColors.onlineBlue
+                    )
+                    BossBreakdownRow(
+                        label = "মোট খরচ বাদ (টিফিন, তেল ও অন্যান্য)",
+                        value = "- ${Formatters.rupee(summary.totalExpenses)}",
+                        valueColor = ledgerColors.warningOrange
+                    )
+                    if (uiState.dailyExpenses.isNotEmpty()) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = ledgerColors.warningOrangeBg.copy(alpha = 0.65f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                uiState.dailyExpenses.forEach { exp ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        val noteSuffix = if (exp.note.isNotBlank()) " (${exp.note})" else ""
+                                        Text(
+                                            text = "• ${exp.category}$noteSuffix",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        Text(
+                                            text = Formatters.rupee(exp.amount),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = ledgerColors.warningOrange
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    HorizontalDivider()
+                    BossBreakdownRow(
+                        label = "মালিককে দেওয়ার নিট ক্যাশ",
+                        value = Formatters.rupee(summary.netCashToHandover),
+                        valueColor = MaterialTheme.colorScheme.primary,
+                        bold = true
+                    )
                 }
             }
         }
@@ -379,26 +461,88 @@ fun CashCounterScreen(
             }
         }
 
-        // Boss WhatsApp Settlement Button
+        // Boss A4 PDF Share, Print & WhatsApp Settlement Actions
         item {
-            Button(
-                onClick = onSendBossWhatsApp,
-                colors = ButtonDefaults.buttonColors(containerColor = ledgerColors.whatsappGreen),
-                shape = RoundedCornerShape(16.dp),
-                contentPadding = PaddingValues(vertical = 15.dp, horizontal = 16.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("boss_whatsapp_button")
-            ) {
-                Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(20.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "মালিককে নোটের হিসাবসহ WhatsApp পাঠান",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold
-                )
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(
+                    onClick = onShareBossPdfWhatsApp,
+                    colors = ButtonDefaults.buttonColors(containerColor = ledgerColors.whatsappGreen),
+                    shape = RoundedCornerShape(16.dp),
+                    contentPadding = PaddingValues(vertical = 15.dp, horizontal = 16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("boss_pdf_whatsapp_button")
+                ) {
+                    Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "মালিকের A4 PDF ফাইল শেয়ার করুন (WhatsApp)",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onPrintBossA4,
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(vertical = 13.dp, horizontal = 10.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("boss_print_a4_button")
+                    ) {
+                        Icon(Icons.Default.Print, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("A4 প্রিন্ট", style = MaterialTheme.typography.labelLarge)
+                    }
+
+                    Button(
+                        onClick = onSendBossWhatsApp,
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(vertical = 13.dp, horizontal = 10.dp),
+                        modifier = Modifier
+                            .weight(1.3f)
+                            .testTag("boss_whatsapp_button")
+                    ) {
+                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("মালিককে রিপোর্ট (WhatsApp)", style = MaterialTheme.typography.labelLarge)
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun BossBreakdownRow(
+    label: String,
+    value: String,
+    valueColor: Color,
+    bold: Boolean = false
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = if (bold) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodySmall,
+            fontWeight = if (bold) FontWeight.Bold else FontWeight.Medium,
+            color = if (bold) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = value,
+            style = if (bold) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = valueColor
+        )
     }
 }
 

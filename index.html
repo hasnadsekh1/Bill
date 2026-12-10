@@ -80,10 +80,9 @@
       background: var(--green);
       display: inline-block;
     }
-    .header-actions { display: flex; gap: 6px; align-items: center; }
     .icon-btn {
       min-width: 42px;
-      height: 42px;
+      height: 40px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -92,21 +91,19 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 16px;
+      font-size: 13px;
       font-weight: 700;
       padding: 0 10px;
       font-family: var(--font);
     }
     .icon-btn:active { transform: scale(0.96); }
 
-    /* Container */
-    .container {
+    /* Global Top Date Bar */
+    .top-date-wrap {
       max-width: 680px;
-      margin: 0 auto;
-      padding: 12px 14px 24px;
+      margin: 10px auto 0;
+      padding: 0 14px;
     }
-
-    /* Date Bar */
     .date-bar {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -116,7 +113,6 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-bottom: 12px;
     }
     .date-bar button {
       min-width: 40px;
@@ -136,6 +132,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
     .date-input {
       border: 1px solid var(--border);
@@ -154,6 +151,20 @@
       font-size: 12px !important;
       min-width: auto !important;
       height: auto !important;
+    }
+    .autosave-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 10px 14px 24px;
     }
 
     /* Hero Summary Card */
@@ -222,19 +233,8 @@
       border-radius: 15px;
       padding: 11px 12px;
     }
-    .metric-title {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .metric-value {
-      font-size: 20px;
-      font-weight: 800;
-      margin-top: 4px;
-    }
+    .metric-title { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .metric-value { font-size: 20px; font-weight: 800; margin-top: 4px; }
     .metric-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .c-green { color: var(--green); }
     .c-orange { color: var(--orange); }
@@ -243,7 +243,7 @@
     .c-primary { color: var(--primary); }
 
     /* Buttons */
-    .btn-row { display: flex; gap: 10px; margin-bottom: 14px; }
+    .btn-row { display: flex; gap: 10px; margin-bottom: 12px; }
     .btn {
       border: none;
       border-radius: 13px;
@@ -273,11 +273,10 @@
       border: 1.5px solid var(--border);
     }
     .btn-wa { background: var(--wa); color: #fff; }
-    .btn-red { background: var(--red); color: #fff; }
     .btn-sm { padding: 8px 10px; font-size: 12px; min-height: 38px; border-radius: 10px; }
     .btn-full { width: 100%; }
 
-    /* Cards & Lists */
+    /* Cards */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -293,12 +292,7 @@
     }
     .section-title { font-size: 16px; font-weight: 800; margin: 0; }
     .pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-    .pill {
-      padding: 4px 8px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
-    }
+    .pill { padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; }
     .pill-green { background: var(--green-bg); color: var(--green); }
     .pill-blue { background: var(--blue-bg); color: var(--blue); }
     .pill-orange { background: var(--orange-bg); color: var(--orange); }
@@ -315,6 +309,43 @@
     }
     .card-actions .btn { flex: 1; min-width: 72px; }
 
+    /* Boss Breakdown Box */
+    .breakdown-box {
+      background: var(--surface);
+      border: 1.5px solid rgba(15, 92, 68, 0.35);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--surface-soft);
+      font-size: 13.5px;
+      gap: 8px;
+    }
+    .breakdown-row:last-child { border-bottom: none; }
+    .breakdown-row.net {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--primary);
+      padding-top: 10px;
+    }
+    .exp-mini-list {
+      background: var(--orange-bg);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      font-size: 12px;
+    }
+    .exp-mini-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 2px 0;
+    }
+
     /* Form Controls */
     .field { margin-bottom: 10px; }
     .field label {
@@ -324,7 +355,7 @@
       color: var(--muted);
       margin-bottom: 4px;
     }
-    .input, select {
+    .input {
       width: 100%;
       padding: 10px 12px;
       border: 1.5px solid var(--border);
@@ -334,14 +365,10 @@
       background: var(--surface);
       color: var(--ink);
     }
-    .input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
+    .input:focus { outline: none; border-color: var(--primary); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: 0.8fr 1.1fr 1.1fr; gap: 8px; }
 
-    /* Chips */
     .chip-scroll {
       display: flex;
       gap: 6px;
@@ -363,7 +390,6 @@
     }
     .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Item Editor Row */
     .item-box {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -372,7 +398,7 @@
       margin-bottom: 8px;
     }
 
-    /* Cash Note Counter */
+    /* Cash Counter */
     .match-banner {
       border-radius: 15px;
       padding: 13px 14px;
@@ -460,10 +486,7 @@
       cursor: pointer;
     }
     .nav-btn .nav-ic { font-size: 19px; line-height: 1.1; }
-    .nav-btn.active {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
 
     /* Modals */
     .modal-backdrop {
@@ -479,7 +502,7 @@
     .modal-sheet {
       background: var(--surface);
       width: 100%;
-      max-width: 640px;
+      max-width: 680px;
       max-height: 92vh;
       overflow-y: auto;
       border-radius: 22px 22px 0 0;
@@ -514,19 +537,20 @@
     .receipt-table th {
       background: var(--primary);
       color: #fff;
-      padding: 7px 6px;
+      padding: 8px 6px;
       text-align: left;
+      border: 1px solid var(--primary);
     }
     .receipt-table td {
-      padding: 7px 6px;
-      border-bottom: 1px solid var(--border);
+      padding: 8px 6px;
+      border: 1px solid var(--border);
     }
     .num { text-align: right !important; white-space: nowrap; }
     .summary-row {
       display: flex;
       justify-content: space-between;
-      padding: 4px 0;
-      font-size: 13px;
+      padding: 5px 0;
+      font-size: 13.5px;
     }
     .summary-row.bold {
       font-weight: 800;
@@ -560,23 +584,108 @@
       max-width: 90%;
       text-align: center;
     }
-
     .hidden { display: none !important; }
 
-    /* Print Styling for Clean Offline PDF/Receipt */
+    /* Dedicated Full-Page A4 Print Container */
+    #a4PrintArea { display: none; }
+
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
     @media print {
-      body { background: #fff; padding: 0; }
-      .app-header, .bottom-nav, .container, .no-print, .toast { display: none !important; }
-      #receiptModal {
-        position: static !important;
-        display: block !important;
+      html, body {
+        width: 210mm;
         background: #fff !important;
-      }
-      #receiptModal .modal-sheet {
-        max-height: none !important;
-        border-radius: 0 !important;
+        margin: 0 !important;
         padding: 0 !important;
-        max-width: 100% !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .app-header, .top-date-wrap, .container, .bottom-nav, .modal-backdrop, .toast {
+        display: none !important;
+      }
+      #a4PrintArea {
+        display: block !important;
+        width: 100% !important;
+        max-width: 186mm !important;
+        margin: 0 auto !important;
+        color: #1A221E;
+        font-size: 13.5pt;
+        line-height: 1.45;
+      }
+      .a4-banner {
+        background: #0F5C44 !important;
+        color: #fff !important;
+        padding: 14px 18px;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+      .a4-banner h1 { margin: 0; font-size: 20pt; }
+      .a4-meta {
+        display: flex;
+        justify-content: space-between;
+        background: #F6F3EC !important;
+        border: 1.5px solid #D4CCC0;
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+        font-size: 12pt;
+      }
+      .a4-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 16px;
+        font-size: 11.5pt;
+      }
+      .a4-table th {
+        background: #0F5C44 !important;
+        color: #fff !important;
+        padding: 9px 7px;
+        border: 1px solid #0F5C44;
+        text-align: left;
+      }
+      .a4-table td {
+        padding: 8px 7px;
+        border: 1px solid #CFC7BA;
+      }
+      .a4-table tr:nth-child(even) td { background: #FAF8F4 !important; }
+      .a4-summary-grid {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 18px;
+      }
+      .a4-summary-box {
+        width: 56%;
+        border: 1.5px solid #CFC7BA;
+        border-radius: 8px;
+        padding: 10px 14px;
+        background: #FAF8F4 !important;
+      }
+      .a4-srow {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px 0;
+        border-bottom: 1px solid #E6E0D6;
+        font-size: 11.5pt;
+      }
+      .a4-srow:last-child { border-bottom: none; }
+      .a4-srow.hero { font-weight: 800; font-size: 13pt; color: #0F5C44; }
+      .a4-srow.due { font-weight: 800; font-size: 13pt; color: #C62828; }
+      .a4-two-col { display: flex; gap: 14px; margin-bottom: 14px; }
+      .a4-two-col > div { flex: 1; }
+      .a4-footer {
+        margin-top: 22px;
+        padding-top: 8px;
+        border-top: 1px dashed #B8B0A2;
+        text-align: center;
+        font-size: 10pt;
+        color: #666;
       }
     }
   </style>
@@ -590,19 +699,18 @@
         অফলাইন রেডি (Offline Ready)
       </div>
     </div>
-    <div class="header-actions">
+    <div>
       <button class="icon-btn" onclick="openBackupModal()" title="ব্যাকআপ ও রিস্টোর">💾 ব্যাকআপ</button>
     </div>
   </header>
 
+  <!-- Global Always-Accessible Date Picker (Auto-Loads Date-Wise Saved Data) -->
+  <div class="top-date-wrap" id="globalDateWrap"></div>
+
   <main class="container">
-    <!-- TAB 1: DASHBOARD -->
     <section id="tab-dashboard"></section>
-    <!-- TAB 2: CASH COUNTER -->
     <section id="tab-cash" class="hidden"></section>
-    <!-- TAB 3: SHOPS & CUSTOMER LEDGER -->
     <section id="tab-shops" class="hidden"></section>
-    <!-- TAB 4: PRODUCTS CATALOG -->
     <section id="tab-products" class="hidden"></section>
   </main>
 
@@ -621,7 +729,10 @@
     </button>
   </nav>
 
-  <!-- CHALLAN ADD/EDIT MODAL -->
+  <!-- Full-Page A4 Print Container -->
+  <div id="a4PrintArea"></div>
+
+  <!-- MODALS -->
   <div class="modal-backdrop" id="challanModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -632,7 +743,6 @@
     </div>
   </div>
 
-  <!-- EXPENSE MODAL -->
   <div class="modal-backdrop" id="expenseModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -643,7 +753,6 @@
     </div>
   </div>
 
-  <!-- SHOP ADD/EDIT MODAL -->
   <div class="modal-backdrop" id="shopModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -654,7 +763,6 @@
     </div>
   </div>
 
-  <!-- PRODUCT ADD/EDIT MODAL -->
   <div class="modal-backdrop" id="productModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -665,18 +773,16 @@
     </div>
   </div>
 
-  <!-- RECEIPT / PRINT MODAL -->
   <div class="modal-backdrop" id="receiptModal">
     <div class="modal-sheet">
-      <div class="modal-header no-print">
-        <h3>🧾 চালান ও পেমেন্ট রসিদ</h3>
+      <div class="modal-header">
+        <h3>🧾 চালান ও পেমেন্ট রসিদ (A4 PDF)</h3>
         <button class="close-btn" onclick="closeModal('receiptModal')">✕</button>
       </div>
       <div id="receiptBody"></div>
     </div>
   </div>
 
-  <!-- BACKUP / RESTORE MODAL -->
   <div class="modal-backdrop" id="backupModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -684,7 +790,7 @@
         <button class="close-btn" onclick="closeModal('backupModal')">✕</button>
       </div>
       <p style="font-size:13px;color:var(--muted);margin-top:0;">
-        সব হিসাব সরাসরি আপনার ফোনে (localStorage) ১০০% অফলাইন সেভ হয়। বাড়তি নিরাপত্তার জন্য নিয়মিত JSON ব্যাকআপ ডাউনলোড করে রাখুন।
+        প্রতিদিনের চালান, পেমেন্ট, খরচ ও নোটের হিসাব তারিখ অনুযায়ী (`YYYY-MM-DD`) ফোনের `localStorage`-এ অটোমেটিক সেভ হয়। নিরাপত্তার জন্য JSON ব্যাকআপ ডাউনলোড করে রাখুন।
       </p>
       <div style="display:flex;flex-direction:column;gap:10px;">
         <button class="btn btn-primary btn-full" onclick="exportBackup()">⬇️ JSON ব্যাকআপ ডাউনলোড করুন</button>
@@ -699,7 +805,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'chalan_hisab_offline_v1';
+    const STORAGE_KEY_V2 = 'chalan_hisab_offline_v2';
+    const STORAGE_KEY_V1 = 'chalan_hisab_offline_v1';
 
     const DEFAULT_PRODUCTS = [
       { id: 1, name: 'সয়াবিন তেল (15L টিন)', rate: 1950, unit: 'টিন' },
@@ -712,12 +819,13 @@
       { id: 8, name: 'মসুর ডাল (30Kg বস্তা)', rate: 2640, unit: 'বস্তা' }
     ];
 
+    function emptyCashCount() {
+      return { n500: 0, n200: 0, n100: 0, n50: 0, n20: 0, n10: 0, coins: 0 };
+    }
+
     function todayISO() {
       const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     function shiftISO(iso, delta) {
@@ -752,30 +860,57 @@
       t.textContent = msg;
       t.style.display = 'block';
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2500);
+    }
+
+    /* ================= DATE-INDEXED AUTOMATIC LOCALSTORAGE ENGINE ================= */
+    function ensureDayBucket(st, dateIso) {
+      if (!st.dailyData) st.dailyData = {};
+      if (!st.dailyData[dateIso]) {
+        st.dailyData[dateIso] = { challans: [], expenses: [], cashCount: emptyCashCount() };
+      }
+      if (!Array.isArray(st.dailyData[dateIso].challans)) st.dailyData[dateIso].challans = [];
+      if (!Array.isArray(st.dailyData[dateIso].expenses)) st.dailyData[dateIso].expenses = [];
+      if (!st.dailyData[dateIso].cashCount) st.dailyData[dateIso].cashCount = emptyCashCount();
+      return st.dailyData[dateIso];
     }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
+        const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
+        if (rawV2) {
+          const parsed = JSON.parse(rawV2);
           return {
             shops: Array.isArray(parsed.shops) ? parsed.shops : [],
-            products: Array.isArray(parsed.products) ? parsed.products : DEFAULT_PRODUCTS,
-            challans: Array.isArray(parsed.challans) ? parsed.challans : [],
-            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
-            cashCounts: parsed.cashCounts || {}
+            products: Array.isArray(parsed.products) ? parsed.products : DEFAULT_PRODUCTS.slice(),
+            dailyData: parsed.dailyData && typeof parsed.dailyData === 'object' ? parsed.dailyData : {}
           };
         }
+        // Seamless auto-migration from V1
+        const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
+        if (rawV1) {
+          const old = JSON.parse(rawV1);
+          const migrated = {
+            shops: Array.isArray(old.shops) ? old.shops : [],
+            products: Array.isArray(old.products) ? old.products : DEFAULT_PRODUCTS.slice(),
+            dailyData: {}
+          };
+          (old.challans || []).forEach(c => {
+            const d = c.date || todayISO();
+            ensureDayBucket(migrated, d).challans.push(c);
+          });
+          (old.expenses || []).forEach(e => {
+            const d = e.date || todayISO();
+            ensureDayBucket(migrated, d).expenses.push(e);
+          });
+          Object.keys(old.cashCounts || {}).forEach(d => {
+            ensureDayBucket(migrated, d).cashCount = Object.assign(emptyCashCount(), old.cashCounts[d]);
+          });
+          localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(migrated));
+          return migrated;
+        }
       } catch (e) {}
-      return {
-        shops: [],
-        products: DEFAULT_PRODUCTS.slice(),
-        challans: [],
-        expenses: [],
-        cashCounts: {}
-      };
+      return { shops: [], products: DEFAULT_PRODUCTS.slice(), dailyData: {} };
     }
 
     let state = loadState();
@@ -787,7 +922,27 @@
     let draftChallan = null;
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(state));
+    }
+
+    function getAllChallansFlat() {
+      const out = [];
+      Object.keys(state.dailyData).forEach(dateKey => {
+        (state.dailyData[dateKey].challans || []).forEach(c => out.push(c));
+      });
+      return out;
+    }
+
+    function findChallanById(challanId) {
+      for (const dateKey of Object.keys(state.dailyData)) {
+        const found = (state.dailyData[dateKey].challans || []).find(c => c.id === challanId);
+        if (found) return { challan: found, dateKey };
+      }
+      return null;
+    }
+
+    function getDayBucket(dateIso) {
+      return ensureDayBucket(state, dateIso);
     }
 
     function openModal(id) { document.getElementById(id).classList.add('open'); }
@@ -796,7 +951,8 @@
     function getShopDue(shopId, excludeChallanId = null) {
       const shop = state.shops.find(s => s.id === shopId);
       const opening = shop ? (Number(shop.openingDue) || 0) : 0;
-      const sum = state.challans
+      const all = getAllChallansFlat();
+      const sum = all
         .filter(c => c.shopId === shopId && c.id !== excludeChallanId)
         .reduce((acc, c) => acc + ((Number(c.todayDue) || 0) - (Number(c.previousDuePaid) || 0)), 0);
       return opening + sum;
@@ -805,17 +961,18 @@
     function getExistingDueBeforeChallan(challan) {
       const shop = state.shops.find(s => s.id === challan.shopId);
       const opening = shop ? (Number(shop.openingDue) || 0) : 0;
-      const earlier = state.challans.filter(c =>
+      const earlier = getAllChallansFlat().filter(c =>
         c.shopId === challan.shopId &&
         c.id !== challan.id &&
-        (c.date < challan.date || (c.date === challan.date && c.createdAt < challan.createdAt))
+        (c.date < challan.date || (c.date === challan.date && (c.createdAt || 0) < (challan.createdAt || 0)))
       );
       return opening + earlier.reduce((acc, c) => acc + ((Number(c.todayDue) || 0) - (Number(c.previousDuePaid) || 0)), 0);
     }
 
     function getDailySummary(dateIso) {
-      const list = state.challans.filter(c => c.date === dateIso);
-      const exps = state.expenses.filter(e => e.date === dateIso);
+      const bucket = getDayBucket(dateIso);
+      const list = bucket.challans;
+      const exps = bucket.expenses;
       const todayBillCash = list.reduce((a, c) => a + (Number(c.cashPaid) || 0), 0);
       const prevDueCash = list.reduce((a, c) => a + (Number(c.previousDuePaid) || 0), 0);
       const totalCashInHand = todayBillCash + prevDueCash;
@@ -833,17 +990,19 @@
       };
     }
 
-    function getCashCount(dateIso) {
-      return state.cashCounts[dateIso] || { n500: 0, n200: 0, n100: 0, n50: 0, n20: 0, n10: 0, coins: 0 };
-    }
-
     function calcCountedCash(cc) {
       return (cc.n500||0)*500 + (cc.n200||0)*200 + (cc.n100||0)*100 + (cc.n50||0)*50 + (cc.n20||0)*20 + (cc.n10||0)*10 + (Number(cc.coins)||0);
     }
 
-    function dateBarHtml() {
+    function renderGlobalDateBar() {
+      const wrap = document.getElementById('globalDateWrap');
+      if (currentTab === 'shops' || currentTab === 'products') {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
       const isToday = selectedDate === todayISO();
-      return `
+      wrap.innerHTML = `
         <div class="date-bar">
           <button onclick="changeDate(-1)" aria-label="আগের দিন">◀</button>
           <div class="date-center">
@@ -852,6 +1011,7 @@
           </div>
           <button onclick="changeDate(1)" aria-label="পরের দিন">▶</button>
         </div>
+        <div class="autosave-note">✓ ${fmtDate(selectedDate)} তারিখের সব ডেটা অটো-সেভ হচ্ছে</div>
       `;
     }
 
@@ -872,9 +1032,7 @@
     /* ================= RENDER DASHBOARD ================= */
     function renderDashboard() {
       const s = getDailySummary(selectedDate);
-      let html = dateBarHtml();
-
-      html += `
+      let html = `
         <div class="hero-card">
           <div class="hero-top">
             <div>
@@ -959,15 +1117,13 @@
         <span style="font-size:12px;color:var(--muted);font-weight:700;">${fmtDate(selectedDate)}</span>
       </div>`;
 
-      if (s.list.length === 0) {
-        html += `<div class="empty-box">
-          <div style="font-size:32px;">🧾</div>
-          <div style="font-weight:800;color:var(--ink);margin:6px 0 4px;">এই তারিখে কোনো চালান নেই</div>
-          <div style="font-size:13px;">নতুন চালান, রেট কাটা, নগদ/UPI ও পুরনো বাকি আদায় যোগ করতে "+ নতুন চালান" চাপুন।</div>
-        </div>`;
-      } else {
-        html += s.list.map(c => challanCardHtml(c)).join('');
-      }
+      html += s.list.length === 0
+        ? `<div class="empty-box">
+            <div style="font-size:32px;">🧾</div>
+            <div style="font-weight:800;color:var(--ink);margin:6px 0 4px;">এই তারিখে কোনো চালান নেই</div>
+            <div style="font-size:13px;">নতুন চালান, রেট কাটা, নগদ/UPI ও পুরনো বাকি আদায় যোগ করতে "+ নতুন চালান" চাপুন।</div>
+          </div>`
+        : s.list.map(c => challanCardHtml(c)).join('');
 
       document.getElementById('tab-dashboard').innerHTML = html;
     }
@@ -1002,19 +1158,19 @@
             ${shopDue > 0 ? `<span class="pill pill-red">মোট বাকি ${rupee(shopDue)}</span>` : ''}
           </div>
           <div class="card-actions">
-            <button class="btn btn-sm btn-outline" onclick="openReceipt(${c.id})">🖨️ রসিদ/PDF</button>
-            <button class="btn btn-sm btn-wa" onclick="shareChallanWA(${c.id})">💬 WhatsApp</button>
+            <button class="btn btn-sm btn-outline" onclick="openReceipt(${c.id})">🖨️ A4 রসিদ/PDF</button>
+            <button class="btn btn-sm btn-wa" onclick="shareChallanPdfFile(${c.id})">📄 PDF শেয়ার</button>
             <button class="btn btn-sm btn-outline" onclick="openChallanModal(${c.id})">✏️ এডিট</button>
-            <button class="btn btn-sm btn-outline" style="color:var(--red);" onclick="deleteChallan(${c.id})">🗑️ ডিলিট</button>
+            <button class="btn btn-sm btn-outline" style="color:var(--red);" onclick="deleteChallan(${c.id})">🗑️</button>
           </div>
         </div>
       `;
     }
 
-    /* ================= RENDER CASH COUNTER ================= */
+    /* ================= RENDER CASH COUNTER + BOSS BREAKDOWN ================= */
     function renderCashCounter() {
       const s = getDailySummary(selectedDate);
-      const cc = getCashCount(selectedDate);
+      const cc = getDayBucket(selectedDate).cashCount;
       const counted = calcCountedCash(cc);
       const target = s.netCashToHandover;
       const diff = counted - target;
@@ -1034,8 +1190,7 @@
         { k: 'n10', v: 10, bg: '#8C5B3C' }
       ];
 
-      let html = dateBarHtml();
-      html += `
+      let html = `
         <div class="hero-card">
           <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
             <div>
@@ -1060,6 +1215,39 @@
           <div style="font-size:16px;">${bannerTxt}</div>
           <div style="font-size:12px;margin-top:2px;font-weight:600;">
             পকেটে নগদ: ${rupee(counted)} • জমা দিতে হবে: ${rupee(target)}
+          </div>
+        </div>
+
+        <!-- Detailed Boss Settlement Breakdown Box (Right Above Physical Note Inputs) -->
+        <div class="breakdown-box">
+          <div style="font-size:14px;font-weight:800;color:var(--primary);margin-bottom:6px;">
+            📋 মালিকের পূর্ণ হিসাব ও খরচের বিবরণ
+          </div>
+          <div class="breakdown-row">
+            <span>আজকের মোট ক্যাশ আদায় (বিল + পুরনো বাকি)</span>
+            <strong class="c-green">${rupee(s.totalCashInHand)}</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>আজকের মোট অনলাইন / UPI জমা</span>
+            <strong class="c-blue">${rupee(s.totalOnlineUpi)}</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>মোট খরচ বাদ (টিফিন, তেল ও অন্যান্য)</span>
+            <strong class="c-orange">- ${rupee(s.totalExpenses)}</strong>
+          </div>
+          ${s.exps.length > 0 ? `
+            <div class="exp-mini-list">
+              ${s.exps.map(e => `
+                <div class="exp-mini-item">
+                  <span>• ${esc(e.category)}${e.note ? ' (' + esc(e.note) + ')' : ''}</span>
+                  <strong class="c-orange">${rupee(e.amount)}</strong>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+          <div class="breakdown-row net">
+            <span>মালিককে দেওয়ার নিট ক্যাশ</span>
+            <span>${rupee(s.netCashToHandover)}</span>
           </div>
         </div>
 
@@ -1094,32 +1282,36 @@
           </div>
         </div>
 
-        <button class="btn btn-wa btn-full" onclick="sendBossWhatsApp()">
-          💬 মালিককে নোটের হিসাবসহ WhatsApp পাঠান
-        </button>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn btn-wa btn-full" onclick="shareBossPdfFile()">
+            📄 PDF ফাইল শেয়ার করুন (WhatsApp — মালিকের A4 রিপোর্ট)
+          </button>
+          <div class="btn-row" style="margin-bottom:0;">
+            <button class="btn btn-outline" style="flex:1;" onclick="printBossA4()">🖨️ A4 প্রিন্ট</button>
+            <button class="btn btn-primary" style="flex:1.4;" onclick="sendBossWhatsApp()">💬 মালিককে রিপোর্ট (WhatsApp)</button>
+          </div>
+        </div>
       `;
 
       document.getElementById('tab-cash').innerHTML = html;
     }
 
     function stepNote(key, delta) {
-      const cc = Object.assign({}, getCashCount(selectedDate));
+      const cc = getDayBucket(selectedDate).cashCount;
       cc[key] = Math.max(0, (Number(cc[key]) || 0) + delta);
-      state.cashCounts[selectedDate] = cc;
       saveState();
       renderCashCounter();
     }
 
     function setNote(key, val) {
-      const cc = Object.assign({}, getCashCount(selectedDate));
+      const cc = getDayBucket(selectedDate).cashCount;
       cc[key] = key === 'coins' ? Math.max(0, Number(val) || 0) : Math.max(0, parseInt(val, 10) || 0);
-      state.cashCounts[selectedDate] = cc;
       saveState();
       renderCashCounter();
     }
 
     function resetNotes() {
-      state.cashCounts[selectedDate] = { n500:0, n200:0, n100:0, n50:0, n20:0, n10:0, coins:0 };
+      getDayBucket(selectedDate).cashCount = emptyCashCount();
       saveState();
       renderCashCounter();
       showToast('নোটের হিসাব রিসেট হয়েছে');
@@ -1127,29 +1319,33 @@
 
     function sendBossWhatsApp() {
       const s = getDailySummary(selectedDate);
-      const cc = getCashCount(selectedDate);
+      const cc = getDayBucket(selectedDate).cashCount;
       const counted = calcCountedCash(cc);
       const diff = counted - s.netCashToHandover;
       const status = Math.abs(diff) < 0.01 ? '✅ হিসাব একদম মিলে গেছে!'
         : (diff < 0 ? `⚠️ ${rupee(Math.abs(diff))} কম আছে` : `⚠️ ${rupee(diff)} বেশি আছে`);
 
       const lines = [
-        '📊 *দৈনিক কালেকশন ও ক্যাশ হিসাব*',
+        '📊 *মালিকের দৈনিক কালেকশন ও ক্যাশ রিপোর্ট*',
         `📅 তারিখ: ${fmtDate(selectedDate)}`,
         '━━━━━━━━━━━━━━━',
         `💰 *আজকের মোট কালেকশন: ${rupee(s.totalCollection)}*`,
-        `• আজকের বিল ক্যাশ: ${rupee(s.todayBillCash)}`,
-        `• পুরনো বাকি ক্যাশ: ${rupee(s.prevDueCash)}`,
-        `• মোট হাতে নগদ ক্যাশ: ${rupee(s.totalCashInHand)}`,
-        `• অনলাইন / UPI জমা: ${rupee(s.totalOnlineUpi)}`,
+        `💵 *আজকের মোট ক্যাশ আদায় (বিল + পুরনো বাকি): ${rupee(s.totalCashInHand)}*`,
+        `   • আজকের বিল ক্যাশ: ${rupee(s.todayBillCash)}`,
+        `   • পুরনো বাকি ক্যাশ: ${rupee(s.prevDueCash)}`,
+        `📱 *আজকের মোট অনলাইন / UPI জমা: ${rupee(s.totalOnlineUpi)}*`,
         '━━━━━━━━━━━━━━━',
         `🧾 মোট চালান বিল: ${rupee(s.totalOriginalBill)}`,
         `✂️ মোট রেট কাটা: ${rupee(s.totalRateCut)}`,
         `📌 আজকের মোট বাকি: ${rupee(s.totalRemainingDue)}`,
         '━━━━━━━━━━━━━━━',
-        `☕ *টিফিন ও অন্যান্য খরচ: ${rupee(s.totalExpenses)}*`
+        `☕ *মোট খরচ বাদ: - ${rupee(s.totalExpenses)}*`
       ];
-      s.exps.forEach(e => lines.push(`  - ${e.category}${e.note ? ' ('+e.note+')' : ''}: ${rupee(e.amount)}`));
+      if (s.exps.length) {
+        s.exps.forEach(e => lines.push(`  - ${e.category}${e.note ? ' ('+e.note+')' : ''}: ${rupee(e.amount)}`));
+      } else {
+        lines.push('  - কোনো খরচ নেই');
+      }
       lines.push('━━━━━━━━━━━━━━━');
       lines.push(`🤝 *মালিককে দেওয়ার নিট ক্যাশ: ${rupee(s.netCashToHandover)}*`);
       lines.push('━━━━━━━━━━━━━━━');
@@ -1180,6 +1376,7 @@
       const filtered = state.shops.filter(sh =>
         !q || sh.name.toLowerCase().includes(q) || (sh.area||'').toLowerCase().includes(q) || (sh.phone||'').includes(q)
       );
+      const allCh = getAllChallansFlat();
 
       let html = `
         <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
@@ -1189,7 +1386,6 @@
           </div>
           <button class="btn btn-primary" style="flex:0;" onclick="openShopModal()">➕ নতুন দোকান</button>
         </div>
-
         <div class="field">
           <input type="search" class="input" placeholder="🔍 দোকানের নাম, বাজার বা মোবাইল খুঁজুন..."
             value="${esc(shopSearch)}" oninput="shopSearch=this.value;renderShops()" />
@@ -1205,7 +1401,7 @@
       } else {
         html += filtered.map(sh => {
           const due = getShopDue(sh.id);
-          const count = state.challans.filter(c => c.shopId === sh.id).length;
+          const count = allCh.filter(c => c.shopId === sh.id).length;
           return `
             <div class="card">
               <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;cursor:pointer;" onclick="openShopLedger(${sh.id})">
@@ -1230,14 +1426,15 @@
           `;
         }).join('');
       }
-
       document.getElementById('tab-shops').innerHTML = html;
     }
 
     function openShopLedger(id) { openedShopId = id; renderShops(); }
 
     function renderShopLedger(shop) {
-      const challans = state.challans.filter(c => c.shopId === shop.id).sort((a,b) => (b.date.localeCompare(a.date) || b.createdAt - a.createdAt));
+      const challans = getAllChallansFlat()
+        .filter(c => c.shopId === shop.id)
+        .sort((a,b) => (b.date.localeCompare(a.date) || (b.createdAt||0) - (a.createdAt||0)));
       const due = getShopDue(shop.id);
       const totalBilled = challans.reduce((a,c) => a + (Number(c.netPayable)||0), 0);
       const totalPaid = challans.reduce((a,c) => a + (Number(c.cashPaid)||0) + (Number(c.onlinePaid)||0) + (Number(c.previousDuePaid)||0), 0);
@@ -1250,7 +1447,6 @@
             <button class="btn btn-sm btn-outline" style="color:var(--red);" onclick="deleteShop(${shop.id})">🗑️ ডিলিট</button>
           </div>
         </div>
-
         <div class="hero-card">
           <div class="hero-label">দোকানের বাকি খাতা (Customer Ledger)</div>
           <div style="font-size:20px;font-weight:800;margin-top:2px;">${esc(shop.name)}</div>
@@ -1265,22 +1461,14 @@
             <div style="text-align:right;">মোট জমা<br><strong style="color:#B9F6CA;">${rupee(totalPaid)}</strong></div>
           </div>
         </div>
-
         <div class="btn-row">
           <a class="btn btn-outline" style="flex:0.8;" href="${shop.phone ? 'tel:'+esc(shop.phone) : 'javascript:void(0)'}">📞 কল</a>
           <button class="btn btn-wa" style="flex:1.2;" onclick="shareShopWA(${shop.id})">💬 WhatsApp খাতা</button>
           <button class="btn btn-primary" style="flex:1;" onclick="openChallanModal(null, ${shop.id})">➕ চালান</button>
         </div>
-
-        <div class="section-head">
-          <h2 class="section-title">পূর্ববর্তী চালান (${challans.length})</h2>
-        </div>
+        <div class="section-head"><h2 class="section-title">পূর্ববর্তী চালান (${challans.length})</h2></div>
       `;
-
-      html += challans.length
-        ? challans.map(c => challanCardHtml(c)).join('')
-        : `<div class="empty-box">এখনো কোনো চালান এন্ট্রি নেই।</div>`;
-
+      html += challans.length ? challans.map(c => challanCardHtml(c)).join('') : `<div class="empty-box">এখনো কোনো চালান এন্ট্রি নেই।</div>`;
       document.getElementById('tab-shops').innerHTML = html;
     }
 
@@ -1303,12 +1491,11 @@
       const area = document.getElementById('sf_area').value.trim();
       const openingDue = Number(document.getElementById('sf_due').value) || 0;
       if (!name) { showToast('দোকানের নাম লিখুন'); return; }
-
       if (editId) {
         const sh = state.shops.find(s => s.id === editId);
         if (sh) {
           sh.name = name; sh.phone = phone; sh.area = area; sh.openingDue = openingDue;
-          state.challans.filter(c => c.shopId === editId).forEach(c => { c.shopName = name; c.shopPhone = phone; });
+          getAllChallansFlat().filter(c => c.shopId === editId).forEach(c => { c.shopName = name; c.shopPhone = phone; });
         }
       } else {
         state.shops.push({ id: Date.now(), name, phone, area, openingDue });
@@ -1316,7 +1503,7 @@
       saveState();
       closeModal('shopModal');
       render();
-      showToast('দোকানের তথ্য সেভ হয়েছে');
+      showToast('দোকানের তথ্য অটো-সেভ হয়েছে');
     }
 
     function deleteShop(id) {
@@ -1331,7 +1518,7 @@
     function shareShopWA(shopId) {
       const sh = state.shops.find(s => s.id === shopId);
       if (!sh) return;
-      const challans = state.challans.filter(c => c.shopId === shopId).sort((a,b) => b.date.localeCompare(a.date));
+      const challans = getAllChallansFlat().filter(c => c.shopId === shopId).sort((a,b) => b.date.localeCompare(a.date));
       const due = getShopDue(shopId);
       const lines = [
         '📒 *দোকানের বাকি হিসাব (Customer Ledger)*',
@@ -1429,11 +1616,13 @@
 
     /* ================= CHALLAN ADD / EDIT ================= */
     function openChallanModal(editId = null, preShopId = null) {
-      const existing = editId ? state.challans.find(c => c.id === editId) : null;
+      const found = editId ? findChallanById(editId) : null;
+      const existing = found ? found.challan : null;
       const preShop = preShopId ? state.shops.find(s => s.id === preShopId) : null;
 
       draftChallan = existing ? {
         id: existing.id,
+        originalDate: found.dateKey,
         shopId: existing.shopId,
         shopName: existing.shopName,
         shopPhone: existing.shopPhone || '',
@@ -1446,6 +1635,7 @@
         note: existing.note || ''
       } : {
         id: null,
+        originalDate: null,
         shopId: preShop ? preShop.id : null,
         shopName: preShop ? preShop.name : '',
         shopPhone: preShop ? (preShop.phone || '') : '',
@@ -1490,8 +1680,7 @@
     function renderChallanForm() {
       const t = calcDraftTotals();
       const shopOptions = state.shops.map(s => `<option value="${esc(s.name)}"></option>`).join('');
-
-      let html = `
+      document.getElementById('challanFormBody').innerHTML = `
         <div class="grid-2">
           <div class="field">
             <label>দোকানের নাম *</label>
@@ -1518,45 +1707,43 @@
           ${state.products.map(p => `<button type="button" class="chip" onclick="quickAddProduct(${p.id})">+ ${esc(p.name)} (${rupee(p.rate)})</button>`).join('')}
         </div>
 
-        <div id="draftItemsContainer">
-          ${draftChallan.items.map((it, idx) => {
-            const q = Number(it.qty) || 0;
-            const cr = Number(it.challanRate) || 0;
-            const ar = it.adjustedRate === '' ? cr : (Number(it.adjustedRate) || 0);
-            const cut = (cr - ar) * q;
-            const total = ar * q;
-            return `
-              <div class="item-box">
-                <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
-                  <input class="input" placeholder="মাল #${idx+1}-এর নাম" value="${esc(it.name)}"
-                    onchange="draftChallan.items[${idx}].name=this.value" />
-                  ${draftChallan.items.length > 1 ? `<button type="button" class="close-btn" style="color:var(--red);" onclick="draftChallan.items.splice(${idx},1);renderChallanForm()">✕</button>` : ''}
+        ${draftChallan.items.map((it, idx) => {
+          const q = Number(it.qty) || 0;
+          const cr = Number(it.challanRate) || 0;
+          const ar = it.adjustedRate === '' ? cr : (Number(it.adjustedRate) || 0);
+          const cut = (cr - ar) * q;
+          const total = ar * q;
+          return `
+            <div class="item-box">
+              <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+                <input class="input" placeholder="মাল #${idx+1}-এর নাম" value="${esc(it.name)}"
+                  onchange="draftChallan.items[${idx}].name=this.value" />
+                ${draftChallan.items.length > 1 ? `<button type="button" class="close-btn" style="color:var(--red);" onclick="draftChallan.items.splice(${idx},1);renderChallanForm()">✕</button>` : ''}
+              </div>
+              <div class="grid-3">
+                <div>
+                  <label style="font-size:11px;color:var(--muted);font-weight:700;">পরিমাণ</label>
+                  <input type="number" inputmode="decimal" class="input" value="${it.qty}"
+                    oninput="draftChallan.items[${idx}].qty=this.value;updateChallanSummaryUI()" />
                 </div>
-                <div class="grid-3">
-                  <div>
-                    <label style="font-size:11px;color:var(--muted);font-weight:700;">পরিমাণ</label>
-                    <input type="number" inputmode="decimal" class="input" value="${it.qty}"
-                      oninput="draftChallan.items[${idx}].qty=this.value;updateChallanSummaryUI()" />
-                  </div>
-                  <div>
-                    <label style="font-size:11px;color:var(--muted);font-weight:700;">চালানের রেট</label>
-                    <input type="number" inputmode="decimal" class="input" value="${it.challanRate}"
-                      oninput="onChallanRateInput(${idx}, this.value)" />
-                  </div>
-                  <div>
-                    <label style="font-size:11px;color:var(--muted);font-weight:700;">সংশোধিত রেট</label>
-                    <input type="number" inputmode="decimal" class="input" id="adj_${idx}" value="${it.adjustedRate}"
-                      oninput="draftChallan.items[${idx}].adjustedRate=this.value;draftChallan.items[${idx}].manualAdj=true;updateChallanSummaryUI()" />
-                  </div>
+                <div>
+                  <label style="font-size:11px;color:var(--muted);font-weight:700;">চালানের রেট</label>
+                  <input type="number" inputmode="decimal" class="input" value="${it.challanRate}"
+                    oninput="onChallanRateInput(${idx}, this.value)" />
                 </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;">
-                  <span id="item_cut_${idx}">${Math.abs(cut) > 0.005 ? `<span class="pill pill-orange">রেট কাটা: ${rupee(cut)}</span>` : ''}</span>
-                  <strong id="item_tot_${idx}" class="c-primary">মোট: ${rupee(total)}</strong>
+                <div>
+                  <label style="font-size:11px;color:var(--muted);font-weight:700;">সংশোধিত রেট</label>
+                  <input type="number" inputmode="decimal" class="input" id="adj_${idx}" value="${it.adjustedRate}"
+                    oninput="draftChallan.items[${idx}].adjustedRate=this.value;draftChallan.items[${idx}].manualAdj=true;updateChallanSummaryUI()" />
                 </div>
               </div>
-            `;
-          }).join('')}
-        </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;">
+                <span id="item_cut_${idx}">${Math.abs(cut) > 0.005 ? `<span class="pill pill-orange">রেট কাটা: ${rupee(cut)}</span>` : ''}</span>
+                <strong id="item_tot_${idx}" class="c-primary">মোট: ${rupee(total)}</strong>
+              </div>
+            </div>
+          `;
+        }).join('')}
 
         <button type="button" class="btn btn-outline btn-sm btn-full" style="margin-bottom:12px;" onclick="draftChallan.items.push({name:'',qty:1,challanRate:'',adjustedRate:'',manualAdj:false});renderChallanForm()">➕ আরেকটি মাল যোগ করুন</button>
 
@@ -1573,34 +1760,17 @@
         </div>
 
         <div class="grid-2">
-          <div class="field">
-            <label>আজকের নগদ ক্যাশ জমা (₹)</label>
-            <input id="cf_cash" type="number" inputmode="decimal" class="input" value="${draftChallan.cashPaid}"
-              oninput="draftChallan.cashPaid=this.value;updateChallanSummaryUI()" />
-          </div>
-          <div class="field">
-            <label>আজকের অনলাইন / UPI জমা (₹)</label>
-            <input id="cf_online" type="number" inputmode="decimal" class="input" value="${draftChallan.onlinePaid}"
-              oninput="draftChallan.onlinePaid=this.value;updateChallanSummaryUI()" />
-          </div>
+          <div class="field"><label>আজকের নগদ ক্যাশ জমা (₹)</label><input type="number" inputmode="decimal" class="input" value="${draftChallan.cashPaid}" oninput="draftChallan.cashPaid=this.value;updateChallanSummaryUI()" /></div>
+          <div class="field"><label>আজকের অনলাইন / UPI জমা (₹)</label><input type="number" inputmode="decimal" class="input" value="${draftChallan.onlinePaid}" oninput="draftChallan.onlinePaid=this.value;updateChallanSummaryUI()" /></div>
         </div>
         <div class="grid-2">
-          <div class="field">
-            <label>পুরনো বাকি আদায় (₹)</label>
-            <input id="cf_prev" type="number" inputmode="decimal" class="input" value="${draftChallan.previousDuePaid}"
-              oninput="draftChallan.previousDuePaid=this.value;updateChallanSummaryUI()" />
-          </div>
-          <div class="field">
-            <label>নোট (ঐচ্ছিক)</label>
-            <input class="input" value="${esc(draftChallan.note)}" oninput="draftChallan.note=this.value" />
-          </div>
+          <div class="field"><label>পুরনো বাকি আদায় (₹)</label><input type="number" inputmode="decimal" class="input" value="${draftChallan.previousDuePaid}" oninput="draftChallan.previousDuePaid=this.value;updateChallanSummaryUI()" /></div>
+          <div class="field"><label>নোট (ঐচ্ছিক)</label><input class="input" value="${esc(draftChallan.note)}" oninput="draftChallan.note=this.value" /></div>
         </div>
 
         <div class="card" style="background:var(--primary-soft);border-color:var(--primary);" id="challanLiveSummary"></div>
         <button type="button" class="btn btn-primary btn-full" onclick="saveChallan()">✅ ${draftChallan.id ? 'চালান আপডেট করুন' : 'চালান সেভ করুন'}</button>
       `;
-
-      document.getElementById('challanFormBody').innerHTML = html;
       updateChallanSummaryUI();
     }
 
@@ -1681,19 +1851,11 @@
           const cr = Number(it.challanRate) || 0;
           const ar = it.adjustedRate === '' ? cr : (Number(it.adjustedRate) || 0);
           return {
-            name: it.name.trim(),
-            qty,
-            challanRate: cr,
-            adjustedRate: ar,
-            originalTotal: qty * cr,
-            finalTotal: qty * ar,
-            rateCutDiff: (cr - ar) * qty
+            name: it.name.trim(), qty, challanRate: cr, adjustedRate: ar,
+            originalTotal: qty * cr, finalTotal: qty * ar, rateCutDiff: (cr - ar) * qty
           };
         });
-      if (!name || validItems.length === 0) {
-        showToast('দোকানের নাম ও কমপক্ষে ১টি মাল দিন');
-        return;
-      }
+      if (!name || validItems.length === 0) { showToast('দোকানের নাম ও কমপক্ষে ১টি মাল দিন'); return; }
 
       const cleanPhone = (draftChallan.shopPhone || '').replace(/\D/g, '').slice(-10);
       let shop = draftChallan.shopId
@@ -1715,46 +1877,44 @@
       const onlinePaid = Math.max(0, Number(draftChallan.onlinePaid) || 0);
       const previousDuePaid = Math.max(0, Number(draftChallan.previousDuePaid) || 0);
       const todayDue = netPayable - cashPaid - onlinePaid;
+      const targetDate = draftChallan.date || selectedDate;
+
+      let createdAt = Date.now();
+      if (draftChallan.id && draftChallan.originalDate) {
+        const oldBucket = getDayBucket(draftChallan.originalDate);
+        const existingRec = oldBucket.challans.find(c => c.id === draftChallan.id);
+        if (existingRec) createdAt = existingRec.createdAt || createdAt;
+        oldBucket.challans = oldBucket.challans.filter(c => c.id !== draftChallan.id);
+      }
 
       const record = {
         id: draftChallan.id || Date.now(),
-        shopId: shop.id,
-        shopName: shop.name,
-        shopPhone: shop.phone || '',
-        date: draftChallan.date || selectedDate,
-        items: validItems,
-        originalBill,
-        rateCutTotal,
-        goodsReturn,
-        netPayable,
-        cashPaid,
-        onlinePaid,
-        previousDuePaid,
-        todayDue,
+        shopId: shop.id, shopName: shop.name, shopPhone: shop.phone || '',
+        date: targetDate, items: validItems,
+        originalBill, rateCutTotal, goodsReturn, netPayable,
+        cashPaid, onlinePaid, previousDuePaid, todayDue,
         note: (draftChallan.note || '').trim(),
-        createdAt: draftChallan.id ? (state.challans.find(c => c.id === draftChallan.id)?.createdAt || Date.now()) : Date.now()
+        createdAt
       };
 
-      if (draftChallan.id) {
-        const idx = state.challans.findIndex(c => c.id === draftChallan.id);
-        if (idx >= 0) state.challans[idx] = record;
-      } else {
-        state.challans.unshift(record);
-      }
-
-      selectedDate = record.date;
+      getDayBucket(targetDate).challans.unshift(record);
+      selectedDate = targetDate;
       saveState();
       closeModal('challanModal');
       render();
-      showToast('চালান সফলভাবে সেভ হয়েছে!');
+      showToast(`${fmtDate(targetDate)} তারিখে অটো-সেভ হয়েছে!`);
     }
 
     function deleteChallan(id) {
       if (!confirm('এই চালানটি ডিলিট করবেন?')) return;
-      state.challans = state.challans.filter(c => c.id !== id);
-      saveState();
-      render();
-      showToast('চালান ডিলিট হয়েছে');
+      const found = findChallanById(id);
+      if (found) {
+        const bucket = getDayBucket(found.dateKey);
+        bucket.challans = bucket.challans.filter(c => c.id !== id);
+        saveState();
+        render();
+        showToast('চালান ডিলিট হয়েছে');
+      }
     }
 
     /* ================= EXPENSES ================= */
@@ -1783,24 +1943,26 @@
       const amount = Number(document.getElementById('ef_amt').value) || 0;
       const note = document.getElementById('ef_note').value.trim();
       if (amount <= 0) { showToast('সঠিক খরচের পরিমাণ দিন'); return; }
-      state.expenses.unshift({ id: Date.now(), date: selectedDate, category: selectedExpCat, note, amount });
+      getDayBucket(selectedDate).expenses.unshift({ id: Date.now(), date: selectedDate, category: selectedExpCat, note, amount });
       saveState();
       closeModal('expenseModal');
       render();
-      showToast(`খরচ যোগ হয়েছে (${rupee(amount)})`);
+      showToast(`খরচ অটো-সেভ হয়েছে (${rupee(amount)})`);
     }
 
     function deleteExpense(id) {
-      state.expenses = state.expenses.filter(e => e.id !== id);
+      const bucket = getDayBucket(selectedDate);
+      bucket.expenses = bucket.expenses.filter(e => e.id !== id);
       saveState();
       render();
       showToast('খরচ মুছে ফেলা হয়েছে');
     }
 
-    /* ================= RECEIPT / PRINT / WHATSAPP ================= */
+    /* ================= FULL-PAGE A4 PRINT & MODAL PREVIEW ================= */
     function openReceipt(challanId) {
-      const c = state.challans.find(x => x.id === challanId);
-      if (!c) return;
+      const found = findChallanById(challanId);
+      if (!found) return;
+      const c = found.challan;
       const before = getExistingDueBeforeChallan(c);
       const updated = before + (Number(c.todayDue)||0) - (Number(c.previousDuePaid)||0);
 
@@ -1815,15 +1977,16 @@
         </div>
         <table class="receipt-table">
           <thead>
-            <tr><th>মালের নাম</th><th class="num">পরিমাণ</th><th class="num">রেট</th><th class="num">মোট</th></tr>
+            <tr><th>মালের নাম</th><th class="num">পরিমাণ</th><th class="num">চালান রেট</th><th class="num">সংশোধিত</th><th class="num">মোট</th></tr>
           </thead>
           <tbody>
             ${(c.items||[]).map((it, i) => `
               <tr>
                 <td>${i+1}. ${esc(it.name)}
-                  ${Math.abs(it.rateCutDiff) > 0.005 ? `<div style="font-size:11px;color:var(--orange);">চালান ${rupee(it.challanRate)} • রেট কাটা ${rupee(it.rateCutDiff)}</div>` : ''}
+                  ${Math.abs(it.rateCutDiff) > 0.005 ? `<div style="font-size:11px;color:var(--orange);">রেট কাটা: ${rupee(it.rateCutDiff)}</div>` : ''}
                 </td>
                 <td class="num">${it.qty}</td>
+                <td class="num">${rupee(it.challanRate)}</td>
                 <td class="num">${rupee(it.adjustedRate)}</td>
                 <td class="num"><strong>${rupee(it.finalTotal)}</strong></td>
               </tr>
@@ -1841,17 +2004,161 @@
         <div class="summary-row"><span>পূর্বের বাকি ছিল</span><strong>${rupee(before)}</strong></div>
         <div class="summary-row bold"><span class="${updated>0?'c-red':'c-green'}">বর্তমান মোট বাকি</span><span class="${updated>0?'c-red':'c-green'}">${rupee(updated)}</span></div>
         ${c.note ? `<p style="font-size:12px;color:var(--muted);">নোট: ${esc(c.note)}</p>` : ''}
-        <div class="btn-row no-print" style="margin-top:14px;margin-bottom:0;">
-          <button class="btn btn-primary" onclick="window.print()">🖨️ প্রিন্ট / PDF সেভ</button>
-          <button class="btn btn-wa" onclick="shareChallanWA(${c.id})">💬 WhatsApp শেয়ার</button>
+
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+          <button class="btn btn-wa btn-full" onclick="shareChallanPdfFile(${c.id})">📄 PDF ফাইল শেয়ার করুন (WhatsApp)</button>
+          <div class="btn-row" style="margin-bottom:0;">
+            <button class="btn btn-outline" style="flex:1;" onclick="printChallanA4(${c.id})">🖨️ A4 প্রিন্ট</button>
+            <button class="btn btn-primary" style="flex:1;" onclick="shareChallanWA(${c.id})">💬 WhatsApp টেক্সট</button>
+          </div>
         </div>
       `;
       openModal('receiptModal');
     }
 
+    function printChallanA4(challanId) {
+      const found = findChallanById(challanId);
+      if (!found) return;
+      const c = found.challan;
+      const before = getExistingDueBeforeChallan(c);
+      const updated = before + (Number(c.todayDue)||0) - (Number(c.previousDuePaid)||0);
+
+      document.getElementById('a4PrintArea').innerHTML = `
+        <div class="a4-banner">
+          <div>
+            <h1>চালান ও পেমেন্ট রসিদ</h1>
+            <div style="font-size:11pt;opacity:0.9;">পাইকারি মুদি ডেলিভারি ও কালেকশন হিসাব • চালান #${c.id}</div>
+          </div>
+          <div style="font-weight:700;font-size:12pt;">তারিখ: ${fmtDate(c.date)}</div>
+        </div>
+        <div class="a4-meta">
+          <div>
+            <div style="font-weight:800;font-size:14pt;">দোকান: ${esc(c.shopName)}</div>
+            ${c.shopPhone ? `<div>মোবাইল: ${esc(c.shopPhone)}</div>` : ''}
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:800;font-size:13pt;color:#C62828;">বর্তমান মোট বাকি: ${rupee(updated)}</div>
+          </div>
+        </div>
+        <table class="a4-table">
+          <thead>
+            <tr>
+              <th>#</th><th>মালের বিবরণ</th><th class="num">পরিমাণ</th>
+              <th class="num">চালান রেট</th><th class="num">সংশোধিত</th>
+              <th class="num">রেট কাটা</th><th class="num">মোট (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${(c.items||[]).map((it, i) => `
+              <tr>
+                <td>${i+1}</td>
+                <td><strong>${esc(it.name)}</strong></td>
+                <td class="num">${it.qty}</td>
+                <td class="num">${rupee(it.challanRate)}</td>
+                <td class="num">${rupee(it.adjustedRate)}</td>
+                <td class="num" style="color:#C86D14;font-weight:700;">${Math.abs(it.rateCutDiff)>0.005 ? '-'+rupee(it.rateCutDiff) : '—'}</td>
+                <td class="num"><strong>${rupee(it.finalTotal)}</strong></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div class="a4-summary-grid">
+          <div style="flex:1;">
+            ${c.note ? `<p><strong>নোট:</strong> ${esc(c.note)}</p>` : ''}
+            <p style="margin-top:44px;color:#555;">দোকানদারের স্বাক্ষর: _____________________</p>
+          </div>
+          <div class="a4-summary-box">
+            <div class="a4-srow"><span>মোট চালান বিল</span><strong>${rupee(c.originalBill)}</strong></div>
+            ${Math.abs(c.rateCutTotal)>0.005 ? `<div class="a4-srow" style="color:#C86D14;"><span>মোট রেট কাটা</span><strong>-${rupee(c.rateCutTotal)}</strong></div>` : ''}
+            ${c.goodsReturn>0 ? `<div class="a4-srow" style="color:#C86D14;"><span>মাল ফেরত বাদ</span><strong>-${rupee(c.goodsReturn)}</strong></div>` : ''}
+            <div class="a4-srow hero"><span>নিট বিল</span><span>${rupee(c.netPayable)}</span></div>
+            <div class="a4-srow"><span>নগদ ক্যাশ জমা</span><strong>${rupee(c.cashPaid)}</strong></div>
+            <div class="a4-srow"><span>অনলাইন / UPI জমা</span><strong>${rupee(c.onlinePaid)}</strong></div>
+            ${c.previousDuePaid>0 ? `<div class="a4-srow"><span>পুরনো বাকি আদায়</span><strong>${rupee(c.previousDuePaid)}</strong></div>` : ''}
+            <div class="a4-srow"><span>আজকের বাকি</span><strong>${rupee(c.todayDue)}</strong></div>
+            <div class="a4-srow"><span>পূর্বের বাকি ছিল</span><strong>${rupee(before)}</strong></div>
+            <div class="a4-srow due"><span>বর্তমান মোট বাকি</span><span>${rupee(updated)}</span></div>
+          </div>
+        </div>
+        <div class="a4-footer">চালান হিসাব — ১০০% অফলাইন A4 রসিদ • ধন্যবাদ!</div>
+      `;
+      window.print();
+    }
+
+    function printBossA4() {
+      const s = getDailySummary(selectedDate);
+      const cc = getDayBucket(selectedDate).cashCount;
+      const counted = calcCountedCash(cc);
+      const diff = counted - s.netCashToHandover;
+      const status = Math.abs(diff) < 0.01 ? '✅ হিসাব একদম মিলে গেছে!'
+        : (diff < 0 ? `⚠️ ${rupee(Math.abs(diff))} কম আছে` : `⚠️ ${rupee(diff)} বেশি আছে`);
+
+      document.getElementById('a4PrintArea').innerHTML = `
+        <div class="a4-banner">
+          <div>
+            <h1>মালিকের দৈনিক কালেকশন ও ক্যাশ রিপোর্ট</h1>
+            <div style="font-size:11pt;opacity:0.9;">মোট চালান: ${s.list.length}টি</div>
+          </div>
+          <div style="font-weight:700;font-size:12pt;">তারিখ: ${fmtDate(selectedDate)}</div>
+        </div>
+        <div class="a4-summary-box" style="width:100%;margin-bottom:14px;">
+          <div class="a4-srow hero"><span>আজকের মোট কালেকশন</span><span>${rupee(s.totalCollection)}</span></div>
+          <div class="a4-srow"><span>আজকের মোট ক্যাশ আদায় (বিল ${rupee(s.todayBillCash)} + পুরনো বাকি ${rupee(s.prevDueCash)})</span><strong>${rupee(s.totalCashInHand)}</strong></div>
+          <div class="a4-srow"><span>আজকের মোট অনলাইন / UPI জমা</span><strong>${rupee(s.totalOnlineUpi)}</strong></div>
+          <div class="a4-srow"><span>মোট খরচ বাদ (টিফিন, তেল ও অন্যান্য)</span><strong style="color:#C86D14;">- ${rupee(s.totalExpenses)}</strong></div>
+          <div class="a4-srow hero"><span>মালিককে দেওয়ার নিট ক্যাশ</span><span>${rupee(s.netCashToHandover)}</span></div>
+        </div>
+        <div class="a4-two-col">
+          <div>
+            <table class="a4-table">
+              <thead><tr><th>খরচের বিবরণ</th><th class="num">টাকা</th></tr></thead>
+              <tbody>
+                ${s.exps.length ? s.exps.map(e => `<tr><td>${esc(e.category)}${e.note ? ' ('+esc(e.note)+')' : ''}</td><td class="num"><strong>${rupee(e.amount)}</strong></td></tr>`).join('') : '<tr><td colspan="2">আজ কোনো খরচ নেই</td></tr>'}
+                <tr><td><strong>মোট খরচ</strong></td><td class="num"><strong>${rupee(s.totalExpenses)}</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <table class="a4-table">
+              <thead><tr><th>নোটের হিসাব</th><th class="num">মোট</th></tr></thead>
+              <tbody>
+                <tr><td>₹500 × ${cc.n500||0}</td><td class="num">${rupee((cc.n500||0)*500)}</td></tr>
+                <tr><td>₹200 × ${cc.n200||0}</td><td class="num">${rupee((cc.n200||0)*200)}</td></tr>
+                <tr><td>₹100 × ${cc.n100||0}</td><td class="num">${rupee((cc.n100||0)*100)}</td></tr>
+                <tr><td>₹50 × ${cc.n50||0}</td><td class="num">${rupee((cc.n50||0)*50)}</td></tr>
+                <tr><td>₹20 × ${cc.n20||0}</td><td class="num">${rupee((cc.n20||0)*20)}</td></tr>
+                <tr><td>₹10 × ${cc.n10||0}</td><td class="num">${rupee((cc.n10||0)*10)}</td></tr>
+                <tr><td>কয়েন / খুচরো</td><td class="num">${rupee(cc.coins||0)}</td></tr>
+                <tr><td><strong>পকেটে মোট নগদ</strong></td><td class="num"><strong>${rupee(counted)}</strong></td></tr>
+              </tbody>
+            </table>
+            <div style="font-weight:800;font-size:12pt;">${status}</div>
+          </div>
+        </div>
+        ${s.list.length ? `
+          <table class="a4-table">
+            <thead><tr><th>দোকান</th><th class="num">নিট বিল</th><th class="num">নগদ</th><th class="num">UPI</th><th class="num">পুরনো আদায়</th><th class="num">বাকি</th></tr></thead>
+            <tbody>
+              ${s.list.map((c, i) => `<tr>
+                <td>${i+1}. ${esc(c.shopName)}</td>
+                <td class="num">${rupee(c.netPayable)}</td>
+                <td class="num">${rupee(c.cashPaid)}</td>
+                <td class="num">${rupee(c.onlinePaid)}</td>
+                <td class="num">${rupee(c.previousDuePaid)}</td>
+                <td class="num"><strong>${rupee(c.todayDue)}</strong></td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        ` : ''}
+        <div class="a4-footer">চালান হিসাব — ১০০% অফলাইন A4 দৈনিক রিপোর্ট</div>
+      `;
+      window.print();
+    }
+
     function shareChallanWA(challanId) {
-      const c = state.challans.find(x => x.id === challanId);
-      if (!c) return;
+      const found = findChallanById(challanId);
+      if (!found) return;
+      const c = found.challan;
       const before = getExistingDueBeforeChallan(c);
       const updated = before + (Number(c.todayDue)||0) - (Number(c.previousDuePaid)||0);
       const lines = [
@@ -1889,11 +2196,429 @@
       window.open(url, '_blank');
     }
 
+    /* ================= 100% OFFLINE CANVAS -> STANDARD PDF 1.4 BINARY ENGINE ================= */
+    function canvasToPdfBlob(canvas) {
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      const base64 = dataUrl.split(',')[1];
+      const bin = atob(base64);
+      const jpegBytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) jpegBytes[i] = bin.charCodeAt(i);
+
+      const enc = new TextEncoder();
+      const parts = [];
+      let byteLen = 0;
+      const pushStr = s => { const b = enc.encode(s); parts.push(b); byteLen += b.length; };
+      const pushBytes = b => { parts.push(b); byteLen += b.length; };
+
+      const offsets = [];
+      pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+
+      // 1: Catalog
+      offsets[1] = byteLen;
+      pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+      // 2: Pages
+      offsets[2] = byteLen;
+      pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+      // 3: Page (A4: 595.28 x 841.89 pt)
+      offsets[3] = byteLen;
+      pushStr('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+
+      // 4: Embedded JPEG Image XObject
+      offsets[4] = byteLen;
+      pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);
+      pushBytes(jpegBytes);
+      pushStr('\nendstream\nendobj\n');
+
+      // 5: Page Content Stream scaling image to full A4 page
+      const contentStream = 'q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';
+      offsets[5] = byteLen;
+      pushStr(`5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
+
+      // XRef table
+      const xrefOffset = byteLen;
+      pushStr('xref\n0 6\n0000000000 65535 f \n');
+      for (let i = 1; i <= 5; i++) {
+        pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+      }
+      pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+
+      return new Blob(parts, { type: 'application/pdf' });
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+    }
+
+    function trimCanvasText(ctx, text, maxW) {
+      let s = String(text || '');
+      if (ctx.measureText(s).width <= maxW) return s;
+      while (s.length > 1 && ctx.measureText(s + '…').width > maxW) s = s.slice(0, -1);
+      return s + '…';
+    }
+
+    async function shareOrDownloadPdf(blob, fileName, title) {
+      try {
+        const file = new File([blob], fileName, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title, text: title });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      // Automatic fallback: direct .pdf file download
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast(`A4 PDF ডাউনলোড হয়েছে: ${fileName}`);
+    }
+
+    async function shareChallanPdfFile(challanId) {
+      const found = findChallanById(challanId);
+      if (!found) return;
+      const c = found.challan;
+      const before = getExistingDueBeforeChallan(c);
+      const updated = before + (Number(c.todayDue)||0) - (Number(c.previousDuePaid)||0);
+
+      const W = 1240, H = 1754, M = 68;
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const FONT = 'system-ui, -apple-system, "Noto Sans Bengali", "Hind Siliguri", sans-serif';
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, H);
+
+      // Header Banner
+      let y = M;
+      drawRoundRect(ctx, M, y, W - M*2, 134, 18, '#0F5C44');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `bold 44px ${FONT}`;
+      ctx.fillText('চালান ও পেমেন্ট রসিদ', M + 32, y + 60);
+      ctx.font = `24px ${FONT}`;
+      ctx.fillStyle = '#DCF2E8';
+      ctx.fillText(`পাইকারি মুদি ডেলিভারি ও কালেকশন হিসাব • চালান #${c.id}`, M + 32, y + 104);
+      const dtTxt = `তারিখ: ${fmtDate(c.date)}`;
+      ctx.textAlign = 'right';
+      ctx.font = `bold 26px ${FONT}`;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(dtTxt, W - M - 32, y + 74);
+      ctx.textAlign = 'left';
+      y += 160;
+
+      // Shop Info Box
+      drawRoundRect(ctx, M, y, W - M*2, 114, 14, '#F6F3EC', '#D4CCC0');
+      ctx.fillStyle = '#1A221E';
+      ctx.font = `bold 30px ${FONT}`;
+      ctx.fillText(`দোকান: ${c.shopName}`, M + 28, y + 48);
+      ctx.font = `24px ${FONT}`;
+      ctx.fillStyle = '#55605A';
+      ctx.fillText(`মোবাইল নম্বর: ${c.shopPhone || '—'}`, M + 28, y + 88);
+      ctx.textAlign = 'right';
+      ctx.font = `bold 30px ${FONT}`;
+      ctx.fillStyle = updated > 0 ? '#C62828' : '#1B7A3E';
+      ctx.fillText(`মোট বাকি: ${rupee(updated)}`, W - M - 28, y + 68);
+      ctx.textAlign = 'left';
+      y += 142;
+
+      // Table Header
+      const col = { sl: M + 14, name: M + 68, qty: M + 520, cr: M + 640, ar: M + 800, cut: M + 950, tot: W - M - 16 };
+      ctx.fillStyle = '#0F5C44';
+      ctx.fillRect(M, y, W - M*2, 56);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `bold 22px ${FONT}`;
+      ctx.fillText('#', col.sl, y + 36);
+      ctx.fillText('মালের বিবরণ', col.name, y + 36);
+      ctx.fillText('পরিমাণ', col.qty, y + 36);
+      ctx.fillText('চালান রেট', col.cr, y + 36);
+      ctx.fillText('সংশোধিত', col.ar, y + 36);
+      ctx.fillText('রেট কাটা', col.cut, y + 36);
+      ctx.textAlign = 'right';
+      ctx.fillText('মোট (₹)', col.tot, y + 36);
+      ctx.textAlign = 'left';
+      y += 56;
+
+      // Items
+      (c.items || []).slice(0, 14).forEach((it, idx) => {
+        const rh = 54;
+        if (idx % 2 === 1) { ctx.fillStyle = '#FAF8F4'; ctx.fillRect(M, y, W - M*2, rh); }
+        ctx.strokeStyle = '#D4CCC0'; ctx.lineWidth = 1.5;
+        ctx.strokeRect(M, y, W - M*2, rh);
+
+        ctx.fillStyle = '#1A221E';
+        ctx.font = `22px ${FONT}`;
+        ctx.fillText(String(idx + 1), col.sl, y + 35);
+        ctx.font = `bold 23px ${FONT}`;
+        ctx.fillText(trimCanvasText(ctx, it.name, 430), col.name, y + 35);
+        ctx.font = `22px ${FONT}`;
+        ctx.fillText(String(it.qty), col.qty, y + 35);
+        ctx.fillText(rupee(it.challanRate), col.cr, y + 35);
+        ctx.fillText(rupee(it.adjustedRate), col.ar, y + 35);
+        ctx.fillStyle = Math.abs(it.rateCutDiff) > 0.005 ? '#C86D14' : '#777';
+        ctx.fillText(Math.abs(it.rateCutDiff) > 0.005 ? '-' + rupee(it.rateCutDiff) : '—', col.cut, y + 35);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#1A221E';
+        ctx.font = `bold 23px ${FONT}`;
+        ctx.fillText(rupee(it.finalTotal), col.tot, y + 35);
+        ctx.textAlign = 'left';
+        y += rh;
+      });
+
+      y += 34;
+
+      // Summary Box
+      const sRows = [
+        ['মোট চালান বিল', rupee(c.originalBill), '#1A221E', false],
+        ...(Math.abs(c.rateCutTotal) > 0.005 ? [['মোট রেট কাটা', '-' + rupee(c.rateCutTotal), '#C86D14', false]] : []),
+        ...(c.goodsReturn > 0 ? [['মাল ফেরত বাদ', '-' + rupee(c.goodsReturn), '#C86D14', false]] : []),
+        ['নিট বিল (Net Payable)', rupee(c.netPayable), '#0F5C44', true],
+        ['নগদ ক্যাশ জমা', rupee(c.cashPaid), '#1B7A3E', false],
+        ['অনলাইন / UPI জমা', rupee(c.onlinePaid), '#1565C0', false],
+        ...(c.previousDuePaid > 0 ? [['পুরনো বাকি আদায়', rupee(c.previousDuePaid), '#1B7A3E', false]] : []),
+        ['আজকের বাকি', rupee(c.todayDue), c.todayDue > 0 ? '#C62828' : '#1B7A3E', false],
+        ['পূর্বের বাকি ছিল', rupee(before), '#1A221E', false],
+        ['বর্তমান মোট বাকি', rupee(updated), updated > 0 ? '#C62828' : '#1B7A3E', true]
+      ];
+      const boxW = 620, boxX = W - M - boxW, boxH = sRows.length * 48 + 36;
+      drawRoundRect(ctx, boxX, y, boxW, boxH, 14, '#FAF8F4', '#D4CCC0');
+      let sy = y + 40;
+      sRows.forEach(([lbl, val, color, bold], i) => {
+        ctx.font = `${bold ? 'bold 26px' : '23px'} ${FONT}`;
+        ctx.fillStyle = bold ? color : '#1A221E';
+        ctx.fillText(lbl, boxX + 24, sy);
+        ctx.textAlign = 'right';
+        ctx.font = `bold ${bold ? '27px' : '24px'} ${FONT}`;
+        ctx.fillStyle = color;
+        ctx.fillText(val, boxX + boxW - 24, sy);
+        ctx.textAlign = 'left';
+        if (i < sRows.length - 1) {
+          ctx.beginPath();
+          ctx.moveTo(boxX + 18, sy + 14);
+          ctx.lineTo(boxX + boxW - 18, sy + 14);
+          ctx.strokeStyle = '#E5DFD4';
+          ctx.stroke();
+        }
+        sy += 48;
+      });
+
+      // Signature / Note Left
+      if (c.note) {
+        ctx.fillStyle = '#0F5C44'; ctx.font = `bold 24px ${FONT}`;
+        ctx.fillText('নোট:', M, y + 34);
+        ctx.fillStyle = '#333'; ctx.font = `22px ${FONT}`;
+        ctx.fillText(trimCanvasText(ctx, c.note, 440), M, y + 70);
+      }
+      ctx.fillStyle = '#55605A'; ctx.font = `22px ${FONT}`;
+      ctx.fillText('দোকানদারের স্বাক্ষর: ___________________', M, y + boxH - 16);
+
+      // Footer
+      ctx.beginPath(); ctx.moveTo(M, H - 72); ctx.lineTo(W - M, H - 72);
+      ctx.strokeStyle = '#CFC7BA'; ctx.stroke();
+      ctx.fillStyle = '#666'; ctx.font = `20px ${FONT}`;
+      ctx.fillText('চালান হিসাব — ১০০% অফলাইন A4 রসিদ', M, H - 36);
+
+      const blob = canvasToPdfBlob(canvas);
+      const safeShop = (c.shopName || 'Shop').replace(/[^a-zA-Z0-9\u0980-\u09FF]+/g, '_').slice(0, 22);
+      await shareOrDownloadPdf(blob, `Chalan_${safeShop}_${c.date}.pdf`, `${c.shopName} - চালান রসিদ (${fmtDate(c.date)})`);
+    }
+
+    async function shareBossPdfFile() {
+      const s = getDailySummary(selectedDate);
+      const cc = getDayBucket(selectedDate).cashCount;
+      const counted = calcCountedCash(cc);
+      const diff = counted - s.netCashToHandover;
+      const status = Math.abs(diff) < 0.01 ? '✅ হিসাব একদম মিলে গেছে!'
+        : (diff < 0 ? `⚠️ ${rupee(Math.abs(diff))} কম আছে` : `⚠️ ${rupee(diff)} বেশি আছে`);
+
+      const W = 1240, H = 1754, M = 68;
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const FONT = 'system-ui, -apple-system, "Noto Sans Bengali", "Hind Siliguri", sans-serif';
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, H);
+
+      // Header Banner
+      let y = M;
+      drawRoundRect(ctx, M, y, W - M*2, 134, 18, '#0F5C44');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `bold 40px ${FONT}`;
+      ctx.fillText('মালিকের দৈনিক কালেকশন ও ক্যাশ রিপোর্ট', M + 32, y + 60);
+      ctx.font = `24px ${FONT}`;
+      ctx.fillStyle = '#DCF2E8';
+      ctx.fillText(`তারিখ: ${fmtDate(selectedDate)}  •  মোট চালান: ${s.list.length}টি`, M + 32, y + 104);
+      y += 162;
+
+      // 1. Boss Settlement Breakdown Box
+      ctx.fillStyle = '#0F5C44'; ctx.font = `bold 28px ${FONT}`;
+      ctx.fillText('১. দৈনিক কালেকশন ও নিট ক্যাশ হিসাব', M, y);
+      y += 18;
+      const bRows = [
+        ['আজকের মোট কালেকশন (ক্যাশ + UPI)', rupee(s.totalCollection), '#0F5C44', true],
+        [`আজকের মোট ক্যাশ আদায় (বিল ${rupee(s.todayBillCash)} + পুরনো বাকি ${rupee(s.prevDueCash)})`, rupee(s.totalCashInHand), '#1B7A3E', false],
+        ['আজকের মোট অনলাইন / UPI জমা', rupee(s.totalOnlineUpi), '#1565C0', false],
+        ['মোট চালান বিল / রেট কাটা / আজকের বাকি', `${rupee(s.totalOriginalBill)} / ${rupee(s.totalRateCut)} / ${rupee(s.totalRemainingDue)}`, '#1A221E', false],
+        ['মোট খরচ বাদ (টিফিন, তেল ও অন্যান্য)', `- ${rupee(s.totalExpenses)}`, '#C86D14', false],
+        ['মালিককে দেওয়ার নিট ক্যাশ (Net Cash to Handover)', rupee(s.netCashToHandover), '#0F5C44', true]
+      ];
+      const bH = bRows.length * 52 + 28;
+      drawRoundRect(ctx, M, y, W - M*2, bH, 14, '#FAF8F4', '#D4CCC0');
+      let by = y + 42;
+      bRows.forEach(([lbl, val, col, bold], i) => {
+        ctx.font = `${bold ? 'bold 26px' : '23px'} ${FONT}`;
+        ctx.fillStyle = bold ? col : '#1A221E';
+        ctx.fillText(lbl, M + 24, by);
+        ctx.textAlign = 'right';
+        ctx.font = `bold ${bold ? '28px' : '24px'} ${FONT}`;
+        ctx.fillStyle = col;
+        ctx.fillText(val, W - M - 24, by);
+        ctx.textAlign = 'left';
+        if (i < bRows.length - 1) {
+          ctx.beginPath(); ctx.moveTo(M + 18, by + 14); ctx.lineTo(W - M - 18, by + 14);
+          ctx.strokeStyle = '#E5DFD4'; ctx.stroke();
+        }
+        by += 52;
+      });
+      y += bH + 40;
+
+      // 2. Two Columns: Expenses + Physical Notes
+      const gap = 28, halfW = (W - M*2 - gap) / 2;
+      const lx = M, rx = M + halfW + gap;
+      ctx.fillStyle = '#0F5C44'; ctx.font = `bold 26px ${FONT}`;
+      ctx.fillText(`২. খরচের বিবরণ (${s.exps.length}টি)`, lx, y);
+      ctx.fillText('৩. নোটের হিসাব (ক্যাশ মিলান)', rx, y);
+      y += 18;
+
+      const noteRows = [
+        [`₹500 × ${cc.n500||0}`, rupee((cc.n500||0)*500)],
+        [`₹200 × ${cc.n200||0}`, rupee((cc.n200||0)*200)],
+        [`₹100 × ${cc.n100||0}`, rupee((cc.n100||0)*100)],
+        [`₹50 × ${cc.n50||0}`, rupee((cc.n50||0)*50)],
+        [`₹20 × ${cc.n20||0}`, rupee((cc.n20||0)*20)],
+        [`₹10 × ${cc.n10||0}`, rupee((cc.n10||0)*10)],
+        ['কয়েন / খুচরো', rupee(cc.coins||0)]
+      ];
+      const box2H = Math.max(Math.max(1, s.exps.length) * 46 + 90, noteRows.length * 44 + 120);
+      drawRoundRect(ctx, lx, y, halfW, box2H, 14, '#FFFFFF', '#D4CCC0');
+      drawRoundRect(ctx, rx, y, halfW, box2H, 14, '#FFFFFF', '#D4CCC0');
+
+      // Expenses content
+      let ey = y + 40;
+      if (!s.exps.length) {
+        ctx.fillStyle = '#777'; ctx.font = `22px ${FONT}`;
+        ctx.fillText('আজ কোনো খরচ নেই', lx + 20, ey);
+      } else {
+        s.exps.slice(0, 8).forEach(e => {
+          const txt = e.note ? `${e.category} (${e.note})` : e.category;
+          ctx.fillStyle = '#1A221E'; ctx.font = `22px ${FONT}`;
+          ctx.fillText(trimCanvasText(ctx, txt, halfW - 160), lx + 20, ey);
+          ctx.textAlign = 'right'; ctx.fillStyle = '#C86D14'; ctx.font = `bold 23px ${FONT}`;
+          ctx.fillText(rupee(e.amount), lx + halfW - 20, ey);
+          ctx.textAlign = 'left';
+          ey += 46;
+        });
+      }
+      ctx.beginPath(); ctx.moveTo(lx + 16, y + box2H - 58); ctx.lineTo(lx + halfW - 16, y + box2H - 58);
+      ctx.strokeStyle = '#E5DFD4'; ctx.stroke();
+      ctx.fillStyle = '#1A221E'; ctx.font = `bold 24px ${FONT}`;
+      ctx.fillText('মোট খরচ', lx + 20, y + box2H - 22);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#C86D14';
+      ctx.fillText(rupee(s.totalExpenses), lx + halfW - 20, y + box2H - 22);
+      ctx.textAlign = 'left';
+
+      // Notes content
+      let ny = y + 40;
+      noteRows.forEach(([d, v]) => {
+        ctx.fillStyle = '#1A221E'; ctx.font = `22px ${FONT}`;
+        ctx.fillText(d, rx + 20, ny);
+        ctx.textAlign = 'right'; ctx.font = `bold 23px ${FONT}`;
+        ctx.fillText(v, rx + halfW - 20, ny);
+        ctx.textAlign = 'left';
+        ny += 44;
+      });
+      ctx.beginPath(); ctx.moveTo(rx + 16, ny - 14); ctx.lineTo(rx + halfW - 16, ny - 14);
+      ctx.strokeStyle = '#E5DFD4'; ctx.stroke();
+      ctx.fillStyle = '#0F5C44'; ctx.font = `bold 25px ${FONT}`;
+      ctx.fillText('পকেটে মোট নগদ', rx + 20, ny + 22);
+      ctx.textAlign = 'right';
+      ctx.fillText(rupee(counted), rx + halfW - 20, ny + 22);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = Math.abs(diff) < 0.01 ? '#1B7A3E' : (diff < 0 ? '#C62828' : '#C86D14');
+      ctx.font = `bold 22px ${FONT}`;
+      ctx.fillText(status, rx + 20, ny + 60);
+
+      y += box2H + 40;
+
+      // 3. Shop-wise summary table
+      if (s.list.length && y < H - 220) {
+        ctx.fillStyle = '#0F5C44'; ctx.font = `bold 26px ${FONT}`;
+        ctx.fillText(`৪. আজকের চালান তালিকা (${s.list.length}টি)`, M, y);
+        y += 18;
+        ctx.fillStyle = '#0F5C44'; ctx.fillRect(M, y, W - M*2, 48);
+        ctx.fillStyle = '#FFFFFF'; ctx.font = `bold 21px ${FONT}`;
+        ctx.fillText('দোকান', M + 14, y + 31);
+        ctx.fillText('নিট বিল', M + 420, y + 31);
+        ctx.fillText('নগদ', M + 580, y + 31);
+        ctx.fillText('UPI', M + 730, y + 31);
+        ctx.fillText('পুরনো আদায়', M + 870, y + 31);
+        ctx.textAlign = 'right';
+        ctx.fillText('বাকি', W - M - 14, y + 31);
+        ctx.textAlign = 'left';
+        y += 48;
+
+        s.list.slice(0, 7).forEach((c, i) => {
+          if (y > H - 120) return;
+          const rh = 46;
+          if (i % 2 === 1) { ctx.fillStyle = '#FAF8F4'; ctx.fillRect(M, y, W - M*2, rh); }
+          ctx.strokeStyle = '#D4CCC0'; ctx.strokeRect(M, y, W - M*2, rh);
+          ctx.fillStyle = '#1A221E'; ctx.font = `21px ${FONT}`;
+          ctx.fillText(trimCanvasText(ctx, `${i+1}. ${c.shopName}`, 390), M + 14, y + 30);
+          ctx.font = `bold 21px ${FONT}`;
+          ctx.fillText(rupee(c.netPayable), M + 420, y + 30);
+          ctx.font = `21px ${FONT}`;
+          ctx.fillText(rupee(c.cashPaid), M + 580, y + 30);
+          ctx.fillText(rupee(c.onlinePaid), M + 730, y + 30);
+          ctx.fillText(rupee(c.previousDuePaid), M + 870, y + 30);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = c.todayDue > 0 ? '#C62828' : '#1B7A3E';
+          ctx.font = `bold 21px ${FONT}`;
+          ctx.fillText(rupee(c.todayDue), W - M - 14, y + 30);
+          ctx.textAlign = 'left';
+          y += rh;
+        });
+      }
+
+      // Footer
+      ctx.beginPath(); ctx.moveTo(M, H - 72); ctx.lineTo(W - M, H - 72);
+      ctx.strokeStyle = '#CFC7BA'; ctx.stroke();
+      ctx.fillStyle = '#666'; ctx.font = `20px ${FONT}`;
+      ctx.fillText('চালান হিসাব — ১০০% অফলাইন A4 দৈনিক রিপোর্ট', M, H - 36);
+
+      const blob = canvasToPdfBlob(canvas);
+      await shareOrDownloadPdf(blob, `Boss_Daily_Report_${selectedDate}.pdf`, `মালিকের দৈনিক রিপোর্ট (${fmtDate(selectedDate)})`);
+    }
+
     /* ================= BACKUP & RESTORE ================= */
     function openBackupModal() { openModal('backupModal'); }
 
     function exportBackup() {
-      const dataStr = JSON.stringify({ app: 'chalan_hisab_offline', version: 1, exportedAt: Date.now(), ...state }, null, 2);
+      const dataStr = JSON.stringify({ app: 'chalan_hisab_offline', version: 2, exportedAt: Date.now(), ...state }, null, 2);
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1914,14 +2639,27 @@
       reader.onload = () => {
         try {
           const obj = JSON.parse(reader.result);
-          if (!Array.isArray(obj.shops) || !Array.isArray(obj.challans)) throw new Error('Invalid');
-          state = {
-            shops: obj.shops,
-            products: Array.isArray(obj.products) ? obj.products : DEFAULT_PRODUCTS,
-            challans: obj.challans,
-            expenses: Array.isArray(obj.expenses) ? obj.expenses : [],
-            cashCounts: obj.cashCounts || {}
-          };
+          if (obj.dailyData && typeof obj.dailyData === 'object') {
+            state = {
+              shops: Array.isArray(obj.shops) ? obj.shops : [],
+              products: Array.isArray(obj.products) ? obj.products : DEFAULT_PRODUCTS.slice(),
+              dailyData: obj.dailyData
+            };
+          } else if (Array.isArray(obj.challans)) {
+            const migrated = {
+              shops: Array.isArray(obj.shops) ? obj.shops : [],
+              products: Array.isArray(obj.products) ? obj.products : DEFAULT_PRODUCTS.slice(),
+              dailyData: {}
+            };
+            obj.challans.forEach(c => ensureDayBucket(migrated, c.date || todayISO()).challans.push(c));
+            (obj.expenses || []).forEach(e => ensureDayBucket(migrated, e.date || todayISO()).expenses.push(e));
+            Object.keys(obj.cashCounts || {}).forEach(d => {
+              ensureDayBucket(migrated, d).cashCount = Object.assign(emptyCashCount(), obj.cashCounts[d]);
+            });
+            state = migrated;
+          } else {
+            throw new Error('Invalid');
+          }
           saveState();
           closeModal('backupModal');
           render();
@@ -1934,6 +2672,7 @@
     }
 
     function render() {
+      renderGlobalDateBar();
       if (currentTab === 'dashboard') renderDashboard();
       if (currentTab === 'cash') renderCashCounter();
       if (currentTab === 'shops') renderShops();

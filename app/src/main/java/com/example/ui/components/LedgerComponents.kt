@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Share
@@ -406,6 +407,7 @@ fun ReceiptPreviewDialog(
     updatedTotalDue: Double,
     onDismiss: () -> Unit,
     onPrintPdf: () -> Unit,
+    onSharePdfWhatsApp: () -> Unit,
     onShareWhatsApp: () -> Unit
 ) {
     val c = challanWithItems.challan
@@ -566,31 +568,46 @@ fun ReceiptPreviewDialog(
                     )
                 }
 
-                // Action Buttons
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
+                // Action Buttons: Direct A4 PDF Share + A4 Print + WhatsApp Text
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
-                        onClick = onPrintPdf,
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("receipt_print_pdf_button")
-                    ) {
-                        Icon(Icons.Default.Print, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("প্রিন্ট / PDF")
-                    }
-                    Button(
-                        onClick = onShareWhatsApp,
+                        onClick = onSharePdfWhatsApp,
                         colors = ButtonDefaults.buttonColors(containerColor = ledgerColors.whatsappGreen),
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
-                            .weight(1f)
-                            .testTag("receipt_whatsapp_button")
+                            .fillMaxWidth()
+                            .testTag("receipt_share_pdf_whatsapp_button")
                     ) {
-                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("WhatsApp")
+                        Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("PDF ফাইল শেয়ার করুন (WhatsApp)")
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = onPrintPdf,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("receipt_print_pdf_button")
+                        ) {
+                            Icon(Icons.Default.Print, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("A4 প্রিন্ট")
+                        }
+                        Button(
+                            onClick = onShareWhatsApp,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("receipt_whatsapp_button")
+                        ) {
+                            Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("WhatsApp টেক্সট")
+                        }
                     }
                 }
             }

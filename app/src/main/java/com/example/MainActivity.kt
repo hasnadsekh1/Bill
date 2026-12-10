@@ -71,6 +71,7 @@ import com.example.ui.screens.ShopLedgerDetailScreen
 import com.example.ui.screens.ShopsScreen
 import com.example.ui.theme.ChalanHisabTheme
 import com.example.util.Formatters
+import com.example.util.OfflineA4PdfGenerator
 import com.example.util.ShareAndPrintHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -395,6 +396,34 @@ fun ChalanHisabApp(viewModel: LedgerViewModel = viewModel()) {
                                     cashCount = uiState.currentCashCount
                                 )
                                 ShareAndPrintHelper.openWhatsApp(context, null, text)
+                            },
+                            onShareBossPdfWhatsApp = {
+                                scope.launch {
+                                    val pdfFile = withContext(Dispatchers.IO) {
+                                        OfflineA4PdfGenerator.generateBossDailyA4Pdf(
+                                            context = context,
+                                            dateIso = uiState.selectedDateIso,
+                                            summary = uiState.dailySummary,
+                                            expenses = uiState.dailyExpenses,
+                                            cashCount = uiState.currentCashCount,
+                                            challans = uiState.dailyChallans
+                                        )
+                                    }
+                                    OfflineA4PdfGenerator.sharePdfFile(
+                                        context = context,
+                                        pdfFile = pdfFile,
+                                        title = "মালিকের দৈনিক রিপোর্ট (${Formatters.displayDate(uiState.selectedDateIso)})"
+                                    )
+                                }
+                            },
+                            onPrintBossA4 = {
+                                ShareAndPrintHelper.printBossDailyReport(
+                                    context = context,
+                                    dateIso = uiState.selectedDateIso,
+                                    summary = uiState.dailySummary,
+                                    expenses = uiState.dailyExpenses,
+                                    cashCount = uiState.currentCashCount
+                                )
                             }
                         )
 
@@ -446,6 +475,23 @@ fun ChalanHisabApp(viewModel: LedgerViewModel = viewModel()) {
             onDismiss = { previewingChallan = null },
             onPrintPdf = {
                 ShareAndPrintHelper.printChallanReceipt(context, cw, before, updated)
+            },
+            onSharePdfWhatsApp = {
+                scope.launch {
+                    val pdfFile = withContext(Dispatchers.IO) {
+                        OfflineA4PdfGenerator.generateChallanA4Pdf(
+                            context = context,
+                            cw = cw,
+                            existingDueBefore = before,
+                            updatedTotalDue = updated
+                        )
+                    }
+                    OfflineA4PdfGenerator.sharePdfFile(
+                        context = context,
+                        pdfFile = pdfFile,
+                        title = "${cw.challan.shopName} — চালান রসিদ (${Formatters.displayDate(cw.challan.dateIso)})"
+                    )
+                }
             },
             onShareWhatsApp = {
                 val text = ShareAndPrintHelper.buildChallanWhatsAppText(cw, before, updated)

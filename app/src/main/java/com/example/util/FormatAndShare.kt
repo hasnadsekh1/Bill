@@ -216,25 +216,27 @@ object ShareAndPrintHelper {
             else -> "⚠️ ${Formatters.rupee(diff)} বেশি আছে"
         }
         return buildString {
-            appendLine("📊 *দৈনিক কালেকশন ও ক্যাশ হিসাব*")
+            appendLine("📊 *মালিকের দৈনিক কালেকশন ও ক্যাশ রিপোর্ট*")
             appendLine("📅 তারিখ: ${Formatters.displayDate(dateIso)}")
             appendLine("━━━━━━━━━━━━━━━")
             appendLine("💰 *আজকের মোট কালেকশন: ${Formatters.rupee(summary.totalCollection)}*")
-            appendLine("• আজকের বিল ক্যাশ: ${Formatters.rupee(summary.todayBillCash)}")
-            appendLine("• পুরনো বাকি ক্যাশ: ${Formatters.rupee(summary.previousDueCash)}")
-            appendLine("• মোট হাতে নগদ ক্যাশ: ${Formatters.rupee(summary.totalCashInHand)}")
-            appendLine("• অনলাইন / UPI জমা: ${Formatters.rupee(summary.totalOnlineUpi)}")
+            appendLine("💵 *আজকের মোট ক্যাশ আদায় (বিল + পুরনো বাকি): ${Formatters.rupee(summary.totalCashInHand)}*")
+            appendLine("   • আজকের বিল ক্যাশ: ${Formatters.rupee(summary.todayBillCash)}")
+            appendLine("   • পুরনো বাকি ক্যাশ: ${Formatters.rupee(summary.previousDueCash)}")
+            appendLine("📱 *আজকের মোট অনলাইন / UPI জমা: ${Formatters.rupee(summary.totalOnlineUpi)}*")
             appendLine("━━━━━━━━━━━━━━━")
             appendLine("🧾 মোট চালান বিল: ${Formatters.rupee(summary.totalOriginalBill)}")
             appendLine("✂️ মোট রেট কাটা: ${Formatters.rupee(summary.totalRateCut)}")
             appendLine("📌 আজকের মোট বাকি: ${Formatters.rupee(summary.totalRemainingDue)}")
             appendLine("━━━━━━━━━━━━━━━")
-            appendLine("☕ *টিফিন ও অন্যান্য খরচ: ${Formatters.rupee(summary.totalExpenses)}*")
+            appendLine("☕ *মোট খরচ বাদ: - ${Formatters.rupee(summary.totalExpenses)}*")
             if (expenses.isNotEmpty()) {
                 expenses.forEach { e ->
                     val notePart = if (e.note.isNotBlank()) " (${e.note})" else ""
                     appendLine("  - ${e.category}$notePart: ${Formatters.rupee(e.amount)}")
                 }
+            } else {
+                appendLine("  - কোনো খরচ নেই")
             }
             appendLine("━━━━━━━━━━━━━━━")
             appendLine("🤝 *মালিককে দেওয়ার নিট ক্যাশ: ${Formatters.rupee(summary.netCashToHandover)}*")
@@ -255,100 +257,7 @@ object ShareAndPrintHelper {
     // Hold a reference until printing starts so WebView isn't garbage collected prematurely
     private var activePrintWebView: WebView? = null
 
-    fun printChallanReceipt(
-        context: Context,
-        cw: ChallanWithItems,
-        existingDueBefore: Double,
-        updatedTotalDue: Double
-    ) {
-        val c = cw.challan
-        val itemsHtml = buildString {
-            cw.items.forEachIndexed { idx, item ->
-                val rateCutNote = if (abs(item.rateCutDiff) > 0.005) {
-                    "<div class='cut'>রেট কাটা: ${Formatters.rupee(item.rateCutDiff)}</div>"
-                } else ""
-                append(
-                    """
-                    <tr>
-                        <td>${idx + 1}. ${escapeHtml(item.productName)}$rateCutNote</td>
-                        <td class='num'>${Formatters.qty(item.quantity)}</td>
-                        <td class='num'>${Formatters.rupee(item.challanRate)}</td>
-                        <td class='num'>${Formatters.rupee(item.adjustedRate)}</td>
-                        <td class='num bold'>${Formatters.rupee(item.finalTotal)}</td>
-                    </tr>
-                    """.trimIndent()
-                )
-            }
-        }
-
-        val html = """
-            <!DOCTYPE html>
-            <html lang="bn">
-            <head>
-              <meta charset="UTF-8" />
-              <style>
-                body { font-family: sans-serif; color: #1a1a1a; padding: 20px; margin: 0; font-size: 13px; }
-                .header { text-align: center; border-bottom: 2px solid #0F5C44; padding-bottom: 10px; margin-bottom: 14px; }
-                .header h1 { margin: 0; color: #0F5C44; font-size: 20px; }
-                .header p { margin: 4px 0 0; color: #555; font-size: 12px; }
-                .meta { display: flex; justify-content: space-between; margin-bottom: 12px; background: #f7f5f0; padding: 10px; border-radius: 6px; }
-                table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
-                th { background: #0F5C44; color: #fff; text-align: left; padding: 7px 6px; font-size: 12px; }
-                td { border-bottom: 1px solid #e0dcd4; padding: 7px 6px; vertical-align: top; }
-                .num { text-align: right; white-space: nowrap; }
-                .bold { font-weight: bold; }
-                .cut { font-size: 11px; color: #c86d14; margin-top: 2px; }
-                .summary { width: 100%; max-width: 320px; margin-left: auto; border: 1px solid #e0dcd4; border-radius: 6px; padding: 10px; background: #fafafa; }
-                .row { display: flex; justify-content: space-between; padding: 4px 0; }
-                .row.highlight { border-top: 1px dashed #bbb; margin-top: 6px; padding-top: 8px; font-weight: bold; font-size: 14px; color: #0F5C44; }
-                .row.due { color: #c62828; font-weight: bold; font-size: 14px; border-top: 1px solid #e0dcd4; margin-top: 6px; padding-top: 6px; }
-                .footer { margin-top: 24px; text-align: center; font-size: 11px; color: #777; border-top: 1px dashed #ccc; padding-top: 10px; }
-              </style>
-            </head>
-            <body>
-              <div class="header">
-                <h1>চালান ও পেমেন্ট রসিদ</h1>
-                <p>চালান #${c.id} • তারিখ: ${Formatters.displayDate(c.dateIso)}</p>
-              </div>
-              <div class="meta">
-                <div>
-                  <div class="bold">দোকান: ${escapeHtml(c.shopName)}</div>
-                  ${if (c.shopPhone.isNotBlank()) "<div>মোবাইল: ${escapeHtml(c.shopPhone)}</div>" else ""}
-                </div>
-                <div class="num">
-                  <div>তারিখ: ${Formatters.displayDate(c.dateIso)}</div>
-                </div>
-              </div>
-              <table>
-                <thead>
-                  <tr>
-                    <th>মালের নাম</th>
-                    <th class="num">পরিমাণ</th>
-                    <th class="num">চালান রেট</th>
-                    <th class="num">সংশোধিত রেট</th>
-                    <th class="num">মোট</th>
-                  </tr>
-                </thead>
-                <tbody>$itemsHtml</tbody>
-              </table>
-              <div class="summary">
-                <div class="row"><span>মোট চালান বিল</span><span>${Formatters.rupee(c.originalBill)}</span></div>
-                ${if (abs(c.rateCutTotal) > 0.005) "<div class='row'><span>মোট রেট কাটা</span><span>-${Formatters.rupee(c.rateCutTotal)}</span></div>" else ""}
-                ${if (c.goodsReturn > 0.0) "<div class='row'><span>মাল ফেরত বাদ</span><span>-${Formatters.rupee(c.goodsReturn)}</span></div>" else ""}
-                <div class="row highlight"><span>নিট বিল</span><span>${Formatters.rupee(c.netPayable)}</span></div>
-                <div class="row"><span>নগদ ক্যাশ জমা</span><span>${Formatters.rupee(c.cashPaid)}</span></div>
-                <div class="row"><span>অনলাইন / UPI জমা</span><span>${Formatters.rupee(c.onlinePaid)}</span></div>
-                <div class="row"><span>পুরনো বাকি আদায়</span><span>${Formatters.rupee(c.previousDuePaid)}</span></div>
-                <div class="row"><span>আজকের বাকি</span><span>${Formatters.rupee(c.todayDue)}</span></div>
-                <div class="row"><span>পূর্বের বাকি ছিল</span><span>${Formatters.rupee(existingDueBefore)}</span></div>
-                <div class="row due"><span>বর্তমান মোট বাকি</span><span>${Formatters.rupee(updatedTotalDue)}</span></div>
-              </div>
-              ${if (c.note.isNotBlank()) "<p><b>নোট:</b> ${escapeHtml(c.note)}</p>" else ""}
-              <div class="footer">চালান হিসাব অ্যাপ দ্বারা তৈরি অফলাইন রসিদ • ধন্যবাদ!</div>
-            </body>
-            </html>
-        """.trimIndent()
-
+    private fun triggerHtmlA4Print(context: Context, jobName: String, html: String) {
         try {
             val webView = WebView(context)
             webView.webViewClient = object : WebViewClient() {
@@ -357,13 +266,13 @@ object ShareAndPrintHelper {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     val printManager = context.getSystemService(Context.PRINT_SERVICE) as? PrintManager
                     if (printManager != null && view != null) {
-                        val jobName = "Chalan_${c.shopName}_${c.dateIso}"
                         val adapter = view.createPrintDocumentAdapter(jobName)
                         printManager.print(
                             jobName,
                             adapter,
                             PrintAttributes.Builder()
                                 .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                                .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
                                 .build()
                         )
                     } else {
@@ -377,6 +286,208 @@ object ShareAndPrintHelper {
         } catch (_: Exception) {
             Toast.makeText(context, "রসিদ প্রিন্ট শুরু করা যায়নি", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    fun printChallanReceipt(
+        context: Context,
+        cw: ChallanWithItems,
+        existingDueBefore: Double,
+        updatedTotalDue: Double
+    ) {
+        val c = cw.challan
+        val itemsHtml = buildString {
+            cw.items.forEachIndexed { idx, item ->
+                val cutCell = if (abs(item.rateCutDiff) > 0.005) "-${Formatters.rupee(item.rateCutDiff)}" else "—"
+                append(
+                    """
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td class='bold'>${escapeHtml(item.productName)}</td>
+                        <td class='num'>${Formatters.qty(item.quantity)}</td>
+                        <td class='num'>${Formatters.rupee(item.challanRate)}</td>
+                        <td class='num'>${Formatters.rupee(item.adjustedRate)}</td>
+                        <td class='num cut'>$cutCell</td>
+                        <td class='num bold'>${Formatters.rupee(item.finalTotal)}</td>
+                    </tr>
+                    """.trimIndent()
+                )
+            }
+        }
+
+        val html = """
+            <!DOCTYPE html>
+            <html lang="bn">
+            <head>
+              <meta charset="UTF-8" />
+              <style>
+                @page { size: A4 portrait; margin: 12mm; }
+                * { box-sizing: border-box; }
+                body { font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif; color: #1A221E; margin: 0; padding: 0; font-size: 14px; width: 100%; }
+                .header { background: #0F5C44; color: #fff; padding: 18px 20px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+                .header h1 { margin: 0; font-size: 24px; }
+                .header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+                .meta { display: flex; justify-content: space-between; background: #F6F3EC; border: 1px solid #D4CCC0; padding: 14px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
+                table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+                th { background: #0F5C44; color: #fff; text-align: left; padding: 10px 8px; font-size: 13px; border: 1px solid #0F5C44; }
+                td { border: 1px solid #D4CCC0; padding: 10px 8px; font-size: 13.5px; }
+                tr:nth-child(even) td { background: #FAF8F4; }
+                .num { text-align: right; white-space: nowrap; }
+                .bold { font-weight: 700; }
+                .cut { color: #C86D14; font-weight: 700; }
+                .summary-wrap { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+                .summary { width: 340px; border: 1.5px solid #D4CCC0; border-radius: 8px; padding: 12px 14px; background: #FAF8F4; }
+                .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #EAE4D9; font-size: 14px; }
+                .row:last-child { border-bottom: none; }
+                .row.highlight { font-weight: 800; font-size: 16px; color: #0F5C44; }
+                .row.due { color: #C62828; font-weight: 800; font-size: 16px; }
+                .footer { margin-top: 28px; text-align: center; font-size: 12px; color: #666; border-top: 1px dashed #BDB5A8; padding-top: 10px; }
+              </style>
+            </head>
+            <body>
+              <div class="header">
+                <div>
+                  <h1>চালান ও পেমেন্ট রসিদ</h1>
+                  <p>পাইকারি মুদি ডেলিভারি ও কালেকশন হিসাব • চালান #${c.id}</p>
+                </div>
+                <div class="num bold">তারিখ: ${Formatters.displayDate(c.dateIso)}</div>
+              </div>
+              <div class="meta">
+                <div>
+                  <div class="bold" style="font-size:16px;">দোকান: ${escapeHtml(c.shopName)}</div>
+                  ${if (c.shopPhone.isNotBlank()) "<div>মোবাইল: ${escapeHtml(c.shopPhone)}</div>" else ""}
+                </div>
+                <div class="num">
+                  <div class="bold" style="color:#C62828;font-size:16px;">বর্তমান মোট বাকি: ${Formatters.rupee(updatedTotalDue)}</div>
+                </div>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>মালের নাম</th>
+                    <th class="num">পরিমাণ</th>
+                    <th class="num">চালান রেট</th>
+                    <th class="num">সংশোধিত রেট</th>
+                    <th class="num">রেট কাটা</th>
+                    <th class="num">মোট</th>
+                  </tr>
+                </thead>
+                <tbody>$itemsHtml</tbody>
+              </table>
+              <div class="summary-wrap">
+                <div style="flex:1;">
+                  ${if (c.note.isNotBlank()) "<p><b>নোট:</b> ${escapeHtml(c.note)}</p>" else ""}
+                  <p style="margin-top:40px;color:#555;">দোকানদারের স্বাক্ষর: _____________________</p>
+                </div>
+                <div class="summary">
+                  <div class="row"><span>মোট চালান বিল</span><span>${Formatters.rupee(c.originalBill)}</span></div>
+                  ${if (abs(c.rateCutTotal) > 0.005) "<div class='row cut'><span>মোট রেট কাটা</span><span>-${Formatters.rupee(c.rateCutTotal)}</span></div>" else ""}
+                  ${if (c.goodsReturn > 0.0) "<div class='row cut'><span>মাল ফেরত বাদ</span><span>-${Formatters.rupee(c.goodsReturn)}</span></div>" else ""}
+                  <div class="row highlight"><span>নিট বিল</span><span>${Formatters.rupee(c.netPayable)}</span></div>
+                  <div class="row"><span>নগদ ক্যাশ জমা</span><span>${Formatters.rupee(c.cashPaid)}</span></div>
+                  <div class="row"><span>অনলাইন / UPI জমা</span><span>${Formatters.rupee(c.onlinePaid)}</span></div>
+                  ${if (c.previousDuePaid > 0.0) "<div class='row'><span>পুরনো বাকি আদায়</span><span>${Formatters.rupee(c.previousDuePaid)}</span></div>" else ""}
+                  <div class="row"><span>আজকের বাকি</span><span>${Formatters.rupee(c.todayDue)}</span></div>
+                  <div class="row"><span>পূর্বের বাকি ছিল</span><span>${Formatters.rupee(existingDueBefore)}</span></div>
+                  <div class="row due"><span>বর্তমান মোট বাকি</span><span>${Formatters.rupee(updatedTotalDue)}</span></div>
+                </div>
+              </div>
+              <div class="footer">চালান হিসাব অ্যাপ দ্বারা তৈরি ১০০% অফলাইন A4 রসিদ • ধন্যবাদ!</div>
+            </body>
+            </html>
+        """.trimIndent()
+
+        triggerHtmlA4Print(context, "Chalan_${c.shopName}_${c.dateIso}", html)
+    }
+
+    fun printBossDailyReport(
+        context: Context,
+        dateIso: String,
+        summary: DailySummary,
+        expenses: List<ExpenseEntity>,
+        cashCount: CashCountEntity
+    ) {
+        val diff = cashCount.grandTotal - summary.netCashToHandover
+        val statusText = when {
+            abs(diff) < 0.01 -> "✅ হিসাব একদম মিলে গেছে!"
+            diff < 0 -> "⚠️ ${Formatters.rupee(abs(diff))} কম আছে"
+            else -> "⚠️ ${Formatters.rupee(diff)} বেশি আছে"
+        }
+        val expenseRows = if (expenses.isEmpty()) {
+            "<tr><td colspan='2'>কোনো খরচ নেই</td></tr>"
+        } else {
+            expenses.joinToString("") { e ->
+                val note = if (e.note.isNotBlank()) " (${escapeHtml(e.note)})" else ""
+                "<tr><td>${escapeHtml(e.category)}$note</td><td class='num bold'>${Formatters.rupee(e.amount)}</td></tr>"
+            }
+        }
+
+        val html = """
+            <!DOCTYPE html>
+            <html lang="bn">
+            <head>
+              <meta charset="UTF-8" />
+              <style>
+                @page { size: A4 portrait; margin: 12mm; }
+                * { box-sizing: border-box; }
+                body { font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif; color: #1A221E; margin: 0; font-size: 14px; }
+                .header { background: #0F5C44; color: #fff; padding: 18px 20px; border-radius: 10px; margin-bottom: 16px; }
+                .header h1 { margin: 0; font-size: 23px; }
+                .header p { margin: 4px 0 0; opacity: 0.9; }
+                .box { border: 1.5px solid #D4CCC0; border-radius: 8px; padding: 14px; margin-bottom: 16px; background: #FAF8F4; }
+                .row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #E4DDD2; font-size: 14.5px; }
+                .row:last-child { border-bottom: none; }
+                .hero { font-size: 17px; font-weight: 800; color: #0F5C44; }
+                .grid { display: flex; gap: 16px; }
+                .col { flex: 1; }
+                table { width: 100%; border-collapse: collapse; }
+                th { background: #0F5C44; color: #fff; padding: 8px; text-align: left; border: 1px solid #0F5C44; }
+                td { padding: 8px; border: 1px solid #D4CCC0; }
+                .num { text-align: right; white-space: nowrap; }
+                .bold { font-weight: 700; }
+              </style>
+            </head>
+            <body>
+              <div class="header">
+                <h1>মালিকের দৈনিক কালেকশন ও ক্যাশ রিপোর্ট</h1>
+                <p>তারিখ: ${Formatters.displayDate(dateIso)} • মোট চালান: ${summary.challanCount}টি</p>
+              </div>
+              <div class="box">
+                <div class="row bold"><span>আজকের মোট কালেকশন</span><span>${Formatters.rupee(summary.totalCollection)}</span></div>
+                <div class="row"><span>আজকের মোট ক্যাশ আদায় (বিল + পুরনো বাকি)</span><span class="bold">${Formatters.rupee(summary.totalCashInHand)}</span></div>
+                <div class="row"><span>আজকের মোট অনলাইন / UPI জমা</span><span class="bold">${Formatters.rupee(summary.totalOnlineUpi)}</span></div>
+                <div class="row"><span>মোট খরচ বাদ (টিফিন, তেল ও অন্যান্য)</span><span class="bold">- ${Formatters.rupee(summary.totalExpenses)}</span></div>
+                <div class="row hero"><span>মালিককে দেওয়ার নিট ক্যাশ</span><span>${Formatters.rupee(summary.netCashToHandover)}</span></div>
+              </div>
+              <div class="grid">
+                <div class="col">
+                  <table>
+                    <thead><tr><th>খরচের বিবরণ</th><th class="num">টাকা</th></tr></thead>
+                    <tbody>$expenseRows</tbody>
+                  </table>
+                </div>
+                <div class="col">
+                  <table>
+                    <thead><tr><th>নোটের হিসাব</th><th class="num">মোট</th></tr></thead>
+                    <tbody>
+                      <tr><td>₹500 × ${cashCount.n500}</td><td class="num">${Formatters.rupee(cashCount.n500 * 500.0)}</td></tr>
+                      <tr><td>₹200 × ${cashCount.n200}</td><td class="num">${Formatters.rupee(cashCount.n200 * 200.0)}</td></tr>
+                      <tr><td>₹100 × ${cashCount.n100}</td><td class="num">${Formatters.rupee(cashCount.n100 * 100.0)}</td></tr>
+                      <tr><td>₹50 × ${cashCount.n50}</td><td class="num">${Formatters.rupee(cashCount.n50 * 50.0)}</td></tr>
+                      <tr><td>₹20 × ${cashCount.n20}</td><td class="num">${Formatters.rupee(cashCount.n20 * 20.0)}</td></tr>
+                      <tr><td>₹10 × ${cashCount.n10}</td><td class="num">${Formatters.rupee(cashCount.n10 * 10.0)}</td></tr>
+                      <tr><td>কয়েন / খুচরো</td><td class="num">${Formatters.rupee(cashCount.coinsAmount)}</td></tr>
+                      <tr><td class="bold">পকেটে মোট নগদ টাকা</td><td class="num bold">${Formatters.rupee(cashCount.grandTotal)}</td></tr>
+                    </tbody>
+                  </table>
+                  <p class="bold" style="margin-top:10px;">$statusText</p>
+                </div>
+              </div>
+            </body>
+            </html>
+        """.trimIndent()
+
+        triggerHtmlA4Print(context, "Boss_Daily_Report_$dateIso", html)
     }
 
     private fun escapeHtml(text: String): String = text
