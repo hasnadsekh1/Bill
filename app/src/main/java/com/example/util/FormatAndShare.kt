@@ -1,0 +1,387 @@
+package com.example.util
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.print.PrintAttributes
+import android.print.PrintManager
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Toast
+import com.example.data.CashCountEntity
+import com.example.data.ChallanWithItems
+import com.example.data.ExpenseEntity
+import com.example.data.ShopEntity
+import com.example.ui.DailySummary
+import java.net.URLEncoder
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import kotlin.math.abs
+
+object Formatters {
+    private val enSymbols = DecimalFormatSymbols(Locale.ENGLISH)
+    private val intFormat = DecimalFormat("#,##0", enSymbols)
+    private val decFormat = DecimalFormat("#,##0.##", enSymbols)
+    private val plainFormat = DecimalFormat("0.##", enSymbols)
+
+    private val isoFormat: SimpleDateFormat
+        get() = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
+
+    private val displayDateFormat: SimpleDateFormat
+        get() = SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH)
+
+    fun rupee(amount: Double): String {
+        val sign = if (amount < -0.005) "-" else ""
+        val absVal = abs(amount)
+        val formatted = if (abs(absVal - absVal.toLong()) < 0.005) {
+            intFormat.format(absVal.toLong())
+        } else {
+            decFormat.format(absVal)
+        }
+        return "${sign}₹$formatted"
+    }
+
+    fun qty(value: Double): String = plainFormat.format(value)
+
+    fun plainNumber(value: Double): String = if (value == 0.0) "" else plainFormat.format(value)
+
+    fun todayIso(): String = isoFormat.format(Date())
+
+    fun isoFromMillis(millis: Long): String = isoFormat.format(Date(millis))
+
+    fun millisFromIso(iso: String): Long {
+        return try {
+            isoFormat.parse(iso)?.time ?: System.currentTimeMillis()
+        } catch (_: Exception) {
+            System.currentTimeMillis()
+        }
+    }
+
+    fun shiftDateIso(iso: String, days: Int): String {
+        val cal = Calendar.getInstance()
+        cal.timeInMillis = millisFromIso(iso)
+        cal.add(Calendar.DAY_OF_MONTH, days)
+        return isoFormat.format(cal.time)
+    }
+
+    fun displayDate(iso: String): String {
+        return try {
+            val date = isoFormat.parse(iso) ?: return iso
+            displayDateFormat.format(date)
+        } catch (_: Exception) {
+            iso
+        }
+    }
+
+    fun displayDateWithTodayTag(iso: String): String {
+        val base = displayDate(iso)
+        return if (iso == todayIso()) "আজ • $base" else base
+    }
+}
+
+object ShareAndPrintHelper {
+
+    fun dialPhone(context: Context, phone: String) {
+        val digits = phone.filter { it.isDigit() }
+        if (digits.isBlank()) {
+            Toast.makeText(context, "মোবাইল নম্বর সেভ করা নেই", Toast.LENGTH_SHORT).show()
+            return
+        }
+        try {
+            val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$digits"))
+            context.startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(context, "কল অ্যাপ খোলা যায়নি", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    fun openWhatsApp(context: Context, phone: String?, message: String) {
+        val encoded = URLEncoder.encode(message, "UTF-8")
+        val cleanDigits = phone?.filter { it.isDigit() }?.takeLast(10).orEmpty()
+        val url = if (cleanDigits.length == 10) {
+            "https://wa.me/91$cleanDigits?text=$encoded"
+        } else {
+            "https://wa.me/?text=$encoded"
+        }
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            context.startActivity(intent)
+        } catch (_: Exception) {
+            // Graceful fallback to standard Android Share Sheet
+            try {
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, message)
+                }
+                context.startActivity(Intent.createChooser(shareIntent, "শেয়ার করুন"))
+            } catch (_: Exception) {
+                Toast.makeText(context, "শেয়ার করা যায়নি", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    fun buildChallanWhatsAppText(
+        cw: ChallanWithItems,
+        existingDueBefore: Double,
+        updatedTotalDue: Double
+    ): String {
+        val c = cw.challan
+        return buildString {
+            appendLine("🧾 *চালান ও পেমেন্ট রসিদ*")
+            appendLine("━━━━━━━━━━━━━━━")
+            appendLine("🏪 দোকান: *${c.shopName}*")
+            if (c.shopPhone.isNotBlank()) appendLine("📞 ফোন: ${c.shopPhone}")
+            appendLine("📅 তারিখ: ${Formatters.displayDate(c.dateIso)}")
+            appendLine("━━━━━━━━━━━━━━━")
+            appendLine("📦 *মালের বিবরণ:*")
+            cw.items.forEachIndexed { idx, item ->
+                val rateInfo = if (abs(item.challanRate - item.adjustedRate) > 0.005) {
+                    "${Formatters.qty(item.quantity)} × ${Formatters.rupee(item.adjustedRate)} (চালান: ${Formatters.rupee(item.challanRate)})"
+                } else {
+                    "${Formatters.qty(item.quantity)} × ${Formatters.rupee(item.adjustedRate)}"
+                }
+                appendLine("${idx + 1}. ${item.productName}: $rateInfo = *${Formatters.rupee(item.finalTotal)}*")
+            }
+            appendLine("━━━━━━━━━━━━━━━")
+            appendLine("মোট চালান বিল: ${Formatters.rupee(c.originalBill)}")
+            if (abs(c.rateCutTotal) > 0.005) {
+                appendLine("রেট কাটা ছাড়: -${Formatters.rupee(c.rateCutTotal)}")
+            }
+            if (c.goodsReturn > 0.0) {
+                appendLine("মাল ফেরত বাদ: -${Formatters.rupee(c.goodsReturn)}")
+            }
+            appendLine("*নিট বিল: ${Formatters.rupee(c.netPayable)}*")
+            appendLine("💵 আজকের নগদ জমা: ${Formatters.rupee(c.cashPaid)}")
+            if (c.onlinePaid > 0.0) {
+                appendLine("📱 অনলাইন / UPI জমা: ${Formatters.rupee(c.onlinePaid)}")
+            }
+            if (c.previousDuePaid > 0.0) {
+                appendLine("🔄 পুরনো বাকি আদায়: ${Formatters.rupee(c.previousDuePaid)}")
+            }
+            appendLine("📌 আজকের বাকি: ${Formatters.rupee(c.todayDue)}")
+            appendLine("📒 পূর্বের বাকি ছিল: ${Formatters.rupee(existingDueBefore)}")
+            appendLine("🔴 *বর্তমান মোট বাকি: ${Formatters.rupee(updatedTotalDue)}*")
+            if (c.note.isNotBlank()) {
+                appendLine("📝 নোট: ${c.note}")
+            }
+            appendLine("━━━━━━━━━━━━━━━")
+            append("ধন্যবাদ! 🙏")
+        }
+    }
+
+    fun buildShopLedgerWhatsAppText(
+        shop: ShopEntity,
+        challans: List<ChallanWithItems>,
+        totalDue: Double
+    ): String {
+        return buildString {
+            appendLine("📒 *দোকানের বাকি হিসাব (Customer Ledger)*")
+            appendLine("━━━━━━━━━━━━━━━")
+            appendLine("🏪 দোকান: *${shop.name}*")
+            if (shop.area.isNotBlank()) appendLine("📍 এলাকা: ${shop.area}")
+            if (shop.phone.isNotBlank()) appendLine("📞 ফোন: ${shop.phone}")
+            appendLine("📅 তারিখ: ${Formatters.displayDate(Formatters.todayIso())}")
+            appendLine("━━━━━━━━━━━━━━━")
+            appendLine("শুরুর পুরনো বাকি: ${Formatters.rupee(shop.openingDue)}")
+            if (challans.isNotEmpty()) {
+                appendLine("")
+                appendLine("সাম্প্রতিক চালানসমূহ:")
+                challans.take(10).forEach { cw ->
+                    val c = cw.challan
+                    val paid = c.cashPaid + c.onlinePaid
+                    appendLine("• ${Formatters.displayDate(c.dateIso)} | বিল: ${Formatters.rupee(c.netPayable)} | জমা: ${Formatters.rupee(paid)} | পুরনো আদায়: ${Formatters.rupee(c.previousDuePaid)} | বাকি: ${Formatters.rupee(c.todayDue)}")
+                }
+            }
+            appendLine("━━━━━━━━━━━━━━━")
+            appendLine("🔴 *বর্তমান মোট বাকি: ${Formatters.rupee(totalDue)}*")
+            append("ধন্যবাদ! 🙏")
+        }
+    }
+
+    fun buildBossSettlementWhatsAppText(
+        dateIso: String,
+        summary: DailySummary,
+        expenses: List<ExpenseEntity>,
+        cashCount: CashCountEntity
+    ): String {
+        val diff = cashCount.grandTotal - summary.netCashToHandover
+        val statusLine = when {
+            abs(diff) < 0.01 -> "✅ হিসাব একদম মিলে গেছে!"
+            diff < 0 -> "⚠️ ${Formatters.rupee(abs(diff))} কম আছে"
+            else -> "⚠️ ${Formatters.rupee(diff)} বেশি আছে"
+        }
+        return buildString {
+            appendLine("📊 *দৈনিক কালেকশন ও ক্যাশ হিসাব*")
+            appendLine("📅 তারিখ: ${Formatters.displayDate(dateIso)}")
+            appendLine("━━━━━━━━━━━━━━━")
+            appendLine("💰 *আজকের মোট কালেকশন: ${Formatters.rupee(summary.totalCollection)}*")
+            appendLine("• আজকের বিল ক্যাশ: ${Formatters.rupee(summary.todayBillCash)}")
+            appendLine("• পুরনো বাকি ক্যাশ: ${Formatters.rupee(summary.previousDueCash)}")
+            appendLine("• মোট হাতে নগদ ক্যাশ: ${Formatters.rupee(summary.totalCashInHand)}")
+            appendLine("• অনলাইন / UPI জমা: ${Formatters.rupee(summary.totalOnlineUpi)}")
+            appendLine("━━━━━━━━━━━━━━━")
+            appendLine("🧾 মোট চালান বিল: ${Formatters.rupee(summary.totalOriginalBill)}")
+            appendLine("✂️ মোট রেট কাটা: ${Formatters.rupee(summary.totalRateCut)}")
+            appendLine("📌 আজকের মোট বাকি: ${Formatters.rupee(summary.totalRemainingDue)}")
+            appendLine("━━━━━━━━━━━━━━━")
+            appendLine("☕ *টিফিন ও অন্যান্য খরচ: ${Formatters.rupee(summary.totalExpenses)}*")
+            if (expenses.isNotEmpty()) {
+                expenses.forEach { e ->
+                    val notePart = if (e.note.isNotBlank()) " (${e.note})" else ""
+                    appendLine("  - ${e.category}$notePart: ${Formatters.rupee(e.amount)}")
+                }
+            }
+            appendLine("━━━━━━━━━━━━━━━")
+            appendLine("🤝 *মালিককে দেওয়ার নিট ক্যাশ: ${Formatters.rupee(summary.netCashToHandover)}*")
+            appendLine("━━━━━━━━━━━━━━━")
+            appendLine("💵 *নোটের হিসাব (পকেটে নগদ):*")
+            if (cashCount.n500 > 0) appendLine("• ₹500 × ${cashCount.n500} = ${Formatters.rupee(cashCount.n500 * 500.0)}")
+            if (cashCount.n200 > 0) appendLine("• ₹200 × ${cashCount.n200} = ${Formatters.rupee(cashCount.n200 * 200.0)}")
+            if (cashCount.n100 > 0) appendLine("• ₹100 × ${cashCount.n100} = ${Formatters.rupee(cashCount.n100 * 100.0)}")
+            if (cashCount.n50 > 0) appendLine("• ₹50 × ${cashCount.n50} = ${Formatters.rupee(cashCount.n50 * 50.0)}")
+            if (cashCount.n20 > 0) appendLine("• ₹20 × ${cashCount.n20} = ${Formatters.rupee(cashCount.n20 * 20.0)}")
+            if (cashCount.n10 > 0) appendLine("• ₹10 × ${cashCount.n10} = ${Formatters.rupee(cashCount.n10 * 10.0)}")
+            if (cashCount.coinsAmount > 0.0) appendLine("• কয়েন / খুচরো = ${Formatters.rupee(cashCount.coinsAmount)}")
+            appendLine("*পকেটে মোট নগদ টাকা: ${Formatters.rupee(cashCount.grandTotal)}*")
+            appendLine(statusLine)
+        }
+    }
+
+    // Hold a reference until printing starts so WebView isn't garbage collected prematurely
+    private var activePrintWebView: WebView? = null
+
+    fun printChallanReceipt(
+        context: Context,
+        cw: ChallanWithItems,
+        existingDueBefore: Double,
+        updatedTotalDue: Double
+    ) {
+        val c = cw.challan
+        val itemsHtml = buildString {
+            cw.items.forEachIndexed { idx, item ->
+                val rateCutNote = if (abs(item.rateCutDiff) > 0.005) {
+                    "<div class='cut'>রেট কাটা: ${Formatters.rupee(item.rateCutDiff)}</div>"
+                } else ""
+                append(
+                    """
+                    <tr>
+                        <td>${idx + 1}. ${escapeHtml(item.productName)}$rateCutNote</td>
+                        <td class='num'>${Formatters.qty(item.quantity)}</td>
+                        <td class='num'>${Formatters.rupee(item.challanRate)}</td>
+                        <td class='num'>${Formatters.rupee(item.adjustedRate)}</td>
+                        <td class='num bold'>${Formatters.rupee(item.finalTotal)}</td>
+                    </tr>
+                    """.trimIndent()
+                )
+            }
+        }
+
+        val html = """
+            <!DOCTYPE html>
+            <html lang="bn">
+            <head>
+              <meta charset="UTF-8" />
+              <style>
+                body { font-family: sans-serif; color: #1a1a1a; padding: 20px; margin: 0; font-size: 13px; }
+                .header { text-align: center; border-bottom: 2px solid #0F5C44; padding-bottom: 10px; margin-bottom: 14px; }
+                .header h1 { margin: 0; color: #0F5C44; font-size: 20px; }
+                .header p { margin: 4px 0 0; color: #555; font-size: 12px; }
+                .meta { display: flex; justify-content: space-between; margin-bottom: 12px; background: #f7f5f0; padding: 10px; border-radius: 6px; }
+                table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+                th { background: #0F5C44; color: #fff; text-align: left; padding: 7px 6px; font-size: 12px; }
+                td { border-bottom: 1px solid #e0dcd4; padding: 7px 6px; vertical-align: top; }
+                .num { text-align: right; white-space: nowrap; }
+                .bold { font-weight: bold; }
+                .cut { font-size: 11px; color: #c86d14; margin-top: 2px; }
+                .summary { width: 100%; max-width: 320px; margin-left: auto; border: 1px solid #e0dcd4; border-radius: 6px; padding: 10px; background: #fafafa; }
+                .row { display: flex; justify-content: space-between; padding: 4px 0; }
+                .row.highlight { border-top: 1px dashed #bbb; margin-top: 6px; padding-top: 8px; font-weight: bold; font-size: 14px; color: #0F5C44; }
+                .row.due { color: #c62828; font-weight: bold; font-size: 14px; border-top: 1px solid #e0dcd4; margin-top: 6px; padding-top: 6px; }
+                .footer { margin-top: 24px; text-align: center; font-size: 11px; color: #777; border-top: 1px dashed #ccc; padding-top: 10px; }
+              </style>
+            </head>
+            <body>
+              <div class="header">
+                <h1>চালান ও পেমেন্ট রসিদ</h1>
+                <p>চালান #${c.id} • তারিখ: ${Formatters.displayDate(c.dateIso)}</p>
+              </div>
+              <div class="meta">
+                <div>
+                  <div class="bold">দোকান: ${escapeHtml(c.shopName)}</div>
+                  ${if (c.shopPhone.isNotBlank()) "<div>মোবাইল: ${escapeHtml(c.shopPhone)}</div>" else ""}
+                </div>
+                <div class="num">
+                  <div>তারিখ: ${Formatters.displayDate(c.dateIso)}</div>
+                </div>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>মালের নাম</th>
+                    <th class="num">পরিমাণ</th>
+                    <th class="num">চালান রেট</th>
+                    <th class="num">সংশোধিত রেট</th>
+                    <th class="num">মোট</th>
+                  </tr>
+                </thead>
+                <tbody>$itemsHtml</tbody>
+              </table>
+              <div class="summary">
+                <div class="row"><span>মোট চালান বিল</span><span>${Formatters.rupee(c.originalBill)}</span></div>
+                ${if (abs(c.rateCutTotal) > 0.005) "<div class='row'><span>মোট রেট কাটা</span><span>-${Formatters.rupee(c.rateCutTotal)}</span></div>" else ""}
+                ${if (c.goodsReturn > 0.0) "<div class='row'><span>মাল ফেরত বাদ</span><span>-${Formatters.rupee(c.goodsReturn)}</span></div>" else ""}
+                <div class="row highlight"><span>নিট বিল</span><span>${Formatters.rupee(c.netPayable)}</span></div>
+                <div class="row"><span>নগদ ক্যাশ জমা</span><span>${Formatters.rupee(c.cashPaid)}</span></div>
+                <div class="row"><span>অনলাইন / UPI জমা</span><span>${Formatters.rupee(c.onlinePaid)}</span></div>
+                <div class="row"><span>পুরনো বাকি আদায়</span><span>${Formatters.rupee(c.previousDuePaid)}</span></div>
+                <div class="row"><span>আজকের বাকি</span><span>${Formatters.rupee(c.todayDue)}</span></div>
+                <div class="row"><span>পূর্বের বাকি ছিল</span><span>${Formatters.rupee(existingDueBefore)}</span></div>
+                <div class="row due"><span>বর্তমান মোট বাকি</span><span>${Formatters.rupee(updatedTotalDue)}</span></div>
+              </div>
+              ${if (c.note.isNotBlank()) "<p><b>নোট:</b> ${escapeHtml(c.note)}</p>" else ""}
+              <div class="footer">চালান হিসাব অ্যাপ দ্বারা তৈরি অফলাইন রসিদ • ধন্যবাদ!</div>
+            </body>
+            </html>
+        """.trimIndent()
+
+        try {
+            val webView = WebView(context)
+            webView.webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean = false
+
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    val printManager = context.getSystemService(Context.PRINT_SERVICE) as? PrintManager
+                    if (printManager != null && view != null) {
+                        val jobName = "Chalan_${c.shopName}_${c.dateIso}"
+                        val adapter = view.createPrintDocumentAdapter(jobName)
+                        printManager.print(
+                            jobName,
+                            adapter,
+                            PrintAttributes.Builder()
+                                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                                .build()
+                        )
+                    } else {
+                        Toast.makeText(context, "প্রিন্ট সার্ভিস পাওয়া যায়নি", Toast.LENGTH_SHORT).show()
+                    }
+                    activePrintWebView = null
+                }
+            }
+            activePrintWebView = webView
+            webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+        } catch (_: Exception) {
+            Toast.makeText(context, "রসিদ প্রিন্ট শুরু করা যায়নি", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun escapeHtml(text: String): String = text
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace("\"", "&quot;")
+}

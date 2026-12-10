@@ -1,0 +1,510 @@
+package com.example.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.data.CashCountEntity
+import com.example.ui.LedgerUiState
+import com.example.ui.components.DateFilterBar
+import com.example.ui.theme.LocalLedgerColors
+import com.example.util.Formatters
+import kotlin.math.abs
+
+@Composable
+fun CashCounterScreen(
+    uiState: LedgerUiState,
+    onPrevDay: () -> Unit,
+    onNextDay: () -> Unit,
+    onPickDate: (String) -> Unit,
+    onJumpToday: () -> Unit,
+    onUpdateCashCount: (CashCountEntity) -> Unit,
+    onResetNotes: () -> Unit,
+    onSendBossWhatsApp: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val summary = uiState.dailySummary
+    val cc = uiState.currentCashCount
+    val ledgerColors = LocalLedgerColors.current
+
+    val countedCash = cc.grandTotal
+    val targetNetCash = summary.netCashToHandover
+    val diff = countedCash - targetNetCash
+    val isMatched = abs(diff) < 0.01
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            DateFilterBar(
+                dateIso = uiState.selectedDateIso,
+                onPrevDay = onPrevDay,
+                onNextDay = onNextDay,
+                onPickDate = onPickDate,
+                onJumpToday = onJumpToday
+            )
+        }
+
+        // Top Settlement Summary Card
+        item {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(
+                        Brush.linearGradient(listOf(ledgerColors.heroStart, ledgerColors.heroEnd))
+                    )
+                    .padding(16.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "আজকের মোট কালেকশন",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color.White.copy(alpha = 0.82f)
+                            )
+                            Text(
+                                text = Formatters.rupee(summary.totalCollection),
+                                style = MaterialTheme.typography.titleLarge,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                text = "অনলাইন / UPI",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color.White.copy(alpha = 0.82f)
+                            )
+                            Text(
+                                text = Formatters.rupee(summary.totalOnlineUpi),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = Color(0xFFB3E5FC),
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(color = Color.White.copy(alpha = 0.22f))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text(
+                                text = "মালিককে দেওয়ার নিট ক্যাশ",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = Color(0xFFFFE082)
+                            )
+                            Text(
+                                text = "নগদ ${Formatters.rupee(summary.totalCashInHand)} − খরচ ${Formatters.rupee(summary.totalExpenses)}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White.copy(alpha = 0.82f)
+                            )
+                        }
+                        Text(
+                            text = Formatters.rupee(targetNetCash),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        }
+
+        // Dynamic Automatic Match / Difference Badge
+        item {
+            val badgeBg = when {
+                isMatched -> ledgerColors.matchedGreenBg
+                diff < 0 -> ledgerColors.dueRedBg
+                else -> ledgerColors.warningOrangeBg
+            }
+            val badgeFg = when {
+                isMatched -> ledgerColors.matchedGreen
+                diff < 0 -> ledgerColors.dueRed
+                else -> ledgerColors.warningOrange
+            }
+            val statusText = when {
+                isMatched -> "✅ হিসাব একদম মিলে গেছে!"
+                diff < 0 -> "⚠️ ${Formatters.rupee(abs(diff))} কম আছে"
+                else -> "⚠️ ${Formatters.rupee(diff)} বেশি আছে"
+            }
+
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("cash_match_badge"),
+                shape = RoundedCornerShape(16.dp),
+                color = badgeBg,
+                border = BorderStroke(1.5.dp, badgeFg.copy(alpha = 0.45f))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(
+                        imageVector = if (isMatched) Icons.Default.CheckCircle else Icons.Default.Warning,
+                        contentDescription = statusText,
+                        tint = badgeFg,
+                        modifier = Modifier.size(26.dp)
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = statusText,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = badgeFg,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "পকেটে নগদ: ${Formatters.rupee(countedCash)} • জমা দিতে হবে: ${Formatters.rupee(targetNetCash)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = badgeFg.copy(alpha = 0.9f)
+                        )
+                    }
+                }
+            }
+        }
+
+        // Denomination Note Counter Card
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "নোটের হিসাব (ক্যাশ কাউন্টার)",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        TextButton(
+                            onClick = onResetNotes,
+                            modifier = Modifier.testTag("reset_notes_button")
+                        ) {
+                            Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("রিসেট")
+                        }
+                    }
+
+                    HorizontalDivider()
+
+                    DenominationRow(
+                        label = "₹500",
+                        denomColor = Color(0xFF5D6B5E),
+                        count = cc.n500,
+                        valueEach = 500,
+                        testTag = "note_500_input",
+                        onCountChange = { onUpdateCashCount(cc.copy(n500 = it)) }
+                    )
+                    DenominationRow(
+                        label = "₹200",
+                        denomColor = Color(0xFFD97724),
+                        count = cc.n200,
+                        valueEach = 200,
+                        testTag = "note_200_input",
+                        onCountChange = { onUpdateCashCount(cc.copy(n200 = it)) }
+                    )
+                    DenominationRow(
+                        label = "₹100",
+                        denomColor = Color(0xFF6B5B95),
+                        count = cc.n100,
+                        valueEach = 100,
+                        testTag = "note_100_input",
+                        onCountChange = { onUpdateCashCount(cc.copy(n100 = it)) }
+                    )
+                    DenominationRow(
+                        label = "₹50",
+                        denomColor = Color(0xFF1F8A9C),
+                        count = cc.n50,
+                        valueEach = 50,
+                        testTag = "note_50_input",
+                        onCountChange = { onUpdateCashCount(cc.copy(n50 = it)) }
+                    )
+                    DenominationRow(
+                        label = "₹20",
+                        denomColor = Color(0xFF83962E),
+                        count = cc.n20,
+                        valueEach = 20,
+                        testTag = "note_20_input",
+                        onCountChange = { onUpdateCashCount(cc.copy(n20 = it)) }
+                    )
+                    DenominationRow(
+                        label = "₹10",
+                        denomColor = Color(0xFF8C5B3C),
+                        count = cc.n10,
+                        valueEach = 10,
+                        testTag = "note_10_input",
+                        onCountChange = { onUpdateCashCount(cc.copy(n10 = it)) }
+                    )
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
+
+                    // Coins Input
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            modifier = Modifier.width(74.dp)
+                        ) {
+                            Text(
+                                text = "কয়েন ₹",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(vertical = 10.dp)
+                            )
+                        }
+                        OutlinedTextField(
+                            value = Formatters.plainNumber(cc.coinsAmount),
+                            onValueChange = { raw ->
+                                val clean = raw.filter { it.isDigit() || it == '.' }
+                                onUpdateCashCount(cc.copy(coinsAmount = clean.toDoubleOrNull() ?: 0.0))
+                            },
+                            placeholder = { Text("খুচরো টাকা (₹)") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("coins_amount_input")
+                        )
+                        Text(
+                            text = Formatters.rupee(cc.coinsAmount),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.End,
+                            modifier = Modifier.width(84.dp)
+                        )
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+
+                    // Grand Counted Cash
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "পকেটে মোট নগদ টাকা",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = Formatters.rupee(countedCash),
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.testTag("grand_counted_cash_text")
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Boss WhatsApp Settlement Button
+        item {
+            Button(
+                onClick = onSendBossWhatsApp,
+                colors = ButtonDefaults.buttonColors(containerColor = ledgerColors.whatsappGreen),
+                shape = RoundedCornerShape(16.dp),
+                contentPadding = PaddingValues(vertical = 15.dp, horizontal = 16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("boss_whatsapp_button")
+            ) {
+                Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "মালিককে নোটের হিসাবসহ WhatsApp পাঠান",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DenominationRow(
+    label: String,
+    denomColor: Color,
+    count: Int,
+    valueEach: Int,
+    testTag: String,
+    onCountChange: (Int) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        // Indian Note Badge
+        Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = denomColor,
+            modifier = Modifier.width(74.dp)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleSmall,
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(vertical = 9.dp)
+            )
+        }
+
+        // Stepper + Direct numeric input
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.weight(1f)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                IconButton(
+                    onClick = { if (count > 0) onCountChange(count - 1) },
+                    modifier = Modifier.size(44.dp)
+                ) {
+                    Icon(Icons.Default.Remove, contentDescription = "$label কমান", modifier = Modifier.size(18.dp))
+                }
+
+                BasicTextField(
+                    value = if (count == 0) "" else count.toString(),
+                    onValueChange = { raw ->
+                        val clean = raw.filter { it.isDigit() }.take(5)
+                        onCountChange(clean.toIntOrNull() ?: 0)
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    textStyle = TextStyle(
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    ),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    decorationBox = { inner ->
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (count == 0) {
+                                Text(
+                                    text = "0",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+                            inner()
+                        }
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag(testTag)
+                )
+
+                IconButton(
+                    onClick = { onCountChange(count + 1) },
+                    modifier = Modifier.size(44.dp)
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = "$label বাড়ান", modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+
+        // Row Total
+        Text(
+            text = Formatters.rupee(count * valueEach.toDouble()),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = if (count > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.End,
+            modifier = Modifier.width(84.dp)
+        )
+    }
+}

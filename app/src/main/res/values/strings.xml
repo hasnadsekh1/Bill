@@ -1,0 +1,72 @@
+<resources>
+    <string name="app_name">চালান হিসাব</string>
+    <string name="app_full_title">চালান ও কালেকশন হিসাব</string>
+    <string name="app_subtitle">পাইকারি মুদি ডেলিভারি ও ক্যাশ হিসাব</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_dashboard">হিসাব</string>
+    <string name="nav_cash_counter">ক্যাশ মিলান</string>
+    <string name="nav_shops">দোকানদার</string>
+    <string name="nav_products">মালের লিস্ট</string>
+
+    <!-- Dashboard Summary Cards -->
+    <string name="today_label">আজ</string>
+    <string name="label_total_collection">আজকের মোট কালেকশন</string>
+    <string name="label_cash_in_hand">হাতে নগদ ক্যাশ</string>
+    <string name="label_daily_expenses">টিফিন ও অন্যান্য খরচ</string>
+    <string name="label_net_cash_handover">মালিককে দেওয়ার নিট ক্যাশ</string>
+    <string name="label_online_upi">অনলাইন / UPI জমা</string>
+    <string name="label_total_challan_bill">মোট চালান বিল</string>
+    <string name="label_total_rate_cut">মোট রেট কাটা</string>
+    <string name="label_total_remaining_due">মোট বাকি</string>
+
+    <!-- Quick Actions -->
+    <string name="action_new_challan">নতুন চালান</string>
+    <string name="action_add_expense">টিফিন / খরচ যোগ</string>
+    <string name="action_backup_restore">ব্যাকআপ ও রিস্টোর</string>
+    <string name="action_print_pdf">রসিদ / PDF</string>
+    <string name="action_whatsapp_share">WhatsApp শেয়ার</string>
+    <string name="action_edit">এডিট</string>
+    <string name="action_delete">ডিলিট</string>
+    <string name="action_save">সেভ করুন</string>
+    <string name="action_cancel">বাতিল</string>
+    <string name="action_call">কল করুন</string>
+    <string name="action_whatsapp_bill">WhatsApp বিল</string>
+
+    <!-- Cash Counter -->
+    <string name="cash_counter_title">ক্যাশ মিলান ও নোট ক্যালকুলেটর</string>
+    <string name="label_pocket_counted_cash">পকেটে মোট নগদ টাকা</string>
+    <string name="cash_matched_exact">হিসাব একদম মিলে গেছে!</string>
+    <string name="action_whatsapp_boss">মালিককে নোটের হিসাবসহ WhatsApp পাঠান</string>
+    <string name="action_reset_notes">নোট রিসেট</string>
+
+    <!-- Shops -->
+    <string name="shops_title">দোকানদার ও বাকি খাতা</string>
+    <string name="action_add_shop">নতুন দোকান</string>
+    <string name="label_shop_name">দোকানের নাম</string>
+    <string name="label_mobile_number">মোবাইল নম্বর (10 ডিজিট)</string>
+    <string name="label_market_area">বাজার / এলাকা</string>
+    <string name="label_opening_due">পূর্বের বাকি (₹)</string>
+
+    <!-- Products -->
+    <string name="products_title">মালের রেডিমেড লিস্ট</string>
+    <string name="action_add_product">নতুন মাল যোগ</string>
+    <string name="label_product_name">মালের নাম</string>
+    <string name="label_standard_rate">স্ট্যান্ডার্ড রেট (₹)</string>
+    <string name="label_unit">একক (টিন/বস্তা/কার্টন)</string>
+
+    <!-- Challan Form -->
+    <string name="challan_add_title">নতুন চালান ও কালেকশন</string>
+    <string name="challan_edit_title">চালান এডিট করুন</string>
+    <string name="label_challan_rate">চালানের রেট</string>
+    <string name="label_adjusted_rate">সংশোধিত রেট</string>
+    <string name="label_quantity">পরিমাণ</string>
+    <string name="label_goods_return">মাল ফেরত (₹)</string>
+    <string name="label_cash_paid">আজকের নগদ ক্যাশ জমা (₹)</string>
+    <string name="label_online_paid">আজকের অনলাইন / UPI জমা (₹)</string>
+    <string name="label_prev_due_paid">পুরনো বাকি আদায় (₹)</string>
+
+    <!-- Backup -->
+    <string name="backup_export">JSON ব্যাকআপ সেভ করুন</string>
+    <string name="backup_import">JSON ব্যাকআপ রিস্টোর করুন</string>
+</resources>

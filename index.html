@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F5C44" />
+  <title>চালান ও কালেকশন হিসাব — অফলাইন রেডি</title>
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --surface: #FFFFFF;
+      --surface-soft: #EDE8DF;
+      --border: #DDD5C8;
+      --primary: #0F5C44;
+      --primary-light: #147A5B;
+      --primary-soft: #D6F3E5;
+      --primary-ink: #063324;
+      --ink: #1A221E;
+      --muted: #5A655F;
+      --green: #1B7A3E;
+      --green-bg: #E6F6EC;
+      --red: #C62828;
+      --red-bg: #FFEBEE;
+      --orange: #C86D14;
+      --orange-bg: #FFF2E2;
+      --blue: #1565C0;
+      --blue-bg: #E3F2FD;
+      --wa: #1B8A4B;
+      --radius: 16px;
+      --font: system-ui, -apple-system, "Noto Sans Bengali", "Hind Siliguri", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 84px;
+      line-height: 1.45;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0;
+      line-height: 1.2;
+    }
+    .offline-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid rgba(27, 122, 62, 0.25);
+    }
+    .offline-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      min-width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 0 10px;
+      font-family: var(--font);
+    }
+    .icon-btn:active { transform: scale(0.96); }
+
+    /* Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 14px 24px;
+    }
+
+    /* Date Bar */
+    .date-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .date-bar button {
+      min-width: 40px;
+      height: 40px;
+      border: none;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      font-family: var(--font);
+    }
+    .date-center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .date-input {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+    }
+    .today-chip {
+      padding: 6px 10px !important;
+      background: var(--primary-soft) !important;
+      color: var(--primary-ink) !important;
+      font-size: 12px !important;
+      min-width: auto !important;
+      height: auto !important;
+    }
+
+    /* Hero Summary Card */
+    .hero-card {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 22px rgba(15, 92, 68, 0.22);
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .hero-label { font-size: 12px; opacity: 0.88; font-weight: 600; }
+    .hero-amount { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; margin: 2px 0; }
+    .hero-sub { font-size: 12px; opacity: 0.86; }
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .hero-net-box {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .hero-net-label { font-size: 12px; font-weight: 700; color: #FFE082; }
+    .hero-net-amount { font-size: 24px; font-weight: 800; }
+    .hero-net-cta {
+      background: #fff;
+      color: var(--primary);
+      border: none;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: var(--font);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    /* Metric Grid */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 11px 12px;
+    }
+    .metric-title {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .metric-value {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+    .metric-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .c-green { color: var(--green); }
+    .c-orange { color: var(--orange); }
+    .c-blue { color: var(--blue); }
+    .c-red { color: var(--red); }
+    .c-primary { color: var(--primary); }
+
+    /* Buttons */
+    .btn-row { display: flex; gap: 10px; margin-bottom: 14px; }
+    .btn {
+      border: none;
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: var(--font);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 46px;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; flex: 1.15; }
+    .btn-orange-outline {
+      background: var(--surface);
+      color: var(--orange);
+      border: 1.5px solid var(--orange);
+      flex: 1;
+    }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--primary);
+      border: 1.5px solid var(--border);
+    }
+    .btn-wa { background: var(--wa); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-sm { padding: 8px 10px; font-size: 12px; min-height: 38px; border-radius: 10px; }
+    .btn-full { width: 100%; }
+
+    /* Cards & Lists */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 0 8px;
+    }
+    .section-title { font-size: 16px; font-weight: 800; margin: 0; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .pill {
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill-green { background: var(--green-bg); color: var(--green); }
+    .pill-blue { background: var(--blue-bg); color: var(--blue); }
+    .pill-orange { background: var(--orange-bg); color: var(--orange); }
+    .pill-red { background: var(--red-bg); color: var(--red); }
+    .pill-primary { background: var(--primary-soft); color: var(--primary-ink); }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      padding-top: 10px;
+      margin-top: 8px;
+      border-top: 1px solid var(--surface-soft);
+      flex-wrap: wrap;
+    }
+    .card-actions .btn { flex: 1; min-width: 72px; }
+
+    /* Form Controls */
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-size: 15px;
+      font-family: var(--font);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 0.8fr 1.1fr 1.1fr; gap: 8px; }
+
+    /* Chips */
+    .chip-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--primary-soft);
+      color: var(--primary-ink);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: var(--font);
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Item Editor Row */
+    .item-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    /* Cash Note Counter */
+    .match-banner {
+      border-radius: 15px;
+      padding: 13px 14px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      border: 1.5px solid transparent;
+    }
+    .match-ok { background: var(--green-bg); color: var(--green); border-color: rgba(27,122,62,0.4); }
+    .match-short { background: var(--red-bg); color: var(--red); border-color: rgba(198,40,40,0.4); }
+    .match-extra { background: var(--orange-bg); color: var(--orange); border-color: rgba(200,109,20,0.4); }
+
+    .note-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 86px;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--surface-soft);
+    }
+    .note-badge {
+      color: #fff;
+      font-weight: 800;
+      text-align: center;
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .stepper {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .stepper button {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .stepper input {
+      width: 100%;
+      min-width: 44px;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+      font-family: var(--font);
+      color: var(--ink);
+    }
+    .note-total { text-align: right; font-weight: 800; font-size: 14px; color: var(--primary); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 2px;
+      border-radius: 12px;
+      color: var(--muted);
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn .nav-ic { font-size: 19px; line-height: 1.1; }
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 25, 20, 0.56);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 640px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 22px 22px 0 0;
+      padding: 16px 16px 24px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--surface-soft);
+    }
+    .modal-header h3 { margin: 0; font-size: 17px; color: var(--primary); }
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* Receipt Table */
+    .receipt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin: 10px 0;
+    }
+    .receipt-table th {
+      background: var(--primary);
+      color: #fff;
+      padding: 7px 6px;
+      text-align: left;
+    }
+    .receipt-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .num { text-align: right !important; white-space: nowrap; }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      font-size: 13px;
+    }
+    .summary-row.bold {
+      font-weight: 800;
+      font-size: 15px;
+      border-top: 1px dashed var(--border);
+      margin-top: 4px;
+      padding-top: 7px;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+    .toast {
+      position: fixed;
+      bottom: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1A221E;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 200;
+      display: none;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Print Styling for Clean Offline PDF/Receipt */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .app-header, .bottom-nav, .container, .no-print, .toast { display: none !important; }
+      #receiptModal {
+        position: static !important;
+        display: block !important;
+        background: #fff !important;
+      }
+      #receiptModal .modal-sheet {
+        max-height: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1 class="brand-title">চালান ও কালেকশন হিসাব</h1>
+      <div class="offline-badge">
+        <span class="offline-dot"></span>
+        অফলাইন রেডি (Offline Ready)
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="openBackupModal()" title="ব্যাকআপ ও রিস্টোর">💾 ব্যাকআপ</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard"></section>
+    <!-- TAB 2: CASH COUNTER -->
+    <section id="tab-cash" class="hidden"></section>
+    <!-- TAB 3: SHOPS & CUSTOMER LEDGER -->
+    <section id="tab-shops" class="hidden"></section>
+    <!-- TAB 4: PRODUCTS CATALOG -->
+    <section id="tab-products" class="hidden"></section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-dashboard" onclick="switchTab('dashboard')">
+      <span class="nav-ic">📊</span><span>হিসাব</span>
+    </button>
+    <button class="nav-btn" id="nav-cash" onclick="switchTab('cash')">
+      <span class="nav-ic">💵</span><span>ক্যাশ মিলান</span>
+    </button>
+    <button class="nav-btn" id="nav-shops" onclick="switchTab('shops')">
+      <span class="nav-ic">🏪</span><span>দোকানদার</span>
+    </button>
+    <button class="nav-btn" id="nav-products" onclick="switchTab('products')">
+      <span class="nav-ic">📦</span><span>মালের লিস্ট</span>
+    </button>
+  </nav>
+
+  <!-- CHALLAN ADD/EDIT MODAL -->
+  <div class="modal-backdrop" id="challanModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="challanModalTitle">নতুন চালান ও কালেকশন</h3>
+        <button class="close-btn" onclick="closeModal('challanModal')">✕</button>
+      </div>
+      <div id="challanFormBody"></div>
+    </div>
+  </div>
+
+  <!-- EXPENSE MODAL -->
+  <div class="modal-backdrop" id="expenseModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>☕ টিফিন ও অন্যান্য খরচ যোগ</h3>
+        <button class="close-btn" onclick="closeModal('expenseModal')">✕</button>
+      </div>
+      <div id="expenseFormBody"></div>
+    </div>
+  </div>
+
+  <!-- SHOP ADD/EDIT MODAL -->
+  <div class="modal-backdrop" id="shopModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="shopModalTitle">নতুন দোকানদার যোগ</h3>
+        <button class="close-btn" onclick="closeModal('shopModal')">✕</button>
+      </div>
+      <div id="shopFormBody"></div>
+    </div>
+  </div>
+
+  <!-- PRODUCT ADD/EDIT MODAL -->
+  <div class="modal-backdrop" id="productModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="productModalTitle">নতুন মাল যোগ করুন</h3>
+        <button class="close-btn" onclick="closeModal('productModal')">✕</button>
+      </div>
+      <div id="productFormBody"></div>
+    </div>
+  </div>
+
+  <!-- RECEIPT / PRINT MODAL -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal-sheet">
+      <div class="modal-header no-print">
+        <h3>🧾 চালান ও পেমেন্ট রসিদ</h3>
+        <button class="close-btn" onclick="closeModal('receiptModal')">✕</button>
+      </div>
+      <div id="receiptBody"></div>
+    </div>
+  </div>
+
+  <!-- BACKUP / RESTORE MODAL -->
+  <div class="modal-backdrop" id="backupModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>💾 অফলাইন JSON ব্যাকআপ ও রিস্টোর</h3>
+        <button class="close-btn" onclick="closeModal('backupModal')">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:0;">
+        সব হিসাব সরাসরি আপনার ফোনে (localStorage) ১০০% অফলাইন সেভ হয়। বাড়তি নিরাপত্তার জন্য নিয়মিত JSON ব্যাকআপ ডাউনলোড করে রাখুন।
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn btn-primary btn-full" onclick="exportBackup()">⬇️ JSON ব্যাকআপ ডাউনলোড করুন</button>
+        <label class="btn btn-outline btn-full" style="cursor:pointer;">
+          ⬆️ JSON ব্যাকআপ রিস্টোর করুন
+          <input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event)" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'chalan_hisab_offline_v1';
+
+    const DEFAULT_PRODUCTS = [
+      { id: 1, name: 'সয়াবিন তেল (15L টিন)', rate: 1950, unit: 'টিন' },
+      { id: 2, name: 'সরষের তেল (15Kg টিন)', rate: 2250, unit: 'টিন' },
+      { id: 3, name: 'রিফাইন অয়েল (1L কার্টন)', rate: 1560, unit: 'কার্টন' },
+      { id: 4, name: 'ময়দা (50Kg বস্তা)', rate: 1850, unit: 'বস্তা' },
+      { id: 5, name: 'আটা (50Kg বস্তা)', rate: 1650, unit: 'বস্তা' },
+      { id: 6, name: 'সুজি (50Kg বস্তা)', rate: 1900, unit: 'বস্তা' },
+      { id: 7, name: 'চিনি (50Kg বস্তা)', rate: 2150, unit: 'বস্তা' },
+      { id: 8, name: 'মসুর ডাল (30Kg বস্তা)', rate: 2640, unit: 'বস্তা' }
+    ];
+
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function shiftISO(iso, delta) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + delta);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '';
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const [y, m, d] = iso.split('-').map(Number);
+      return `${String(d).padStart(2,'0')} ${months[(m||1)-1]} ${y}`;
+    }
+
+    function rupee(n) {
+      const val = Number(n) || 0;
+      const sign = val < -0.005 ? '-' : '';
+      const abs = Math.abs(val);
+      const formatted = Math.abs(abs - Math.round(abs)) < 0.005
+        ? Math.round(abs).toLocaleString('en-IN')
+        : abs.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      return `${sign}₹${formatted}`;
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            shops: Array.isArray(parsed.shops) ? parsed.shops : [],
+            products: Array.isArray(parsed.products) ? parsed.products : DEFAULT_PRODUCTS,
+            challans: Array.isArray(parsed.challans) ? parsed.challans : [],
+            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+            cashCounts: parsed.cashCounts || {}
+          };
+        }
+      } catch (e) {}
+      return {
+        shops: [],
+        products: DEFAULT_PRODUCTS.slice(),
+        challans: [],
+        expenses: [],
+        cashCounts: {}
+      };
+    }
+
+    let state = loadState();
+    let currentTab = 'dashboard';
+    let selectedDate = todayISO();
+    let openedShopId = null;
+    let shopSearch = '';
+    let productSearch = '';
+    let draftChallan = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function getShopDue(shopId, excludeChallanId = null) {
+      const shop = state.shops.find(s => s.id === shopId);
+      const opening = shop ? (Number(shop.openingDue) || 0) : 0;
+      const sum = state.challans
+        .filter(c => c.shopId === shopId && c.id !== excludeChallanId)
+        .reduce((acc, c) => acc + ((Number(c.todayDue) || 0) - (Number(c.previousDuePaid) || 0)), 0);
+      return opening + sum;
+    }
+
+    function getExistingDueBeforeChallan(challan) {
+      const shop = state.shops.find(s => s.id === challan.shopId);
+      const opening = shop ? (Number(shop.openingDue) || 0) : 0;
+      const earlier = state.challans.filter(c =>
+        c.shopId === challan.shopId &&
+        c.id !== challan.id &&
+        (c.date < challan.date || (c.date === challan.date && c.createdAt < challan.createdAt))
+      );
+      return opening + earlier.reduce((acc, c) => acc + ((Number(c.todayDue) || 0) - (Number(c.previousDuePaid) || 0)), 0);
+    }
+
+    function getDailySummary(dateIso) {
+      const list = state.challans.filter(c => c.date === dateIso);
+      const exps = state.expenses.filter(e => e.date === dateIso);
+      const todayBillCash = list.reduce((a, c) => a + (Number(c.cashPaid) || 0), 0);
+      const prevDueCash = list.reduce((a, c) => a + (Number(c.previousDuePaid) || 0), 0);
+      const totalCashInHand = todayBillCash + prevDueCash;
+      const totalOnlineUpi = list.reduce((a, c) => a + (Number(c.onlinePaid) || 0), 0);
+      const totalCollection = totalCashInHand + totalOnlineUpi;
+      const totalExpenses = exps.reduce((a, e) => a + (Number(e.amount) || 0), 0);
+      const netCashToHandover = totalCashInHand - totalExpenses;
+      const totalOriginalBill = list.reduce((a, c) => a + (Number(c.originalBill) || 0), 0);
+      const totalRateCut = list.reduce((a, c) => a + (Number(c.rateCutTotal) || 0), 0);
+      const totalRemainingDue = list.reduce((a, c) => a + (Number(c.todayDue) || 0), 0);
+      return {
+        list, exps, todayBillCash, prevDueCash, totalCashInHand,
+        totalOnlineUpi, totalCollection, totalExpenses, netCashToHandover,
+        totalOriginalBill, totalRateCut, totalRemainingDue
+      };
+    }
+
+    function getCashCount(dateIso) {
+      return state.cashCounts[dateIso] || { n500: 0, n200: 0, n100: 0, n50: 0, n20: 0, n10: 0, coins: 0 };
+    }
+
+    function calcCountedCash(cc) {
+      return (cc.n500||0)*500 + (cc.n200||0)*200 + (cc.n100||0)*100 + (cc.n50||0)*50 + (cc.n20||0)*20 + (cc.n10||0)*10 + (Number(cc.coins)||0);
+    }
+
+    function dateBarHtml() {
+      const isToday = selectedDate === todayISO();
+      return `
+        <div class="date-bar">
+          <button onclick="changeDate(-1)" aria-label="আগের দিন">◀</button>
+          <div class="date-center">
+            <input type="date" class="date-input" value="${selectedDate}" onchange="setDate(this.value)" />
+            ${!isToday ? `<button class="today-chip" onclick="setDate('${todayISO()}')">আজ</button>` : ''}
+          </div>
+          <button onclick="changeDate(1)" aria-label="পরের দিন">▶</button>
+        </div>
+      `;
+    }
+
+    function changeDate(delta) { selectedDate = shiftISO(selectedDate, delta); render(); }
+    function setDate(iso) { if (iso) { selectedDate = iso; render(); } }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      if (tab !== 'shops') openedShopId = null;
+      ['dashboard','cash','shops','products'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    /* ================= RENDER DASHBOARD ================= */
+    function renderDashboard() {
+      const s = getDailySummary(selectedDate);
+      let html = dateBarHtml();
+
+      html += `
+        <div class="hero-card">
+          <div class="hero-top">
+            <div>
+              <div class="hero-label">আজকের মোট কালেকশন</div>
+              <div class="hero-amount">${rupee(s.totalCollection)}</div>
+              <div class="hero-sub">নগদ ${rupee(s.totalCashInHand)} + UPI ${rupee(s.totalOnlineUpi)}</div>
+            </div>
+            <div class="hero-pill">${s.list.length} চালান</div>
+          </div>
+          <div class="hero-net-box" onclick="switchTab('cash')">
+            <div>
+              <div class="hero-net-label">মালিককে দেওয়ার নিট ক্যাশ</div>
+              <div class="hero-net-amount">${rupee(s.netCashToHandover)}</div>
+              <div class="hero-sub">হাতে নগদ (${rupee(s.totalCashInHand)}) − খরচ (${rupee(s.totalExpenses)})</div>
+            </div>
+            <button class="hero-net-cta">নোট মিলান →</button>
+          </div>
+        </div>
+
+        <div class="metric-grid">
+          <div class="metric-card">
+            <div class="metric-title">💵 হাতে নগদ ক্যাশ</div>
+            <div class="metric-value c-green">${rupee(s.totalCashInHand)}</div>
+            <div class="metric-sub">বিল ${rupee(s.todayBillCash)} + পুরনো ${rupee(s.prevDueCash)}</div>
+          </div>
+          <div class="metric-card" onclick="openExpenseModal()" style="cursor:pointer;">
+            <div class="metric-title">☕ টিফিন ও অন্যান্য খরচ</div>
+            <div class="metric-value c-orange">${rupee(s.totalExpenses)}</div>
+            <div class="metric-sub">${s.exps.length}টি খরচ এন্ট্রি</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">📱 অনলাইন / UPI জমা</div>
+            <div class="metric-value c-blue">${rupee(s.totalOnlineUpi)}</div>
+            <div class="metric-sub">সরাসরি ব্যাংক/UPI</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">🧾 মোট চালান বিল</div>
+            <div class="metric-value c-primary">${rupee(s.totalOriginalBill)}</div>
+            <div class="metric-sub">আসল চালান মূল্য</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">✂️ মোট রেট কাটা</div>
+            <div class="metric-value c-orange">${rupee(s.totalRateCut)}</div>
+            <div class="metric-sub">দর কমানো ছাড়</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">📌 মোট বাকি</div>
+            <div class="metric-value c-red">${rupee(s.totalRemainingDue)}</div>
+            <div class="metric-sub">আজকের বকেয়া</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="openChallanModal()">➕ নতুন চালান</button>
+          <button class="btn btn-orange-outline" onclick="openExpenseModal()">☕ + টিফিন / খরচ যোগ</button>
+        </div>
+      `;
+
+      if (s.exps.length > 0) {
+        html += `<div class="card" style="border-color:rgba(200,109,20,0.4);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong>☕ দৈনিক টিফিন ও যাতায়াত খরচ</strong>
+            <strong class="c-orange">${rupee(s.totalExpenses)}</strong>
+          </div>
+          ${s.exps.map(e => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--surface-soft);">
+              <div>
+                <div style="font-weight:700;font-size:14px;">${esc(e.category)}</div>
+                ${e.note ? `<div style="font-size:12px;color:var(--muted);">${esc(e.note)}</div>` : ''}
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <strong class="c-orange">${rupee(e.amount)}</strong>
+                <button class="btn btn-sm btn-outline" style="color:var(--red);min-width:34px;" onclick="deleteExpense(${e.id})">🗑️</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>`;
+      }
+
+      html += `<div class="section-head">
+        <h2 class="section-title">চালানের তালিকা (${s.list.length})</h2>
+        <span style="font-size:12px;color:var(--muted);font-weight:700;">${fmtDate(selectedDate)}</span>
+      </div>`;
+
+      if (s.list.length === 0) {
+        html += `<div class="empty-box">
+          <div style="font-size:32px;">🧾</div>
+          <div style="font-weight:800;color:var(--ink);margin:6px 0 4px;">এই তারিখে কোনো চালান নেই</div>
+          <div style="font-size:13px;">নতুন চালান, রেট কাটা, নগদ/UPI ও পুরনো বাকি আদায় যোগ করতে "+ নতুন চালান" চাপুন।</div>
+        </div>`;
+      } else {
+        html += s.list.map(c => challanCardHtml(c)).join('');
+      }
+
+      document.getElementById('tab-dashboard').innerHTML = html;
+    }
+
+    function challanCardHtml(c) {
+      const shopDue = getShopDue(c.shopId);
+      const preview = (c.items || []).slice(0, 3).map(it => `${esc(it.name)} (${it.qty})`).join(' • ')
+        + ((c.items || []).length > 3 ? ` +${c.items.length - 3}টি` : '');
+      return `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+            <div>
+              <div style="font-size:16px;font-weight:800;">${esc(c.shopName)}</div>
+              <div style="font-size:12px;color:var(--muted);">
+                ${(c.items||[]).length}টি মাল • ${fmtDate(c.date)}
+                ${c.shopPhone ? ` • <a href="tel:${esc(c.shopPhone)}" style="color:var(--primary);font-weight:700;text-decoration:none;">📞 ${esc(c.shopPhone)}</a>` : ''}
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:19px;font-weight:800;color:var(--primary);">${rupee(c.netPayable)}</div>
+              <div style="font-size:11px;color:var(--muted);">নিট বিল</div>
+            </div>
+          </div>
+          ${preview ? `<div style="font-size:12px;color:var(--muted);margin-top:6px;">${preview}</div>` : ''}
+          <div class="pills">
+            <span class="pill pill-green">নগদ ${rupee(c.cashPaid)}</span>
+            ${c.onlinePaid > 0 ? `<span class="pill pill-blue">UPI ${rupee(c.onlinePaid)}</span>` : ''}
+            ${c.previousDuePaid > 0 ? `<span class="pill pill-primary">পুরনো আদায় ${rupee(c.previousDuePaid)}</span>` : ''}
+            ${Math.abs(c.rateCutTotal) > 0.005 ? `<span class="pill pill-orange">রেট কাটা ${rupee(c.rateCutTotal)}</span>` : ''}
+            ${c.goodsReturn > 0 ? `<span class="pill pill-orange">ফেরত ${rupee(c.goodsReturn)}</span>` : ''}
+            ${c.todayDue > 0 ? `<span class="pill pill-red">আজকের বাকি ${rupee(c.todayDue)}</span>` : ''}
+            ${shopDue > 0 ? `<span class="pill pill-red">মোট বাকি ${rupee(shopDue)}</span>` : ''}
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-sm btn-outline" onclick="openReceipt(${c.id})">🖨️ রসিদ/PDF</button>
+            <button class="btn btn-sm btn-wa" onclick="shareChallanWA(${c.id})">💬 WhatsApp</button>
+            <button class="btn btn-sm btn-outline" onclick="openChallanModal(${c.id})">✏️ এডিট</button>
+            <button class="btn btn-sm btn-outline" style="color:var(--red);" onclick="deleteChallan(${c.id})">🗑️ ডিলিট</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ================= RENDER CASH COUNTER ================= */
+    function renderCashCounter() {
+      const s = getDailySummary(selectedDate);
+      const cc = getCashCount(selectedDate);
+      const counted = calcCountedCash(cc);
+      const target = s.netCashToHandover;
+      const diff = counted - target;
+      const matched = Math.abs(diff) < 0.01;
+
+      const bannerCls = matched ? 'match-ok' : (diff < 0 ? 'match-short' : 'match-extra');
+      const bannerTxt = matched
+        ? '✅ হিসাব একদম মিলে গেছে!'
+        : (diff < 0 ? `⚠️ ${rupee(Math.abs(diff))} কম আছে` : `⚠️ ${rupee(diff)} বেশি আছে`);
+
+      const denoms = [
+        { k: 'n500', v: 500, bg: '#5D6B5E' },
+        { k: 'n200', v: 200, bg: '#D97724' },
+        { k: 'n100', v: 100, bg: '#6B5B95' },
+        { k: 'n50', v: 50, bg: '#1F8A9C' },
+        { k: 'n20', v: 20, bg: '#83962E' },
+        { k: 'n10', v: 10, bg: '#8C5B3C' }
+      ];
+
+      let html = dateBarHtml();
+      html += `
+        <div class="hero-card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+            <div>
+              <div class="hero-label">আজকের মোট কালেকশন</div>
+              <div style="font-size:22px;font-weight:800;">${rupee(s.totalCollection)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="hero-label">অনলাইন / UPI</div>
+              <div style="font-size:18px;font-weight:800;color:#B3E5FC;">${rupee(s.totalOnlineUpi)}</div>
+            </div>
+          </div>
+          <div style="border-top:1px solid rgba(255,255,255,0.22);padding-top:10px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div class="hero-net-label">মালিককে দেওয়ার নিট ক্যাশ</div>
+              <div class="hero-sub">নগদ ${rupee(s.totalCashInHand)} − খরচ ${rupee(s.totalExpenses)}</div>
+            </div>
+            <div style="font-size:26px;font-weight:800;">${rupee(target)}</div>
+          </div>
+        </div>
+
+        <div class="match-banner ${bannerCls}">
+          <div style="font-size:16px;">${bannerTxt}</div>
+          <div style="font-size:12px;margin-top:2px;font-weight:600;">
+            পকেটে নগদ: ${rupee(counted)} • জমা দিতে হবে: ${rupee(target)}
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong>💵 নোটের হিসাব (ক্যাশ কাউন্টার)</strong>
+            <button class="btn btn-sm btn-outline" onclick="resetNotes()">🔄 রিসেট</button>
+          </div>
+          ${denoms.map(d => `
+            <div class="note-row">
+              <div class="note-badge" style="background:${d.bg};">₹${d.v}</div>
+              <div class="stepper">
+                <button onclick="stepNote('${d.k}', -1)">−</button>
+                <input type="number" inputmode="numeric" min="0" value="${cc[d.k] || ''}" placeholder="0"
+                  onchange="setNote('${d.k}', this.value)" />
+                <button onclick="stepNote('${d.k}', 1)">+</button>
+              </div>
+              <div class="note-total">${rupee((cc[d.k]||0) * d.v)}</div>
+            </div>
+          `).join('')}
+
+          <div class="note-row" style="border-bottom:none;">
+            <div class="note-badge" style="background:var(--orange);">কয়েন ₹</div>
+            <input type="number" inputmode="decimal" min="0" class="input" style="padding:8px 10px;"
+              value="${cc.coins || ''}" placeholder="খুচরো টাকা (₹)" onchange="setNote('coins', this.value)" />
+            <div class="note-total">${rupee(cc.coins || 0)}</div>
+          </div>
+
+          <div style="margin-top:12px;background:var(--primary-soft);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:var(--primary-ink);">পকেটে মোট নগদ টাকা</strong>
+            <strong style="font-size:22px;color:var(--primary);">${rupee(counted)}</strong>
+          </div>
+        </div>
+
+        <button class="btn btn-wa btn-full" onclick="sendBossWhatsApp()">
+          💬 মালিককে নোটের হিসাবসহ WhatsApp পাঠান
+        </button>
+      `;
+
+      document.getElementById('tab-cash').innerHTML = html;
+    }
+
+    function stepNote(key, delta) {
+      const cc = Object.assign({}, getCashCount(selectedDate));
+      cc[key] = Math.max(0, (Number(cc[key]) || 0) + delta);
+      state.cashCounts[selectedDate] = cc;
+      saveState();
+      renderCashCounter();
+    }
+
+    function setNote(key, val) {
+      const cc = Object.assign({}, getCashCount(selectedDate));
+      cc[key] = key === 'coins' ? Math.max(0, Number(val) || 0) : Math.max(0, parseInt(val, 10) || 0);
+      state.cashCounts[selectedDate] = cc;
+      saveState();
+      renderCashCounter();
+    }
+
+    function resetNotes() {
+      state.cashCounts[selectedDate] = { n500:0, n200:0, n100:0, n50:0, n20:0, n10:0, coins:0 };
+      saveState();
+      renderCashCounter();
+      showToast('নোটের হিসাব রিসেট হয়েছে');
+    }
+
+    function sendBossWhatsApp() {
+      const s = getDailySummary(selectedDate);
+      const cc = getCashCount(selectedDate);
+      const counted = calcCountedCash(cc);
+      const diff = counted - s.netCashToHandover;
+      const status = Math.abs(diff) < 0.01 ? '✅ হিসাব একদম মিলে গেছে!'
+        : (diff < 0 ? `⚠️ ${rupee(Math.abs(diff))} কম আছে` : `⚠️ ${rupee(diff)} বেশি আছে`);
+
+      const lines = [
+        '📊 *দৈনিক কালেকশন ও ক্যাশ হিসাব*',
+        `📅 তারিখ: ${fmtDate(selectedDate)}`,
+        '━━━━━━━━━━━━━━━',
+        `💰 *আজকের মোট কালেকশন: ${rupee(s.totalCollection)}*`,
+        `• আজকের বিল ক্যাশ: ${rupee(s.todayBillCash)}`,
+        `• পুরনো বাকি ক্যাশ: ${rupee(s.prevDueCash)}`,
+        `• মোট হাতে নগদ ক্যাশ: ${rupee(s.totalCashInHand)}`,
+        `• অনলাইন / UPI জমা: ${rupee(s.totalOnlineUpi)}`,
+        '━━━━━━━━━━━━━━━',
+        `🧾 মোট চালান বিল: ${rupee(s.totalOriginalBill)}`,
+        `✂️ মোট রেট কাটা: ${rupee(s.totalRateCut)}`,
+        `📌 আজকের মোট বাকি: ${rupee(s.totalRemainingDue)}`,
+        '━━━━━━━━━━━━━━━',
+        `☕ *টিফিন ও অন্যান্য খরচ: ${rupee(s.totalExpenses)}*`
+      ];
+      s.exps.forEach(e => lines.push(`  - ${e.category}${e.note ? ' ('+e.note+')' : ''}: ${rupee(e.amount)}`));
+      lines.push('━━━━━━━━━━━━━━━');
+      lines.push(`🤝 *মালিককে দেওয়ার নিট ক্যাশ: ${rupee(s.netCashToHandover)}*`);
+      lines.push('━━━━━━━━━━━━━━━');
+      lines.push('💵 *নোটের হিসাব:*');
+      if (cc.n500) lines.push(`• ₹500 × ${cc.n500} = ${rupee(cc.n500*500)}`);
+      if (cc.n200) lines.push(`• ₹200 × ${cc.n200} = ${rupee(cc.n200*200)}`);
+      if (cc.n100) lines.push(`• ₹100 × ${cc.n100} = ${rupee(cc.n100*100)}`);
+      if (cc.n50) lines.push(`• ₹50 × ${cc.n50} = ${rupee(cc.n50*50)}`);
+      if (cc.n20) lines.push(`• ₹20 × ${cc.n20} = ${rupee(cc.n20*20)}`);
+      if (cc.n10) lines.push(`• ₹10 × ${cc.n10} = ${rupee(cc.n10*10)}`);
+      if (cc.coins) lines.push(`• কয়েন / খুচরো = ${rupee(cc.coins)}`);
+      lines.push(`*পকেটে মোট নগদ টাকা: ${rupee(counted)}*`);
+      lines.push(status);
+
+      window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+    }
+
+    /* ================= RENDER SHOPS & LEDGER ================= */
+    function renderShops() {
+      if (openedShopId !== null) {
+        const shop = state.shops.find(s => s.id === openedShopId);
+        if (!shop) { openedShopId = null; }
+        else { renderShopLedger(shop); return; }
+      }
+
+      const totalDueAll = state.shops.reduce((a, sh) => a + Math.max(0, getShopDue(sh.id)), 0);
+      const q = shopSearch.trim().toLowerCase();
+      const filtered = state.shops.filter(sh =>
+        !q || sh.name.toLowerCase().includes(q) || (sh.area||'').toLowerCase().includes(q) || (sh.phone||'').includes(q)
+      );
+
+      let html = `
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <div style="font-size:12px;color:var(--muted);font-weight:700;">বাজারে মোট বাকি (${state.shops.length} দোকান)</div>
+            <div style="font-size:24px;font-weight:800;" class="${totalDueAll > 0 ? 'c-red' : 'c-green'}">${rupee(totalDueAll)}</div>
+          </div>
+          <button class="btn btn-primary" style="flex:0;" onclick="openShopModal()">➕ নতুন দোকান</button>
+        </div>
+
+        <div class="field">
+          <input type="search" class="input" placeholder="🔍 দোকানের নাম, বাজার বা মোবাইল খুঁজুন..."
+            value="${esc(shopSearch)}" oninput="shopSearch=this.value;renderShops()" />
+        </div>
+      `;
+
+      if (filtered.length === 0) {
+        html += `<div class="empty-box">
+          <div style="font-size:32px;">🏪</div>
+          <div style="font-weight:800;color:var(--ink);margin:6px 0 4px;">কোনো দোকানদার পাওয়া যায়নি</div>
+          <div style="font-size:13px;">দোকানের নাম, মোবাইল নম্বর ও পূর্বের বাকি সেভ করে রাখুন।</div>
+        </div>`;
+      } else {
+        html += filtered.map(sh => {
+          const due = getShopDue(sh.id);
+          const count = state.challans.filter(c => c.shopId === sh.id).length;
+          return `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;cursor:pointer;" onclick="openShopLedger(${sh.id})">
+                <div>
+                  <div style="font-size:16px;font-weight:800;">${esc(sh.name)}</div>
+                  ${sh.area ? `<div style="font-size:12px;color:var(--muted);">📍 ${esc(sh.area)}</div>` : ''}
+                  <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+                    ${sh.phone ? `📞 ${esc(sh.phone)} • ` : ''}${count}টি চালান • খাতা দেখতে ট্যাপ করুন →
+                  </div>
+                </div>
+                <div style="text-align:right;padding:6px 10px;border-radius:10px;background:${due > 0 ? 'var(--red-bg)' : 'var(--green-bg)'};">
+                  <div style="font-size:11px;font-weight:700;" class="${due > 0 ? 'c-red' : 'c-green'}">${due > 0 ? 'মোট বাকি' : 'পরিশোধ'}</div>
+                  <div style="font-size:17px;font-weight:800;" class="${due > 0 ? 'c-red' : 'c-green'}">${rupee(due)}</div>
+                </div>
+              </div>
+              <div class="card-actions">
+                <a class="btn btn-sm btn-outline" href="${sh.phone ? 'tel:'+esc(sh.phone) : 'javascript:void(0)'}" ${!sh.phone ? 'onclick="showToast(\'মোবাইল নম্বর নেই\')"' : ''}>📞 কল করুন</a>
+                <button class="btn btn-sm btn-wa" onclick="shareShopWA(${sh.id})">💬 WhatsApp বিল</button>
+                <button class="btn btn-sm btn-outline" style="flex:0;" onclick="openShopModal(${sh.id})">✏️</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('tab-shops').innerHTML = html;
+    }
+
+    function openShopLedger(id) { openedShopId = id; renderShops(); }
+
+    function renderShopLedger(shop) {
+      const challans = state.challans.filter(c => c.shopId === shop.id).sort((a,b) => (b.date.localeCompare(a.date) || b.createdAt - a.createdAt));
+      const due = getShopDue(shop.id);
+      const totalBilled = challans.reduce((a,c) => a + (Number(c.netPayable)||0), 0);
+      const totalPaid = challans.reduce((a,c) => a + (Number(c.cashPaid)||0) + (Number(c.onlinePaid)||0) + (Number(c.previousDuePaid)||0), 0);
+
+      let html = `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;">
+          <button class="btn btn-sm btn-outline" onclick="openedShopId=null;renderShops()">← সব দোকান</button>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-outline" onclick="openShopModal(${shop.id})">✏️ এডিট</button>
+            <button class="btn btn-sm btn-outline" style="color:var(--red);" onclick="deleteShop(${shop.id})">🗑️ ডিলিট</button>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-label">দোকানের বাকি খাতা (Customer Ledger)</div>
+          <div style="font-size:20px;font-weight:800;margin-top:2px;">${esc(shop.name)}</div>
+          <div class="hero-sub">${[shop.area, shop.phone].filter(Boolean).map(esc).join(' • ')}</div>
+          <div style="margin-top:10px;">
+            <div class="hero-net-label">বর্তমান মোট বাকি</div>
+            <div class="hero-amount">${rupee(due)}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.22);font-size:12px;">
+            <div>শুরুর বাকি<br><strong>${rupee(shop.openingDue)}</strong></div>
+            <div>মোট বিল<br><strong>${rupee(totalBilled)}</strong></div>
+            <div style="text-align:right;">মোট জমা<br><strong style="color:#B9F6CA;">${rupee(totalPaid)}</strong></div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <a class="btn btn-outline" style="flex:0.8;" href="${shop.phone ? 'tel:'+esc(shop.phone) : 'javascript:void(0)'}">📞 কল</a>
+          <button class="btn btn-wa" style="flex:1.2;" onclick="shareShopWA(${shop.id})">💬 WhatsApp খাতা</button>
+          <button class="btn btn-primary" style="flex:1;" onclick="openChallanModal(null, ${shop.id})">➕ চালান</button>
+        </div>
+
+        <div class="section-head">
+          <h2 class="section-title">পূর্ববর্তী চালান (${challans.length})</h2>
+        </div>
+      `;
+
+      html += challans.length
+        ? challans.map(c => challanCardHtml(c)).join('')
+        : `<div class="empty-box">এখনো কোনো চালান এন্ট্রি নেই।</div>`;
+
+      document.getElementById('tab-shops').innerHTML = html;
+    }
+
+    function openShopModal(editId = null) {
+      const sh = editId ? state.shops.find(s => s.id === editId) : null;
+      document.getElementById('shopModalTitle').textContent = sh ? 'দোকানের তথ্য এডিট' : 'নতুন দোকানদার যোগ';
+      document.getElementById('shopFormBody').innerHTML = `
+        <div class="field"><label>দোকানের নাম *</label><input id="sf_name" class="input" value="${esc(sh?.name || '')}" /></div>
+        <div class="field"><label>মোবাইল নম্বর (10 ডিজিট)</label><input id="sf_phone" type="tel" maxlength="10" class="input" value="${esc(sh?.phone || '')}" /></div>
+        <div class="field"><label>বাজার / এলাকা</label><input id="sf_area" class="input" value="${esc(sh?.area || '')}" /></div>
+        <div class="field"><label>পূর্বের বাকি / Opening Due (₹)</label><input id="sf_due" type="number" inputmode="decimal" class="input" value="${sh?.openingDue || ''}" /></div>
+        <button class="btn btn-primary btn-full" onclick="saveShop(${sh ? sh.id : 'null'})">✅ সেভ করুন</button>
+      `;
+      openModal('shopModal');
+    }
+
+    function saveShop(editId) {
+      const name = document.getElementById('sf_name').value.trim();
+      const phone = document.getElementById('sf_phone').value.replace(/\D/g, '').slice(-10);
+      const area = document.getElementById('sf_area').value.trim();
+      const openingDue = Number(document.getElementById('sf_due').value) || 0;
+      if (!name) { showToast('দোকানের নাম লিখুন'); return; }
+
+      if (editId) {
+        const sh = state.shops.find(s => s.id === editId);
+        if (sh) {
+          sh.name = name; sh.phone = phone; sh.area = area; sh.openingDue = openingDue;
+          state.challans.filter(c => c.shopId === editId).forEach(c => { c.shopName = name; c.shopPhone = phone; });
+        }
+      } else {
+        state.shops.push({ id: Date.now(), name, phone, area, openingDue });
+      }
+      saveState();
+      closeModal('shopModal');
+      render();
+      showToast('দোকানের তথ্য সেভ হয়েছে');
+    }
+
+    function deleteShop(id) {
+      if (!confirm('দোকানটি ডিলিট করবেন?')) return;
+      state.shops = state.shops.filter(s => s.id !== id);
+      openedShopId = null;
+      saveState();
+      render();
+      showToast('দোকান মুছে ফেলা হয়েছে');
+    }
+
+    function shareShopWA(shopId) {
+      const sh = state.shops.find(s => s.id === shopId);
+      if (!sh) return;
+      const challans = state.challans.filter(c => c.shopId === shopId).sort((a,b) => b.date.localeCompare(a.date));
+      const due = getShopDue(shopId);
+      const lines = [
+        '📒 *দোকানের বাকি হিসাব (Customer Ledger)*',
+        '━━━━━━━━━━━━━━━',
+        `🏪 দোকান: *${sh.name}*`,
+        sh.area ? `📍 এলাকা: ${sh.area}` : '',
+        sh.phone ? `📞 ফোন: ${sh.phone}` : '',
+        `📅 তারিখ: ${fmtDate(todayISO())}`,
+        '━━━━━━━━━━━━━━━',
+        `শুরুর পুরনো বাকি: ${rupee(sh.openingDue)}`
+      ].filter(Boolean);
+      challans.slice(0, 10).forEach(c => {
+        const paid = (Number(c.cashPaid)||0) + (Number(c.onlinePaid)||0);
+        lines.push(`• ${fmtDate(c.date)} | বিল: ${rupee(c.netPayable)} | জমা: ${rupee(paid)} | পুরনো আদায়: ${rupee(c.previousDuePaid)} | বাকি: ${rupee(c.todayDue)}`);
+      });
+      lines.push('━━━━━━━━━━━━━━━');
+      lines.push(`🔴 *বর্তমান মোট বাকি: ${rupee(due)}*`);
+      lines.push('ধন্যবাদ! 🙏');
+      const phone = (sh.phone || '').replace(/\D/g, '').slice(-10);
+      const url = phone.length === 10
+        ? `https://wa.me/91${phone}?text=${encodeURIComponent(lines.join('\n'))}`
+        : `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(url, '_blank');
+    }
+
+    /* ================= RENDER PRODUCTS ================= */
+    function renderProducts() {
+      const q = productSearch.trim().toLowerCase();
+      const filtered = state.products.filter(p => !q || p.name.toLowerCase().includes(q));
+      let html = `
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <div style="font-weight:800;font-size:16px;">মালের রেডিমেড লিস্ট (${state.products.length})</div>
+            <div style="font-size:12px;color:var(--muted);">চালান বানানোর সময় ১-ট্যাপে সিলেক্ট করুন</div>
+          </div>
+          <button class="btn btn-primary" style="flex:0;" onclick="openProductModal()">➕ মাল যোগ</button>
+        </div>
+        <div class="field">
+          <input type="search" class="input" placeholder="🔍 মালের নাম খুঁজুন..."
+            value="${esc(productSearch)}" oninput="productSearch=this.value;renderProducts()" />
+        </div>
+      `;
+      html += filtered.map(p => `
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;">
+          <div>
+            <div style="font-weight:800;font-size:15px;">${esc(p.name)}</div>
+            <span class="pill pill-primary">প্রতি ${esc(p.unit || 'বস্তা')}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <strong style="font-size:16px;color:var(--primary);margin-right:4px;">${rupee(p.rate)}</strong>
+            <button class="btn btn-sm btn-outline" onclick="openProductModal(${p.id})">✏️</button>
+            <button class="btn btn-sm btn-outline" style="color:var(--red);" onclick="deleteProduct(${p.id})">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('tab-products').innerHTML = html;
+    }
+
+    function openProductModal(editId = null) {
+      const p = editId ? state.products.find(x => x.id === editId) : null;
+      document.getElementById('productModalTitle').textContent = p ? 'মালের তথ্য এডিট' : 'নতুন মাল যোগ করুন';
+      document.getElementById('productFormBody').innerHTML = `
+        <div class="field"><label>মালের নাম *</label><input id="pf_name" class="input" value="${esc(p?.name || '')}" /></div>
+        <div class="field"><label>স্ট্যান্ডার্ড রেট (₹) *</label><input id="pf_rate" type="number" inputmode="decimal" class="input" value="${p?.rate || ''}" /></div>
+        <div class="field"><label>একক (বস্তা / টিন / কার্টন / কেজি)</label><input id="pf_unit" class="input" value="${esc(p?.unit || 'বস্তা')}" /></div>
+        <button class="btn btn-primary btn-full" onclick="saveProduct(${p ? p.id : 'null'})">✅ সেভ করুন</button>
+      `;
+      openModal('productModal');
+    }
+
+    function saveProduct(editId) {
+      const name = document.getElementById('pf_name').value.trim();
+      const rate = Number(document.getElementById('pf_rate').value) || 0;
+      const unit = document.getElementById('pf_unit').value.trim() || 'বস্তা';
+      if (!name) { showToast('মালের নাম লিখুন'); return; }
+      if (editId) {
+        const p = state.products.find(x => x.id === editId);
+        if (p) { p.name = name; p.rate = rate; p.unit = unit; }
+      } else {
+        state.products.push({ id: Date.now(), name, rate, unit });
+      }
+      saveState();
+      closeModal('productModal');
+      renderProducts();
+      showToast('মালের লিস্ট আপডেট হয়েছে');
+    }
+
+    function deleteProduct(id) {
+      if (!confirm('মালটি লিস্ট থেকে মুছে ফেলবেন?')) return;
+      state.products = state.products.filter(p => p.id !== id);
+      saveState();
+      renderProducts();
+      showToast('মাল বাদ দেওয়া হয়েছে');
+    }
+
+    /* ================= CHALLAN ADD / EDIT ================= */
+    function openChallanModal(editId = null, preShopId = null) {
+      const existing = editId ? state.challans.find(c => c.id === editId) : null;
+      const preShop = preShopId ? state.shops.find(s => s.id === preShopId) : null;
+
+      draftChallan = existing ? {
+        id: existing.id,
+        shopId: existing.shopId,
+        shopName: existing.shopName,
+        shopPhone: existing.shopPhone || '',
+        date: existing.date,
+        items: (existing.items || []).map(it => Object.assign({ manualAdj: Math.abs(it.challanRate - it.adjustedRate) > 0.005 }, it)),
+        goodsReturn: existing.goodsReturn || '',
+        cashPaid: existing.cashPaid || '',
+        onlinePaid: existing.onlinePaid || '',
+        previousDuePaid: existing.previousDuePaid || '',
+        note: existing.note || ''
+      } : {
+        id: null,
+        shopId: preShop ? preShop.id : null,
+        shopName: preShop ? preShop.name : '',
+        shopPhone: preShop ? (preShop.phone || '') : '',
+        date: selectedDate,
+        items: [{ name: '', qty: 1, challanRate: '', adjustedRate: '', manualAdj: false }],
+        goodsReturn: '',
+        cashPaid: '',
+        onlinePaid: '',
+        previousDuePaid: '',
+        note: ''
+      };
+
+      document.getElementById('challanModalTitle').textContent = existing ? 'চালান এডিট করুন' : 'নতুন চালান ও কালেকশন';
+      renderChallanForm();
+      openModal('challanModal');
+    }
+
+    function calcDraftTotals() {
+      let orig = 0, fin = 0;
+      draftChallan.items.forEach(it => {
+        const q = Number(it.qty) || 0;
+        const cr = Number(it.challanRate) || 0;
+        const ar = it.adjustedRate === '' ? cr : (Number(it.adjustedRate) || 0);
+        orig += q * cr;
+        fin += q * ar;
+      });
+      const rateCut = orig - fin;
+      const goodsReturn = Math.max(0, Number(draftChallan.goodsReturn) || 0);
+      const netPayable = Math.max(0, fin - goodsReturn);
+      const cash = Math.max(0, Number(draftChallan.cashPaid) || 0);
+      const online = Math.max(0, Number(draftChallan.onlinePaid) || 0);
+      const prevPaid = Math.max(0, Number(draftChallan.previousDuePaid) || 0);
+      const todayDue = netPayable - cash - online;
+      const matchedShop = draftChallan.shopId
+        ? state.shops.find(s => s.id === draftChallan.shopId)
+        : state.shops.find(s => s.name.trim().toLowerCase() === (draftChallan.shopName||'').trim().toLowerCase());
+      const existingDue = matchedShop ? getShopDue(matchedShop.id, draftChallan.id) : 0;
+      const updatedTotalDue = existingDue + todayDue - prevPaid;
+      return { orig, fin, rateCut, goodsReturn, netPayable, cash, online, prevPaid, todayDue, existingDue, updatedTotalDue };
+    }
+
+    function renderChallanForm() {
+      const t = calcDraftTotals();
+      const shopOptions = state.shops.map(s => `<option value="${esc(s.name)}"></option>`).join('');
+
+      let html = `
+        <div class="grid-2">
+          <div class="field">
+            <label>দোকানের নাম *</label>
+            <input class="input" list="shopDatalist" value="${esc(draftChallan.shopName)}"
+              placeholder="দোকান বাছুন বা লিখুন" oninput="onDraftShopInput(this.value)" />
+            <datalist id="shopDatalist">${shopOptions}</datalist>
+          </div>
+          <div class="field">
+            <label>তারিখ</label>
+            <input type="date" class="input" value="${draftChallan.date}" onchange="draftChallan.date=this.value" />
+          </div>
+        </div>
+        <div class="field">
+          <label>মোবাইল নম্বর (10 ডিজিট)</label>
+          <input type="tel" maxlength="10" class="input" value="${esc(draftChallan.shopPhone)}"
+            oninput="draftChallan.shopPhone=this.value.replace(/\\D/g,'').slice(0,10)" />
+        </div>
+        ${t.existingDue > 0 ? `<div class="pill pill-red" style="display:flex;justify-content:space-between;padding:8px 12px;margin-bottom:10px;font-size:13px;">
+          <span>দোকানের পূর্বের বাকি</span><span>${rupee(t.existingDue)}</span>
+        </div>` : ''}
+
+        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">⚡ রেডিমেড মালের লিস্ট (১-ট্যাপে যোগ):</div>
+        <div class="chip-scroll">
+          ${state.products.map(p => `<button type="button" class="chip" onclick="quickAddProduct(${p.id})">+ ${esc(p.name)} (${rupee(p.rate)})</button>`).join('')}
+        </div>
+
+        <div id="draftItemsContainer">
+          ${draftChallan.items.map((it, idx) => {
+            const q = Number(it.qty) || 0;
+            const cr = Number(it.challanRate) || 0;
+            const ar = it.adjustedRate === '' ? cr : (Number(it.adjustedRate) || 0);
+            const cut = (cr - ar) * q;
+            const total = ar * q;
+            return `
+              <div class="item-box">
+                <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+                  <input class="input" placeholder="মাল #${idx+1}-এর নাম" value="${esc(it.name)}"
+                    onchange="draftChallan.items[${idx}].name=this.value" />
+                  ${draftChallan.items.length > 1 ? `<button type="button" class="close-btn" style="color:var(--red);" onclick="draftChallan.items.splice(${idx},1);renderChallanForm()">✕</button>` : ''}
+                </div>
+                <div class="grid-3">
+                  <div>
+                    <label style="font-size:11px;color:var(--muted);font-weight:700;">পরিমাণ</label>
+                    <input type="number" inputmode="decimal" class="input" value="${it.qty}"
+                      oninput="draftChallan.items[${idx}].qty=this.value;updateChallanSummaryUI()" />
+                  </div>
+                  <div>
+                    <label style="font-size:11px;color:var(--muted);font-weight:700;">চালানের রেট</label>
+                    <input type="number" inputmode="decimal" class="input" value="${it.challanRate}"
+                      oninput="onChallanRateInput(${idx}, this.value)" />
+                  </div>
+                  <div>
+                    <label style="font-size:11px;color:var(--muted);font-weight:700;">সংশোধিত রেট</label>
+                    <input type="number" inputmode="decimal" class="input" id="adj_${idx}" value="${it.adjustedRate}"
+                      oninput="draftChallan.items[${idx}].adjustedRate=this.value;draftChallan.items[${idx}].manualAdj=true;updateChallanSummaryUI()" />
+                  </div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;">
+                  <span id="item_cut_${idx}">${Math.abs(cut) > 0.005 ? `<span class="pill pill-orange">রেট কাটা: ${rupee(cut)}</span>` : ''}</span>
+                  <strong id="item_tot_${idx}" class="c-primary">মোট: ${rupee(total)}</strong>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <button type="button" class="btn btn-outline btn-sm btn-full" style="margin-bottom:12px;" onclick="draftChallan.items.push({name:'',qty:1,challanRate:'',adjustedRate:'',manualAdj:false});renderChallanForm()">➕ আরেকটি মাল যোগ করুন</button>
+
+        <div class="field">
+          <label>মাল ফেরত বাদ (₹) - ঐচ্ছিক</label>
+          <input type="number" inputmode="decimal" class="input" value="${draftChallan.goodsReturn}"
+            oninput="draftChallan.goodsReturn=this.value;updateChallanSummaryUI()" />
+        </div>
+
+        <div class="chip-scroll">
+          <button type="button" class="chip" onclick="quickPay('cash')">💵 পুরো ক্যাশ</button>
+          <button type="button" class="chip" onclick="quickPay('online')">📱 পুরো UPI</button>
+          ${t.existingDue > 0 ? `<button type="button" class="chip" onclick="quickPay('prev')">🔄 পুরনো বাকি শোধ (${rupee(t.existingDue)})</button>` : ''}
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>আজকের নগদ ক্যাশ জমা (₹)</label>
+            <input id="cf_cash" type="number" inputmode="decimal" class="input" value="${draftChallan.cashPaid}"
+              oninput="draftChallan.cashPaid=this.value;updateChallanSummaryUI()" />
+          </div>
+          <div class="field">
+            <label>আজকের অনলাইন / UPI জমা (₹)</label>
+            <input id="cf_online" type="number" inputmode="decimal" class="input" value="${draftChallan.onlinePaid}"
+              oninput="draftChallan.onlinePaid=this.value;updateChallanSummaryUI()" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>পুরনো বাকি আদায় (₹)</label>
+            <input id="cf_prev" type="number" inputmode="decimal" class="input" value="${draftChallan.previousDuePaid}"
+              oninput="draftChallan.previousDuePaid=this.value;updateChallanSummaryUI()" />
+          </div>
+          <div class="field">
+            <label>নোট (ঐচ্ছিক)</label>
+            <input class="input" value="${esc(draftChallan.note)}" oninput="draftChallan.note=this.value" />
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--primary-soft);border-color:var(--primary);" id="challanLiveSummary"></div>
+        <button type="button" class="btn btn-primary btn-full" onclick="saveChallan()">✅ ${draftChallan.id ? 'চালান আপডেট করুন' : 'চালান সেভ করুন'}</button>
+      `;
+
+      document.getElementById('challanFormBody').innerHTML = html;
+      updateChallanSummaryUI();
+    }
+
+    function onDraftShopInput(val) {
+      draftChallan.shopName = val;
+      const match = state.shops.find(s => s.name.trim().toLowerCase() === val.trim().toLowerCase());
+      if (match) {
+        draftChallan.shopId = match.id;
+        if (match.phone) draftChallan.shopPhone = match.phone;
+        renderChallanForm();
+      } else {
+        draftChallan.shopId = null;
+        updateChallanSummaryUI();
+      }
+    }
+
+    function onChallanRateInput(idx, val) {
+      const it = draftChallan.items[idx];
+      it.challanRate = val;
+      if (!it.manualAdj) {
+        it.adjustedRate = val;
+        const adjEl = document.getElementById('adj_' + idx);
+        if (adjEl) adjEl.value = val;
+      }
+      updateChallanSummaryUI();
+    }
+
+    function quickAddProduct(prodId) {
+      const p = state.products.find(x => x.id === prodId);
+      if (!p) return;
+      const emptyIdx = draftChallan.items.findIndex(it => !it.name.trim());
+      const item = { name: p.name, qty: 1, challanRate: p.rate, adjustedRate: p.rate, manualAdj: false };
+      if (emptyIdx >= 0) draftChallan.items[emptyIdx] = item;
+      else draftChallan.items.push(item);
+      renderChallanForm();
+    }
+
+    function quickPay(type) {
+      const t = calcDraftTotals();
+      if (type === 'cash') { draftChallan.cashPaid = t.netPayable; draftChallan.onlinePaid = ''; }
+      if (type === 'online') { draftChallan.onlinePaid = t.netPayable; draftChallan.cashPaid = ''; }
+      if (type === 'prev') { draftChallan.previousDuePaid = t.existingDue; }
+      renderChallanForm();
+    }
+
+    function updateChallanSummaryUI() {
+      const t = calcDraftTotals();
+      draftChallan.items.forEach((it, idx) => {
+        const q = Number(it.qty) || 0;
+        const cr = Number(it.challanRate) || 0;
+        const ar = it.adjustedRate === '' ? cr : (Number(it.adjustedRate) || 0);
+        const cut = (cr - ar) * q;
+        const totEl = document.getElementById('item_tot_' + idx);
+        const cutEl = document.getElementById('item_cut_' + idx);
+        if (totEl) totEl.textContent = 'মোট: ' + rupee(ar * q);
+        if (cutEl) cutEl.innerHTML = Math.abs(cut) > 0.005 ? `<span class="pill pill-orange">রেট কাটা: ${rupee(cut)}</span>` : '';
+      });
+      const box = document.getElementById('challanLiveSummary');
+      if (box) {
+        box.innerHTML = `
+          <div class="summary-row"><span>মোট চালান বিল</span><strong>${rupee(t.orig)}</strong></div>
+          <div class="summary-row"><span class="c-orange">মোট রেট কাটা</span><strong class="c-orange">-${rupee(t.rateCut)}</strong></div>
+          ${t.goodsReturn > 0 ? `<div class="summary-row"><span class="c-orange">মাল ফেরত বাদ</span><strong class="c-orange">-${rupee(t.goodsReturn)}</strong></div>` : ''}
+          <div class="summary-row bold"><span class="c-primary">নিট বিল</span><span class="c-primary">${rupee(t.netPayable)}</span></div>
+          <div class="summary-row"><span>আজকের বাকি</span><strong class="${t.todayDue > 0 ? 'c-red' : 'c-green'}">${rupee(t.todayDue)}</strong></div>
+          <div class="summary-row"><span>পূর্বের বাকি ছিল</span><strong>${rupee(t.existingDue)}</strong></div>
+          <div class="summary-row bold"><span>মোট নতুন দোকানের বাকি</span><span class="${t.updatedTotalDue > 0 ? 'c-red' : 'c-green'}">${rupee(t.updatedTotalDue)}</span></div>
+        `;
+      }
+    }
+
+    function saveChallan() {
+      const name = (draftChallan.shopName || '').trim();
+      const validItems = draftChallan.items
+        .filter(it => (it.name || '').trim() && (Number(it.qty) || 0) > 0)
+        .map(it => {
+          const qty = Number(it.qty) || 0;
+          const cr = Number(it.challanRate) || 0;
+          const ar = it.adjustedRate === '' ? cr : (Number(it.adjustedRate) || 0);
+          return {
+            name: it.name.trim(),
+            qty,
+            challanRate: cr,
+            adjustedRate: ar,
+            originalTotal: qty * cr,
+            finalTotal: qty * ar,
+            rateCutDiff: (cr - ar) * qty
+          };
+        });
+      if (!name || validItems.length === 0) {
+        showToast('দোকানের নাম ও কমপক্ষে ১টি মাল দিন');
+        return;
+      }
+
+      const cleanPhone = (draftChallan.shopPhone || '').replace(/\D/g, '').slice(-10);
+      let shop = draftChallan.shopId
+        ? state.shops.find(s => s.id === draftChallan.shopId)
+        : state.shops.find(s => s.name.trim().toLowerCase() === name.toLowerCase());
+      if (!shop) {
+        shop = { id: Date.now(), name, phone: cleanPhone, area: '', openingDue: 0 };
+        state.shops.push(shop);
+      } else if (cleanPhone && shop.phone !== cleanPhone) {
+        shop.phone = cleanPhone;
+      }
+
+      const originalBill = validItems.reduce((a, i) => a + i.originalTotal, 0);
+      const finalBill = validItems.reduce((a, i) => a + i.finalTotal, 0);
+      const rateCutTotal = originalBill - finalBill;
+      const goodsReturn = Math.max(0, Number(draftChallan.goodsReturn) || 0);
+      const netPayable = Math.max(0, finalBill - goodsReturn);
+      const cashPaid = Math.max(0, Number(draftChallan.cashPaid) || 0);
+      const onlinePaid = Math.max(0, Number(draftChallan.onlinePaid) || 0);
+      const previousDuePaid = Math.max(0, Number(draftChallan.previousDuePaid) || 0);
+      const todayDue = netPayable - cashPaid - onlinePaid;
+
+      const record = {
+        id: draftChallan.id || Date.now(),
+        shopId: shop.id,
+        shopName: shop.name,
+        shopPhone: shop.phone || '',
+        date: draftChallan.date || selectedDate,
+        items: validItems,
+        originalBill,
+        rateCutTotal,
+        goodsReturn,
+        netPayable,
+        cashPaid,
+        onlinePaid,
+        previousDuePaid,
+        todayDue,
+        note: (draftChallan.note || '').trim(),
+        createdAt: draftChallan.id ? (state.challans.find(c => c.id === draftChallan.id)?.createdAt || Date.now()) : Date.now()
+      };
+
+      if (draftChallan.id) {
+        const idx = state.challans.findIndex(c => c.id === draftChallan.id);
+        if (idx >= 0) state.challans[idx] = record;
+      } else {
+        state.challans.unshift(record);
+      }
+
+      selectedDate = record.date;
+      saveState();
+      closeModal('challanModal');
+      render();
+      showToast('চালান সফলভাবে সেভ হয়েছে!');
+    }
+
+    function deleteChallan(id) {
+      if (!confirm('এই চালানটি ডিলিট করবেন?')) return;
+      state.challans = state.challans.filter(c => c.id !== id);
+      saveState();
+      render();
+      showToast('চালান ডিলিট হয়েছে');
+    }
+
+    /* ================= EXPENSES ================= */
+    let selectedExpCat = 'টিফিন খরচ';
+    function openExpenseModal() {
+      const presets = ['টিফিন খরচ', 'তেল/গাড়ি ভাড়া', 'কুলি খরচ', 'অন্যান্য'];
+      selectedExpCat = presets[0];
+      document.getElementById('expenseFormBody').innerHTML = `
+        <div class="chip-scroll" id="expChips">
+          ${presets.map(p => `<button type="button" class="chip ${p===selectedExpCat?'active':''}" onclick="pickExpCat('${p}', this)">${p}</button>`).join('')}
+        </div>
+        <div class="field"><label>খরচের পরিমাণ (₹) *</label><input id="ef_amt" type="number" inputmode="decimal" class="input" placeholder="যেমন: 80" /></div>
+        <div class="field"><label>নোট (ঐচ্ছিক)</label><input id="ef_note" class="input" placeholder="যেমন: চা-বিস্কুট / পেট্রোল" /></div>
+        <button class="btn btn-primary btn-full" onclick="saveExpense()">✅ খরচ সেভ করুন</button>
+      `;
+      openModal('expenseModal');
+    }
+
+    function pickExpCat(cat, btn) {
+      selectedExpCat = cat;
+      document.querySelectorAll('#expChips .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function saveExpense() {
+      const amount = Number(document.getElementById('ef_amt').value) || 0;
+      const note = document.getElementById('ef_note').value.trim();
+      if (amount <= 0) { showToast('সঠিক খরচের পরিমাণ দিন'); return; }
+      state.expenses.unshift({ id: Date.now(), date: selectedDate, category: selectedExpCat, note, amount });
+      saveState();
+      closeModal('expenseModal');
+      render();
+      showToast(`খরচ যোগ হয়েছে (${rupee(amount)})`);
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      saveState();
+      render();
+      showToast('খরচ মুছে ফেলা হয়েছে');
+    }
+
+    /* ================= RECEIPT / PRINT / WHATSAPP ================= */
+    function openReceipt(challanId) {
+      const c = state.challans.find(x => x.id === challanId);
+      if (!c) return;
+      const before = getExistingDueBeforeChallan(c);
+      const updated = before + (Number(c.todayDue)||0) - (Number(c.previousDuePaid)||0);
+
+      document.getElementById('receiptBody').innerHTML = `
+        <div style="text-align:center;border-bottom:2px solid var(--primary);padding-bottom:8px;margin-bottom:10px;">
+          <div style="font-size:19px;font-weight:800;color:var(--primary);">চালান ও পেমেন্ট রসিদ</div>
+          <div style="font-size:12px;color:var(--muted);">চালান #${c.id} • তারিখ: ${fmtDate(c.date)}</div>
+        </div>
+        <div style="background:var(--bg);padding:10px;border-radius:10px;margin-bottom:10px;">
+          <div style="font-weight:800;font-size:15px;">🏪 ${esc(c.shopName)}</div>
+          ${c.shopPhone ? `<div style="font-size:12px;color:var(--muted);">📞 মোবাইল: ${esc(c.shopPhone)}</div>` : ''}
+        </div>
+        <table class="receipt-table">
+          <thead>
+            <tr><th>মালের নাম</th><th class="num">পরিমাণ</th><th class="num">রেট</th><th class="num">মোট</th></tr>
+          </thead>
+          <tbody>
+            ${(c.items||[]).map((it, i) => `
+              <tr>
+                <td>${i+1}. ${esc(it.name)}
+                  ${Math.abs(it.rateCutDiff) > 0.005 ? `<div style="font-size:11px;color:var(--orange);">চালান ${rupee(it.challanRate)} • রেট কাটা ${rupee(it.rateCutDiff)}</div>` : ''}
+                </td>
+                <td class="num">${it.qty}</td>
+                <td class="num">${rupee(it.adjustedRate)}</td>
+                <td class="num"><strong>${rupee(it.finalTotal)}</strong></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div class="summary-row"><span>মোট চালান বিল</span><strong>${rupee(c.originalBill)}</strong></div>
+        ${Math.abs(c.rateCutTotal) > 0.005 ? `<div class="summary-row"><span class="c-orange">মোট রেট কাটা</span><strong class="c-orange">-${rupee(c.rateCutTotal)}</strong></div>` : ''}
+        ${c.goodsReturn > 0 ? `<div class="summary-row"><span class="c-orange">মাল ফেরত বাদ</span><strong class="c-orange">-${rupee(c.goodsReturn)}</strong></div>` : ''}
+        <div class="summary-row bold"><span class="c-primary">নিট বিল</span><span class="c-primary">${rupee(c.netPayable)}</span></div>
+        <div class="summary-row"><span>নগদ ক্যাশ জমা</span><strong class="c-green">${rupee(c.cashPaid)}</strong></div>
+        ${c.onlinePaid > 0 ? `<div class="summary-row"><span>অনলাইন / UPI জমা</span><strong class="c-blue">${rupee(c.onlinePaid)}</strong></div>` : ''}
+        ${c.previousDuePaid > 0 ? `<div class="summary-row"><span>পুরনো বাকি আদায়</span><strong class="c-green">${rupee(c.previousDuePaid)}</strong></div>` : ''}
+        <div class="summary-row"><span>আজকের বাকি</span><strong>${rupee(c.todayDue)}</strong></div>
+        <div class="summary-row"><span>পূর্বের বাকি ছিল</span><strong>${rupee(before)}</strong></div>
+        <div class="summary-row bold"><span class="${updated>0?'c-red':'c-green'}">বর্তমান মোট বাকি</span><span class="${updated>0?'c-red':'c-green'}">${rupee(updated)}</span></div>
+        ${c.note ? `<p style="font-size:12px;color:var(--muted);">নোট: ${esc(c.note)}</p>` : ''}
+        <div class="btn-row no-print" style="margin-top:14px;margin-bottom:0;">
+          <button class="btn btn-primary" onclick="window.print()">🖨️ প্রিন্ট / PDF সেভ</button>
+          <button class="btn btn-wa" onclick="shareChallanWA(${c.id})">💬 WhatsApp শেয়ার</button>
+        </div>
+      `;
+      openModal('receiptModal');
+    }
+
+    function shareChallanWA(challanId) {
+      const c = state.challans.find(x => x.id === challanId);
+      if (!c) return;
+      const before = getExistingDueBeforeChallan(c);
+      const updated = before + (Number(c.todayDue)||0) - (Number(c.previousDuePaid)||0);
+      const lines = [
+        '🧾 *চালান ও পেমেন্ট রসিদ*',
+        '━━━━━━━━━━━━━━━',
+        `🏪 দোকান: *${c.shopName}*`,
+        c.shopPhone ? `📞 ফোন: ${c.shopPhone}` : '',
+        `📅 তারিখ: ${fmtDate(c.date)}`,
+        '━━━━━━━━━━━━━━━',
+        '📦 *মালের বিবরণ:*'
+      ].filter(Boolean);
+      (c.items||[]).forEach((it, i) => {
+        const rateTxt = Math.abs(it.challanRate - it.adjustedRate) > 0.005
+          ? `${it.qty} × ${rupee(it.adjustedRate)} (চালান ${rupee(it.challanRate)})`
+          : `${it.qty} × ${rupee(it.adjustedRate)}`;
+        lines.push(`${i+1}. ${it.name}: ${rateTxt} = *${rupee(it.finalTotal)}*`);
+      });
+      lines.push('━━━━━━━━━━━━━━━');
+      lines.push(`মোট চালান বিল: ${rupee(c.originalBill)}`);
+      if (Math.abs(c.rateCutTotal) > 0.005) lines.push(`রেট কাটা ছাড়: -${rupee(c.rateCutTotal)}`);
+      if (c.goodsReturn > 0) lines.push(`মাল ফেরত বাদ: -${rupee(c.goodsReturn)}`);
+      lines.push(`*নিট বিল: ${rupee(c.netPayable)}*`);
+      lines.push(`💵 আজকের নগদ জমা: ${rupee(c.cashPaid)}`);
+      if (c.onlinePaid > 0) lines.push(`📱 অনলাইন / UPI জমা: ${rupee(c.onlinePaid)}`);
+      if (c.previousDuePaid > 0) lines.push(`🔄 পুরনো বাকি আদায়: ${rupee(c.previousDuePaid)}`);
+      lines.push(`📌 আজকের বাকি: ${rupee(c.todayDue)}`);
+      lines.push(`📒 পূর্বের বাকি ছিল: ${rupee(before)}`);
+      lines.push(`🔴 *বর্তমান মোট বাকি: ${rupee(updated)}*`);
+      lines.push('ধন্যবাদ! 🙏');
+
+      const phone = (c.shopPhone || '').replace(/\D/g, '').slice(-10);
+      const url = phone.length === 10
+        ? `https://wa.me/91${phone}?text=${encodeURIComponent(lines.join('\n'))}`
+        : `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(url, '_blank');
+    }
+
+    /* ================= BACKUP & RESTORE ================= */
+    function openBackupModal() { openModal('backupModal'); }
+
+    function exportBackup() {
+      const dataStr = JSON.stringify({ app: 'chalan_hisab_offline', version: 1, exportedAt: Date.now(), ...state }, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `chalan_hisab_backup_${todayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      closeModal('backupModal');
+      showToast('JSON ব্যাকআপ ডাউনলোড হয়েছে!');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const obj = JSON.parse(reader.result);
+          if (!Array.isArray(obj.shops) || !Array.isArray(obj.challans)) throw new Error('Invalid');
+          state = {
+            shops: obj.shops,
+            products: Array.isArray(obj.products) ? obj.products : DEFAULT_PRODUCTS,
+            challans: obj.challans,
+            expenses: Array.isArray(obj.expenses) ? obj.expenses : [],
+            cashCounts: obj.cashCounts || {}
+          };
+          saveState();
+          closeModal('backupModal');
+          render();
+          showToast('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!');
+        } catch (e) {
+          showToast('ব্যাকআপ ফাইল সঠিক নয়');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function render() {
+      if (currentTab === 'dashboard') renderDashboard();
+      if (currentTab === 'cash') renderCashCounter();
+      if (currentTab === 'shops') renderShops();
+      if (currentTab === 'products') renderProducts();
+    }
+
+    render();
+  </script>
+</body>
+</html>

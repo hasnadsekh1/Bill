@@ -1,0 +1,6 @@
+{
+  "name": "চালান হিসাব",
+  "description": "পাইকারি মুদি ডেলিভারি ও কালেকশন হিসাব — ১০০% অফলাইন চালান, রেট কাটা, ক্যাশ মিলান, বাকি খাতা ও পিডিএফ রসিদ অ্যাপ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
