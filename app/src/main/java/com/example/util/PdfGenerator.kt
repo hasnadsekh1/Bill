@@ -50,9 +50,11 @@ object OfflineA4PdfGenerator {
         context: Context,
         cw: ChallanWithItems,
         existingDueBefore: Double,
-        updatedTotalDue: Double
+        updatedTotalDue: Double,
+        lang: AppLang = AppLang.BOTH
     ): File {
         val c = cw.challan
+        fun t(bn: String, en: String) = biText(bn, en, lang)
         val tf = loadBengaliTypeface(context)
         val doc = PdfDocument()
         var pageNum = 1
@@ -72,12 +74,12 @@ object OfflineA4PdfGenerator {
 
         val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.create(tf, Typeface.BOLD)
-            textSize = 22f
+            textSize = 18f
             color = Color.WHITE
         }
         val subtitlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = tf
-            textSize = 11.5f
+            textSize = 11f
             color = Color.parseColor("#E0F2EB")
         }
         val headingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -110,14 +112,15 @@ object OfflineA4PdfGenerator {
         // Top A4 Header Banner
         fillPaint.color = primaryColor
         canvas.drawRoundRect(RectF(MARGIN, y, PAGE_WIDTH - MARGIN, y + 66f), 10f, 10f, fillPaint)
-        canvas.drawText("চালান ও পেমেন্ট রসিদ", MARGIN + 16f, y + 30f, titlePaint)
+        canvas.drawText(t("চালান ও পেমেন্ট রসিদ", "Challan & Payment Receipt"), MARGIN + 16f, y + 29f, titlePaint)
+        val invPart = if (c.invoiceNo.isNotBlank()) "${t("ইনভয়েস নং", "Invoice No.")}: ${c.invoiceNo}  •  " else ""
         canvas.drawText(
-            "পাইকারি মুদি ডেলিভারি ও কালেকশন হিসাব  •  চালান #${c.id}",
+            "$invPart#${c.id}",
             MARGIN + 16f,
             y + 50f,
             subtitlePaint
         )
-        val dateText = "তারিখ: ${Formatters.displayDate(c.dateIso)}"
+        val dateText = "${t("তারিখ", "Date")}: ${Formatters.displayDate(c.dateIso)}"
         val dateWidth = subtitlePaint.measureText(dateText)
         canvas.drawText(dateText, PAGE_WIDTH - MARGIN - 16f - dateWidth, y + 36f, subtitlePaint)
         y += 80f
@@ -127,11 +130,11 @@ object OfflineA4PdfGenerator {
         val shopBoxRect = RectF(MARGIN, y, PAGE_WIDTH - MARGIN, y + 58f)
         canvas.drawRoundRect(shopBoxRect, 8f, 8f, fillPaint)
         canvas.drawRoundRect(shopBoxRect, 8f, 8f, strokePaint)
-        canvas.drawText("দোকানের নাম: ${c.shopName}", MARGIN + 14f, y + 23f, bodyBoldPaint)
-        val phoneLine = if (c.shopPhone.isNotBlank()) "মোবাইল নম্বর: ${c.shopPhone}" else "মোবাইল নম্বর: —"
+        canvas.drawText("${t("দোকানের নাম", "Shop Name")}: ${c.shopName}", MARGIN + 14f, y + 23f, bodyBoldPaint)
+        val phoneLine = "${t("মোবাইল", "Mobile")}: ${c.shopPhone.ifBlank { "—" }}"
         canvas.drawText(phoneLine, MARGIN + 14f, y + 43f, bodyPaint)
         val dueHeaderPaint = Paint(bodyBoldPaint).apply { color = if (updatedTotalDue > 0) redColor else greenColor }
-        val dueTopText = "মোট বাকি: ${Formatters.rupee(updatedTotalDue)}"
+        val dueTopText = "${t("মোট বাকি", "Total Due")}: ${Formatters.rupee(updatedTotalDue)}"
         canvas.drawText(dueTopText, PAGE_WIDTH - MARGIN - 14f - dueHeaderPaint.measureText(dueTopText), y + 34f, dueHeaderPaint)
         y += 74f
 
@@ -283,8 +286,10 @@ object OfflineA4PdfGenerator {
         summary: DailySummary,
         expenses: List<ExpenseEntity>,
         cashCount: CashCountEntity,
-        challans: List<ChallanWithItems>
+        challans: List<ChallanWithItems>,
+        lang: AppLang = AppLang.BOTH
     ): File {
+        fun t(bn: String, en: String) = biText(bn, en, lang)
         val tf = loadBengaliTypeface(context)
         val doc = PdfDocument()
         var pageNum = 1

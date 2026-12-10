@@ -128,49 +128,52 @@ object ShareAndPrintHelper {
     fun buildChallanWhatsAppText(
         cw: ChallanWithItems,
         existingDueBefore: Double,
-        updatedTotalDue: Double
+        updatedTotalDue: Double,
+        lang: AppLang = AppLang.BOTH
     ): String {
         val c = cw.challan
+        fun t(bn: String, en: String) = biText(bn, en, lang)
         return buildString {
-            appendLine("🧾 *চালান ও পেমেন্ট রসিদ*")
+            appendLine("🧾 *${t("চালান ও পেমেন্ট রসিদ", "Challan & Payment Receipt")}*")
             appendLine("━━━━━━━━━━━━━━━")
-            appendLine("🏪 দোকান: *${c.shopName}*")
-            if (c.shopPhone.isNotBlank()) appendLine("📞 ফোন: ${c.shopPhone}")
-            appendLine("📅 তারিখ: ${Formatters.displayDate(c.dateIso)}")
+            if (c.invoiceNo.isNotBlank()) appendLine("🔢 ${t("ইনভয়েস নং", "Invoice No.")}: *${c.invoiceNo}*")
+            appendLine("🏪 ${t("দোকান", "Shop")}: *${c.shopName}*")
+            if (c.shopPhone.isNotBlank()) appendLine("📞 ${t("ফোন", "Phone")}: ${c.shopPhone}")
+            appendLine("📅 ${t("তারিখ", "Date")}: ${Formatters.displayDate(c.dateIso)}")
             appendLine("━━━━━━━━━━━━━━━")
-            appendLine("📦 *মালের বিবরণ:*")
+            appendLine("📦 *${t("মালের বিবরণ", "Items")}:*")
             cw.items.forEachIndexed { idx, item ->
                 val rateInfo = if (abs(item.challanRate - item.adjustedRate) > 0.005) {
-                    "${Formatters.qty(item.quantity)} × ${Formatters.rupee(item.adjustedRate)} (চালান: ${Formatters.rupee(item.challanRate)})"
+                    "${Formatters.qty(item.quantity)} × ${Formatters.rupee(item.adjustedRate)} (${t("চালান রেট", "Orig")}: ${Formatters.rupee(item.challanRate)})"
                 } else {
                     "${Formatters.qty(item.quantity)} × ${Formatters.rupee(item.adjustedRate)}"
                 }
                 appendLine("${idx + 1}. ${item.productName}: $rateInfo = *${Formatters.rupee(item.finalTotal)}*")
             }
             appendLine("━━━━━━━━━━━━━━━")
-            appendLine("মোট চালান বিল: ${Formatters.rupee(c.originalBill)}")
+            appendLine("${t("মোট চালান বিল", "Original Bill")}: ${Formatters.rupee(c.originalBill)}")
             if (abs(c.rateCutTotal) > 0.005) {
-                appendLine("রেট কাটা ছাড়: -${Formatters.rupee(c.rateCutTotal)}")
+                appendLine("${t("রেট কাটা ছাড়", "Rate Cut")}: -${Formatters.rupee(c.rateCutTotal)}")
             }
             if (c.goodsReturn > 0.0) {
-                appendLine("মাল ফেরত বাদ: -${Formatters.rupee(c.goodsReturn)}")
+                appendLine("${t("মাল ফেরত বাদ", "Goods Return")}: -${Formatters.rupee(c.goodsReturn)}")
             }
-            appendLine("*নিট বিল: ${Formatters.rupee(c.netPayable)}*")
-            appendLine("💵 আজকের নগদ জমা: ${Formatters.rupee(c.cashPaid)}")
+            appendLine("*${t("নিট বিল", "Net Payable")}: ${Formatters.rupee(c.netPayable)}*")
+            appendLine("💵 ${t("নগদ ক্যাশ জমা", "Cash Paid")}: ${Formatters.rupee(c.cashPaid)}")
             if (c.onlinePaid > 0.0) {
-                appendLine("📱 অনলাইন / UPI জমা: ${Formatters.rupee(c.onlinePaid)}")
+                appendLine("📱 ${t("অনলাইন / UPI জমা", "Online / UPI")}: ${Formatters.rupee(c.onlinePaid)}")
             }
             if (c.previousDuePaid > 0.0) {
-                appendLine("🔄 পুরনো বাকি আদায়: ${Formatters.rupee(c.previousDuePaid)}")
+                appendLine("🔄 ${t("পুরনো বাকি আদায়", "Old Due Paid")}: ${Formatters.rupee(c.previousDuePaid)}")
             }
-            appendLine("📌 আজকের বাকি: ${Formatters.rupee(c.todayDue)}")
-            appendLine("📒 পূর্বের বাকি ছিল: ${Formatters.rupee(existingDueBefore)}")
-            appendLine("🔴 *বর্তমান মোট বাকি: ${Formatters.rupee(updatedTotalDue)}*")
+            appendLine("📌 ${t("আজকের বাকি", "Today Due")}: ${Formatters.rupee(c.todayDue)}")
+            appendLine("📒 ${t("পূর্বের বাকি ছিল", "Previous Due")}: ${Formatters.rupee(existingDueBefore)}")
+            appendLine("🔴 *${t("বর্তমান মোট বাকি", "Total Shop Due")}: ${Formatters.rupee(updatedTotalDue)}*")
             if (c.note.isNotBlank()) {
-                appendLine("📝 নোট: ${c.note}")
+                appendLine("📝 ${t("নোট", "Note")}: ${c.note}")
             }
             appendLine("━━━━━━━━━━━━━━━")
-            append("ধন্যবাদ! 🙏")
+            append(t("ধন্যবাদ! 🙏", "Thank you! 🙏"))
         }
     }
 
@@ -207,49 +210,47 @@ object ShareAndPrintHelper {
         dateIso: String,
         summary: DailySummary,
         expenses: List<ExpenseEntity>,
-        cashCount: CashCountEntity
+        cashCount: CashCountEntity,
+        lang: AppLang = AppLang.BOTH
     ): String {
+        fun t(bn: String, en: String) = biText(bn, en, lang)
         val diff = cashCount.grandTotal - summary.netCashToHandover
         val statusLine = when {
-            abs(diff) < 0.01 -> "✅ হিসাব একদম মিলে গেছে!"
-            diff < 0 -> "⚠️ ${Formatters.rupee(abs(diff))} কম আছে"
-            else -> "⚠️ ${Formatters.rupee(diff)} বেশি আছে"
+            abs(diff) < 0.01 -> t("✅ হিসাব একদম মিলে গেছে!", "✅ Cash Matched Perfectly!")
+            diff < 0 -> t("⚠️ ${Formatters.rupee(abs(diff))} কম আছে", "⚠️ Short by ${Formatters.rupee(abs(diff))}")
+            else -> t("⚠️ ${Formatters.rupee(diff)} বেশি আছে", "⚠️ Excess by ${Formatters.rupee(diff)}")
         }
         return buildString {
-            appendLine("📊 *মালিকের দৈনিক কালেকশন ও ক্যাশ রিপোর্ট*")
-            appendLine("📅 তারিখ: ${Formatters.displayDate(dateIso)}")
+            appendLine("📊 *${t("মালিকের দৈনিক কালেকশন ও ক্যাশ রিপোর্ট", "Daily Boss Collection & Cash Report")}*")
+            appendLine("📅 ${t("তারিখ", "Date")}: ${Formatters.displayDate(dateIso)}")
             appendLine("━━━━━━━━━━━━━━━")
-            appendLine("💰 *আজকের মোট কালেকশন: ${Formatters.rupee(summary.totalCollection)}*")
-            appendLine("💵 *আজকের মোট ক্যাশ আদায় (বিল + পুরনো বাকি): ${Formatters.rupee(summary.totalCashInHand)}*")
-            appendLine("   • আজকের বিল ক্যাশ: ${Formatters.rupee(summary.todayBillCash)}")
-            appendLine("   • পুরনো বাকি ক্যাশ: ${Formatters.rupee(summary.previousDueCash)}")
-            appendLine("📱 *আজকের মোট অনলাইন / UPI জমা: ${Formatters.rupee(summary.totalOnlineUpi)}*")
+            appendLine("💰 *${t("আজকের মোট কালেকশন", "Total Collection Today")}: ${Formatters.rupee(summary.totalCollection)}*")
+            appendLine("💵 *${t("মোট ক্যাশ আদায় (বিল + পুরনো বাকি)", "Gross Cash (Today + Old Due)")}: ${Formatters.rupee(summary.totalCashInHand)}*")
+            appendLine("   • ${t("আজকের বিল ক্যাশ", "Today Bill Cash")}: ${Formatters.rupee(summary.todayBillCash)}")
+            appendLine("   • ${t("পুরনো বাকি ক্যাশ", "Old Due Cash")}: ${Formatters.rupee(summary.previousDueCash)}")
+            appendLine("📱 *${t("মোট অনলাইন / UPI জমা", "Total Online / UPI")}: ${Formatters.rupee(summary.totalOnlineUpi)}*")
             appendLine("━━━━━━━━━━━━━━━")
-            appendLine("🧾 মোট চালান বিল: ${Formatters.rupee(summary.totalOriginalBill)}")
-            appendLine("✂️ মোট রেট কাটা: ${Formatters.rupee(summary.totalRateCut)}")
-            appendLine("📌 আজকের মোট বাকি: ${Formatters.rupee(summary.totalRemainingDue)}")
-            appendLine("━━━━━━━━━━━━━━━")
-            appendLine("☕ *মোট খরচ বাদ: - ${Formatters.rupee(summary.totalExpenses)}*")
+            appendLine("☕ *${t("মোট খরচ বাদ", "Total Expenses Deducted")}: - ${Formatters.rupee(summary.totalExpenses)}*")
             if (expenses.isNotEmpty()) {
                 expenses.forEach { e ->
                     val notePart = if (e.note.isNotBlank()) " (${e.note})" else ""
                     appendLine("  - ${e.category}$notePart: ${Formatters.rupee(e.amount)}")
                 }
             } else {
-                appendLine("  - কোনো খরচ নেই")
+                appendLine("  - ${t("কোনো খরচ নেই", "No expenses")}")
             }
             appendLine("━━━━━━━━━━━━━━━")
-            appendLine("🤝 *মালিককে দেওয়ার নিট ক্যাশ: ${Formatters.rupee(summary.netCashToHandover)}*")
+            appendLine("🤝 *${t("মালিককে দেওয়ার নিট ক্যাশ", "Net Cash to Handover")}: ${Formatters.rupee(summary.netCashToHandover)}*")
             appendLine("━━━━━━━━━━━━━━━")
-            appendLine("💵 *নোটের হিসাব (পকেটে নগদ):*")
+            appendLine("💵 *${t("নোটের হিসাব (পকেটে নগদ)", "Cash Note Counter")}:*")
             if (cashCount.n500 > 0) appendLine("• ₹500 × ${cashCount.n500} = ${Formatters.rupee(cashCount.n500 * 500.0)}")
             if (cashCount.n200 > 0) appendLine("• ₹200 × ${cashCount.n200} = ${Formatters.rupee(cashCount.n200 * 200.0)}")
             if (cashCount.n100 > 0) appendLine("• ₹100 × ${cashCount.n100} = ${Formatters.rupee(cashCount.n100 * 100.0)}")
             if (cashCount.n50 > 0) appendLine("• ₹50 × ${cashCount.n50} = ${Formatters.rupee(cashCount.n50 * 50.0)}")
             if (cashCount.n20 > 0) appendLine("• ₹20 × ${cashCount.n20} = ${Formatters.rupee(cashCount.n20 * 20.0)}")
             if (cashCount.n10 > 0) appendLine("• ₹10 × ${cashCount.n10} = ${Formatters.rupee(cashCount.n10 * 10.0)}")
-            if (cashCount.coinsAmount > 0.0) appendLine("• কয়েন / খুচরো = ${Formatters.rupee(cashCount.coinsAmount)}")
-            appendLine("*পকেটে মোট নগদ টাকা: ${Formatters.rupee(cashCount.grandTotal)}*")
+            if (cashCount.coinsAmount > 0.0) appendLine("• ${t("কয়েন / খুচরো", "Coins")} = ${Formatters.rupee(cashCount.coinsAmount)}")
+            appendLine("*${t("পকেটে মোট নগদ টাকা", "Grand Counted Cash")}: ${Formatters.rupee(cashCount.grandTotal)}*")
             appendLine(statusLine)
         }
     }
@@ -346,10 +347,10 @@ object ShareAndPrintHelper {
             <body>
               <div class="header">
                 <div>
-                  <h1>চালান ও পেমেন্ট রসিদ</h1>
-                  <p>পাইকারি মুদি ডেলিভারি ও কালেকশন হিসাব • চালান #${c.id}</p>
+                  <h1>চালান ও পেমেন্ট রসিদ / Challan Receipt</h1>
+                  <p>${if (c.invoiceNo.isNotBlank()) "ইনভয়েস নং / Invoice No.: ${escapeHtml(c.invoiceNo)} • " else ""}চালান #${c.id}</p>
                 </div>
-                <div class="num bold">তারিখ: ${Formatters.displayDate(c.dateIso)}</div>
+                <div class="num bold">তারিখ / Date: ${Formatters.displayDate(c.dateIso)}</div>
               </div>
               <div class="meta">
                 <div>

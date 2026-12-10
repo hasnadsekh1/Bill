@@ -69,10 +69,21 @@ import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.ProductsScreen
 import com.example.ui.screens.ShopLedgerDetailScreen
 import com.example.ui.screens.ShopsScreen
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.draw.clip
 import com.example.ui.theme.ChalanHisabTheme
+import com.example.util.AppLang
 import com.example.util.Formatters
+import com.example.util.LocalAppLang
 import com.example.util.OfflineA4PdfGenerator
 import com.example.util.ShareAndPrintHelper
+import com.example.util.biText
+import com.example.util.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -90,15 +101,16 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class MainTab(
-    val label: String,
+    val bnLabel: String,
+    val enLabel: String,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector,
     val testTag: String
 ) {
-    DASHBOARD("হিসাব", Icons.Filled.AccountBalanceWallet, Icons.Outlined.AccountBalanceWallet, "tab_dashboard"),
-    CASH_COUNTER("ক্যাশ মিলান", Icons.Filled.Calculate, Icons.Outlined.Calculate, "tab_cash_counter"),
-    SHOPS("দোকানদার", Icons.Filled.Store, Icons.Outlined.Store, "tab_shops"),
-    PRODUCTS("মালের লিস্ট", Icons.Filled.Inventory2, Icons.Outlined.Inventory2, "tab_products")
+    DASHBOARD("হিসাব", "Home", Icons.Filled.AccountBalanceWallet, Icons.Outlined.AccountBalanceWallet, "tab_dashboard"),
+    CASH_COUNTER("ক্যাশ মিলান", "Cash", Icons.Filled.Calculate, Icons.Outlined.Calculate, "tab_cash_counter"),
+    SHOPS("দোকানদার", "Shops", Icons.Filled.Store, Icons.Outlined.Store, "tab_shops"),
+    PRODUCTS("মালের লিস্ট", "Items", Icons.Filled.Inventory2, Icons.Outlined.Inventory2, "tab_products")
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -107,7 +119,29 @@ fun ChalanHisabApp(viewModel: LedgerViewModel = viewModel()) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val appLang by viewModel.appLang.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+
+    CompositionLocalProvider(LocalAppLang provides appLang) {
+        ChalanHisabAppContent(
+            viewModel = viewModel,
+            uiState = uiState,
+            appLang = appLang,
+            snackbarHostState = snackbarHostState
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ChalanHisabAppContent(
+    viewModel: LedgerViewModel,
+    uiState: com.example.ui.LedgerUiState,
+    appLang: AppLang,
+    snackbarHostState: SnackbarHostState
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     var currentTab by rememberSaveable { mutableStateOf(MainTab.DASHBOARD) }
     var openedShopLedgerId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -177,14 +211,16 @@ fun ChalanHisabApp(viewModel: LedgerViewModel = viewModel()) {
             uiState = uiState,
             editingChallan = editingChallan,
             preselectedShop = preselectedShopForChallan,
+            suggestedInvoiceNo = viewModel.suggestInvoiceNo(uiState.selectedDateIso),
             onClose = {
                 isChallanEditorOpen = false
                 editingChallan = null
                 preselectedShopForChallan = null
             },
-            onSave = { id, shopId, shopName, shopPhone, dateIso, items, goodsReturn, cashPaid, onlinePaid, prevDuePaid, note ->
+            onSave = { id, invoiceNo, shopId, shopName, shopPhone, dateIso, items, goodsReturn, cashPaid, onlinePaid, prevDuePaid, note ->
                 viewModel.saveChallan(
                     editingChallanId = id,
+                    invoiceNo = invoiceNo,
                     selectedShopId = shopId,
                     shopName = shopName,
                     shopPhone = shopPhone,
@@ -249,47 +285,85 @@ fun ChalanHisabApp(viewModel: LedgerViewModel = viewModel()) {
         Scaffold(
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
-                TopAppBar(
-                    title = {
-                        Column {
-                            Text(
-                                text = "চালান ও কালেকশন হিসাব",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Surface(
-                                shape = RoundedCornerShape(999.dp),
-                                color = com.example.ui.theme.LocalLedgerColors.current.matchedGreenBg,
-                                modifier = Modifier
-                                    .padding(top = 2.dp)
-                                    .testTag("offline_ready_badge")
-                            ) {
+                Column {
+                    TopAppBar(
+                        title = {
+                            Column {
                                 Text(
-                                    text = "● অফলাইন রেডি (Offline Ready)",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = com.example.ui.theme.LocalLedgerColors.current.matchedGreen,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    text = tr("চালান ও কালেকশন হিসাব", "Challan & Collection"),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1
+                                )
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = com.example.ui.theme.LocalLedgerColors.current.matchedGreenBg,
+                                    modifier = Modifier
+                                        .padding(top = 2.dp)
+                                        .testTag("offline_ready_badge")
+                                ) {
+                                    Text(
+                                        text = "● ${tr("অফলাইন রেডি", "Offline Ready")}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = com.example.ui.theme.LocalLedgerColors.current.matchedGreen,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                        },
+                        actions = {
+                            IconButton(
+                                onClick = { showBackupDialog = true },
+                                modifier = Modifier.testTag("topbar_backup_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Backup,
+                                    contentDescription = tr("ব্যাকআপ ও রিস্টোর", "Backup & Restore"),
+                                    tint = MaterialTheme.colorScheme.primary
                                 )
                             }
-                        }
-                    },
-                    actions = {
-                        IconButton(
-                            onClick = { showBackupDialog = true },
-                            modifier = Modifier.testTag("topbar_backup_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Backup,
-                                contentDescription = "ব্যাকআপ ও রিস্টোর",
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.surface
+                        )
                     )
-                )
+                    // 3-Mode Language Switcher Bar (বাংলা | EN | বাংলা+EN)
+                    Surface(
+                        color = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 1.dp,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            AppLang.entries.forEach { mode ->
+                                val selected = appLang == mode
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                    border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .clickable { viewModel.setLanguage(mode) }
+                                        .testTag("lang_chip_${mode.prefValue}")
+                                ) {
+                                    Text(
+                                        text = mode.chipLabel,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             },
             bottomBar = {
                 NavigationBar(
@@ -298,19 +372,20 @@ fun ChalanHisabApp(viewModel: LedgerViewModel = viewModel()) {
                 ) {
                     MainTab.entries.forEach { tab ->
                         val selected = currentTab == tab
+                        val tabText = biText(tab.bnLabel, tab.enLabel, appLang)
                         NavigationBarItem(
                             selected = selected,
                             onClick = { currentTab = tab },
                             icon = {
                                 Icon(
                                     imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                    contentDescription = tab.label,
+                                    contentDescription = tabText,
                                     modifier = Modifier.size(22.dp)
                                 )
                             },
                             label = {
                                 Text(
-                                    text = tab.label,
+                                    text = tabText,
                                     style = MaterialTheme.typography.labelSmall,
                                     maxLines = 1
                                 )
@@ -334,7 +409,7 @@ fun ChalanHisabApp(viewModel: LedgerViewModel = viewModel()) {
                             isChallanEditorOpen = true
                         },
                         icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                        text = { Text("নতুন চালান") },
+                        text = { Text(tr("নতুন চালান", "New Challan")) },
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.testTag("fab_new_challan")
@@ -373,7 +448,7 @@ fun ChalanHisabApp(viewModel: LedgerViewModel = viewModel()) {
                             onShareChallanWhatsApp = { cw ->
                                 val before = uiState.getExistingDueBeforeChallan(cw.challan)
                                 val updated = before + cw.challan.todayDue - cw.challan.previousDuePaid
-                                val text = ShareAndPrintHelper.buildChallanWhatsAppText(cw, before, updated)
+                                val text = ShareAndPrintHelper.buildChallanWhatsAppText(cw, before, updated, appLang)
                                 ShareAndPrintHelper.openWhatsApp(context, cw.challan.shopPhone, text)
                             },
                             onCallPhone = { ShareAndPrintHelper.dialPhone(context, it) },
@@ -393,7 +468,8 @@ fun ChalanHisabApp(viewModel: LedgerViewModel = viewModel()) {
                                     dateIso = uiState.selectedDateIso,
                                     summary = uiState.dailySummary,
                                     expenses = uiState.dailyExpenses,
-                                    cashCount = uiState.currentCashCount
+                                    cashCount = uiState.currentCashCount,
+                                    lang = appLang
                                 )
                                 ShareAndPrintHelper.openWhatsApp(context, null, text)
                             },
@@ -406,13 +482,14 @@ fun ChalanHisabApp(viewModel: LedgerViewModel = viewModel()) {
                                             summary = uiState.dailySummary,
                                             expenses = uiState.dailyExpenses,
                                             cashCount = uiState.currentCashCount,
-                                            challans = uiState.dailyChallans
+                                            challans = uiState.dailyChallans,
+                                            lang = appLang
                                         )
                                     }
                                     OfflineA4PdfGenerator.sharePdfFile(
                                         context = context,
                                         pdfFile = pdfFile,
-                                        title = "মালিকের দৈনিক রিপোর্ট (${Formatters.displayDate(uiState.selectedDateIso)})"
+                                        title = "${biText("মালিকের দৈনিক রিপোর্ট", "Boss Daily Report", appLang)} (${Formatters.displayDate(uiState.selectedDateIso)})"
                                     )
                                 }
                             },
@@ -483,18 +560,19 @@ fun ChalanHisabApp(viewModel: LedgerViewModel = viewModel()) {
                             context = context,
                             cw = cw,
                             existingDueBefore = before,
-                            updatedTotalDue = updated
+                            updatedTotalDue = updated,
+                            lang = appLang
                         )
                     }
                     OfflineA4PdfGenerator.sharePdfFile(
                         context = context,
                         pdfFile = pdfFile,
-                        title = "${cw.challan.shopName} — চালান রসিদ (${Formatters.displayDate(cw.challan.dateIso)})"
+                        title = "${cw.challan.shopName} — ${cw.challan.invoiceNo.ifBlank { Formatters.displayDate(cw.challan.dateIso) }}"
                     )
                 }
             },
             onShareWhatsApp = {
-                val text = ShareAndPrintHelper.buildChallanWhatsAppText(cw, before, updated)
+                val text = ShareAndPrintHelper.buildChallanWhatsAppText(cw, before, updated, appLang)
                 ShareAndPrintHelper.openWhatsApp(context, cw.challan.shopPhone, text)
             }
         )

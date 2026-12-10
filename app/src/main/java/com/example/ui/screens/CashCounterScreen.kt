@@ -57,6 +57,7 @@ import com.example.ui.LedgerUiState
 import com.example.ui.components.DateFilterBar
 import com.example.ui.theme.LocalLedgerColors
 import com.example.util.Formatters
+import com.example.util.tr
 import kotlin.math.abs
 
 @Composable
@@ -239,24 +240,24 @@ fun CashCounterScreen(
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "মালিকের পূর্ণ হিসাব ও খরচের বিবরণ",
+                        text = tr("মালিকের পূর্ণ হিসাব ও খরচের বিবরণ", "Boss Settlement & Expense Breakdown"),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
                     HorizontalDivider()
                     BossBreakdownRow(
-                        label = "আজকের মোট ক্যাশ আদায় (বিল + পুরনো বাকি)",
+                        label = tr("আজকের মোট ক্যাশ আদায় (বিল + পুরনো বাকি)", "Gross Cash Collected (Today + Old Due)"),
                         value = Formatters.rupee(summary.totalCashInHand),
                         valueColor = ledgerColors.matchedGreen
                     )
                     BossBreakdownRow(
-                        label = "আজকের মোট অনলাইন / UPI জমা",
+                        label = tr("আজকের মোট অনলাইন / UPI জমা", "Total Online / UPI Received"),
                         value = Formatters.rupee(summary.totalOnlineUpi),
                         valueColor = ledgerColors.onlineBlue
                     )
                     BossBreakdownRow(
-                        label = "মোট খরচ বাদ (টিফিন, তেল ও অন্যান্য)",
+                        label = tr("মোট খরচ বাদ (টিফিন, তেল ও অন্যান্য)", "Total Expenses Deducted"),
                         value = "- ${Formatters.rupee(summary.totalExpenses)}",
                         valueColor = ledgerColors.warningOrange
                     )
@@ -295,7 +296,7 @@ fun CashCounterScreen(
                     }
                     HorizontalDivider()
                     BossBreakdownRow(
-                        label = "মালিককে দেওয়ার নিট ক্যাশ",
+                        label = tr("মালিককে দেওয়ার নিট ক্যাশ", "Net Cash to Handover"),
                         value = Formatters.rupee(summary.netCashToHandover),
                         valueColor = MaterialTheme.colorScheme.primary,
                         bold = true

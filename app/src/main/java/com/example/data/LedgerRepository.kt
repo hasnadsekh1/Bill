@@ -120,6 +120,7 @@ class LedgerRepository(private val dao: LedgerDao) {
                     val c = cw.challan
                     put(JSONObject().apply {
                         put("id", c.id)
+                        put("invoiceNo", c.invoiceNo)
                         put("shopId", c.shopId)
                         put("shopName", c.shopName)
                         put("shopPhone", c.shopPhone)
@@ -222,6 +223,7 @@ class LedgerRepository(private val dao: LedgerDao) {
                 val o = chArr.getJSONObject(i)
                 val c = ChallanEntity(
                     id = o.optLong("id", 0L),
+                    invoiceNo = o.optString("invoiceNo", ""),
                     shopId = o.optLong("shopId", 0L),
                     shopName = o.getString("shopName"),
                     shopPhone = o.optString("shopPhone", ""),

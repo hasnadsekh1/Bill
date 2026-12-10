@@ -69,6 +69,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.example.data.ChallanWithItems
 import com.example.ui.theme.LocalLedgerColors
 import com.example.util.Formatters
+import com.example.util.tr
 import kotlin.math.abs
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -437,14 +438,16 @@ fun ReceiptPreviewDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "চালান ও পেমেন্ট রসিদ",
-                            style = MaterialTheme.typography.titleLarge,
+                            text = tr("চালান ও পেমেন্ট রসিদ", "Challan & Payment Receipt"),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
                         )
+                        val invText = if (c.invoiceNo.isNotBlank()) "${tr("ইনভয়েস", "Inv")}: ${c.invoiceNo} • " else "#${c.id} • "
                         Text(
-                            text = "রসিদ #${c.id} • ${Formatters.displayDate(c.dateIso)}",
+                            text = "$invText${Formatters.displayDate(c.dateIso)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

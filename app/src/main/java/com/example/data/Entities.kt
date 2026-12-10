@@ -31,6 +31,7 @@ data class ProductEntity(
 )
 data class ChallanEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val invoiceNo: String = "",
     val shopId: Long,
     val shopName: String,
     val shopPhone: String = "",

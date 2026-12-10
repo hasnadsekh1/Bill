@@ -61,6 +61,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.OutlinedTextField
 import com.example.data.ChallanWithItems
 import com.example.data.ExpenseEntity
 import com.example.ui.LedgerUiState
@@ -69,6 +72,7 @@ import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.MetricGridCard
 import com.example.ui.theme.LocalLedgerColors
 import com.example.util.Formatters
+import com.example.util.tr
 import kotlin.math.abs
 
 @Composable
@@ -92,6 +96,17 @@ fun DashboardScreen(
     val summary = uiState.dailySummary
     val ledgerColors = LocalLedgerColors.current
     var challanPendingDelete by remember { mutableStateOf<ChallanWithItems?>(null) }
+    var searchQuery by remember { mutableStateOf("") }
+
+    val filteredChallans = remember(uiState.dailyChallans, searchQuery) {
+        val q = searchQuery.trim()
+        if (q.isBlank()) uiState.dailyChallans
+        else uiState.dailyChallans.filter { cw ->
+            cw.challan.shopName.contains(q, ignoreCase = true) ||
+                cw.challan.invoiceNo.contains(q, ignoreCase = true) ||
+                cw.challan.shopPhone.contains(q)
+        }
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -130,7 +145,7 @@ fun DashboardScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "আজকের মোট কালেকশন",
+                                text = tr("আজকের মোট কালেকশন", "Total Collection Today"),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = Color.White.copy(alpha = 0.85f)
                             )
@@ -142,7 +157,7 @@ fun DashboardScreen(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "নগদ ${Formatters.rupee(summary.totalCashInHand)} + UPI ${Formatters.rupee(summary.totalOnlineUpi)}",
+                                text = "${tr("নগদ", "Cash")} ${Formatters.rupee(summary.totalCashInHand)} + UPI ${Formatters.rupee(summary.totalOnlineUpi)}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color.White.copy(alpha = 0.82f)
                             )
@@ -152,7 +167,7 @@ fun DashboardScreen(
                             color = Color.White.copy(alpha = 0.16f)
                         ) {
                             Text(
-                                text = "${summary.challanCount} চালান",
+                                text = "${summary.challanCount} ${tr("চালান", "Bills")}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = Color.White,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -180,7 +195,7 @@ fun DashboardScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "মালিককে দেওয়ার নিট ক্যাশ",
+                                    text = tr("মালিককে দেওয়ার নিট ক্যাশ", "Net Cash Handover"),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = Color(0xFFFFE082)
                                 )
@@ -233,18 +248,18 @@ fun DashboardScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     MetricGridCard(
-                        title = "হাতে নগদ ক্যাশ",
+                        title = tr("হাতে নগদ ক্যাশ", "Cash Collected"),
                         value = Formatters.rupee(summary.totalCashInHand),
-                        subtitle = "বিল ${Formatters.rupee(summary.todayBillCash)} + পুরনো ${Formatters.rupee(summary.previousDueCash)}",
+                        subtitle = "${tr("বিল", "Bill")} ${Formatters.rupee(summary.todayBillCash)} + ${tr("পুরনো", "Old")} ${Formatters.rupee(summary.previousDueCash)}",
                         icon = Icons.Default.Payments,
                         accentColor = ledgerColors.matchedGreen,
                         accentBg = ledgerColors.matchedGreenBg,
                         modifier = Modifier.weight(1f)
                     )
                     MetricGridCard(
-                        title = "টিফিন ও অন্যান্য খরচ",
+                        title = tr("টিফিন ও খরচ", "Daily Expenses"),
                         value = Formatters.rupee(summary.totalExpenses),
-                        subtitle = "${uiState.dailyExpenses.size}টি খরচ এন্ট্রি",
+                        subtitle = "${uiState.dailyExpenses.size} ${tr("এন্ট্রি", "entries")}",
                         icon = Icons.Default.Coffee,
                         accentColor = ledgerColors.warningOrange,
                         accentBg = ledgerColors.warningOrangeBg,
@@ -260,18 +275,18 @@ fun DashboardScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     MetricGridCard(
-                        title = "অনলাইন / UPI জমা",
+                        title = tr("অনলাইন / UPI জমা", "Online / UPI"),
                         value = Formatters.rupee(summary.totalOnlineUpi),
-                        subtitle = "সরাসরি ব্যাংক/UPI",
+                        subtitle = "UPI / Bank",
                         icon = Icons.Default.QrCode2,
                         accentColor = ledgerColors.onlineBlue,
                         accentBg = ledgerColors.onlineBlueBg,
                         modifier = Modifier.weight(1f)
                     )
                     MetricGridCard(
-                        title = "মোট চালান বিল",
+                        title = tr("মোট চালান বিল", "Original Bill"),
                         value = Formatters.rupee(summary.totalOriginalBill),
-                        subtitle = if (summary.totalGoodsReturn > 0.0) "মাল ফেরত ${Formatters.rupee(summary.totalGoodsReturn)}" else "আসল চালান মূল্য",
+                        subtitle = if (summary.totalGoodsReturn > 0.0) "${tr("ফেরত", "Return")} ${Formatters.rupee(summary.totalGoodsReturn)}" else tr("আসল মূল্য", "Gross"),
                         icon = Icons.Default.ReceiptLong,
                         accentColor = MaterialTheme.colorScheme.primary,
                         accentBg = MaterialTheme.colorScheme.primaryContainer,
@@ -284,18 +299,18 @@ fun DashboardScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     MetricGridCard(
-                        title = "মোট রেট কাটা",
+                        title = tr("মোট রেট কাটা", "Total Rate Cut"),
                         value = Formatters.rupee(summary.totalRateCut),
-                        subtitle = "দর কমানো ছাড়",
+                        subtitle = tr("রেট ছাড়", "Discount"),
                         icon = Icons.Default.ContentCut,
                         accentColor = ledgerColors.warningOrange,
                         accentBg = ledgerColors.warningOrangeBg,
                         modifier = Modifier.weight(1f)
                     )
                     MetricGridCard(
-                        title = "মোট বাকি",
+                        title = tr("মোট বাকি", "Remaining Due"),
                         value = Formatters.rupee(summary.totalRemainingDue),
-                        subtitle = "আজকের বকেয়া",
+                        subtitle = tr("আজকের বকেয়া", "Today Due"),
                         icon = Icons.Default.WarningAmber,
                         accentColor = ledgerColors.dueRed,
                         accentBg = ledgerColors.dueRedBg,
@@ -321,7 +336,7 @@ fun DashboardScreen(
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("নতুন চালান", style = MaterialTheme.typography.labelLarge)
+                    Text(tr("নতুন চালান", "New Challan"), style = MaterialTheme.typography.labelLarge, maxLines = 1)
                 }
                 OutlinedButton(
                     onClick = onAddExpense,
@@ -335,7 +350,7 @@ fun DashboardScreen(
                 ) {
                     Icon(Icons.Default.Coffee, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("টিফিন / খরচ", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                    Text(tr("টিফিন / খরচ", "Expense"), style = MaterialTheme.typography.labelLarge, maxLines = 1)
                 }
             }
         }
@@ -351,17 +366,39 @@ fun DashboardScreen(
             }
         }
 
-        // 6. Daily Challans Header
+        // 6. Search Challans by Invoice No. or Shop Name
+        item {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = { Text(tr("ইনভয়েস নং বা দোকান খুঁজুন...", "Search Invoice No. or Shop...")) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (searchQuery.isNotBlank()) {
+                        IconButton(onClick = { searchQuery = "" }) {
+                            Icon(Icons.Default.Close, contentDescription = "Clear")
+                        }
+                    }
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("dashboard_search_input")
+            )
+        }
+
+        // 7. Daily Challans Header
         item {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 4.dp),
+                    .padding(top = 2.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "চালানের তালিকা (${uiState.dailyChallans.size})",
+                    text = "${tr("চালানের তালিকা", "Challans")} (${filteredChallans.size})",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -373,18 +410,18 @@ fun DashboardScreen(
             }
         }
 
-        if (uiState.dailyChallans.isEmpty()) {
+        if (filteredChallans.isEmpty()) {
             item {
                 EmptyStateCard(
                     icon = Icons.Default.AccountBalanceWallet,
-                    title = "এই তারিখে কোনো চালান নেই",
-                    subtitle = "নতুন দোকানের ডেলিভারি চালান, রেট কাটা, নগদ/UPI এবং পুরনো বাকি আদায় যোগ করতে নিচের বোতামে ট্যাপ করুন।",
-                    actionLabel = "+ নতুন চালান তৈরি করুন",
+                    title = tr("এই তারিখে কোনো চালান নেই", "No challans found"),
+                    subtitle = tr("নতুন দোকানের চালান, ইনভয়েস ও পেমেন্ট যোগ করতে নিচের বোতামে ট্যাপ করুন।", "Tap below to add a new delivery challan, invoice, and payment."),
+                    actionLabel = tr("+ নতুন চালান তৈরি করুন", "+ Add New Challan"),
                     onAction = onNewChallan
                 )
             }
         } else {
-            items(uiState.dailyChallans, key = { it.challan.id }) { cw ->
+            items(filteredChallans, key = { it.challan.id }) { cw ->
                 ChallanCard(
                     cw = cw,
                     shopTotalDue = uiState.getShopCurrentDue(cw.challan.shopId),
@@ -544,6 +581,21 @@ fun ChallanCard(
                 verticalAlignment = Alignment.Top
             ) {
                 Column(modifier = Modifier.weight(1f)) {
+                    if (c.invoiceNo.isNotBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            modifier = Modifier.padding(bottom = 3.dp)
+                        ) {
+                            Text(
+                                text = "${tr("ইনভয়েস", "Inv")}: ${c.invoiceNo}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
                     Text(
                         text = c.shopName,
                         style = MaterialTheme.typography.titleMedium,

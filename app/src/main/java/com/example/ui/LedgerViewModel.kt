@@ -1,6 +1,7 @@
 package com.example.ui
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.AppDatabase
@@ -12,6 +13,7 @@ import com.example.data.ExpenseEntity
 import com.example.data.LedgerRepository
 import com.example.data.ProductEntity
 import com.example.data.ShopEntity
+import com.example.util.AppLang
 import com.example.util.Formatters
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -97,10 +99,25 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
         AppDatabase.getInstance(application).ledgerDao()
     )
 
+    private val prefs = application.getSharedPreferences("chalan_hisab_prefs", Context.MODE_PRIVATE)
+    private val _appLang = MutableStateFlow(AppLang.fromPref(prefs.getString("lang_mode", AppLang.BOTH.prefValue)))
+    val appLang: StateFlow<AppLang> = _appLang
+
     private val selectedDateFlow = MutableStateFlow(Formatters.todayIso())
 
     private val _events = MutableSharedFlow<String>(extraBufferCapacity = 8)
     val events: SharedFlow<String> = _events.asSharedFlow()
+
+    fun setLanguage(lang: AppLang) {
+        _appLang.value = lang
+        prefs.edit().putString("lang_mode", lang.prefValue).apply()
+    }
+
+    fun suggestInvoiceNo(dateIso: String): String {
+        val compact = dateIso.replace("-", "").takeLast(6)
+        val count = uiState.value.allChallans.count { it.challan.dateIso == dateIso } + 1
+        return "INV-$compact-${count.toString().padStart(2, '0')}"
+    }
 
     val uiState: StateFlow<LedgerUiState> = combine(
         selectedDateFlow,
@@ -249,6 +266,7 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
 
     fun saveChallan(
         editingChallanId: Long,
+        invoiceNo: String,
         selectedShopId: Long?,
         shopName: String,
         shopPhone: String,
@@ -315,6 +333,7 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
 
             val challan = ChallanEntity(
                 id = editingChallanId,
+                invoiceNo = invoiceNo.trim().ifBlank { suggestInvoiceNo(dateIso) },
                 shopId = shop.id,
                 shopName = shop.name,
                 shopPhone = shop.phone,

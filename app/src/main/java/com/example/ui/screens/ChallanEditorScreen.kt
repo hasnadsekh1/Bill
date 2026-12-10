@@ -75,6 +75,7 @@ import com.example.ui.LedgerUiState
 import com.example.ui.ShopWithStats
 import com.example.ui.theme.LocalLedgerColors
 import com.example.util.Formatters
+import com.example.util.tr
 import kotlin.math.abs
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -83,9 +84,11 @@ fun ChallanEditorScreen(
     uiState: LedgerUiState,
     editingChallan: ChallanWithItems?,
     preselectedShop: ShopEntity?,
+    suggestedInvoiceNo: String,
     onClose: () -> Unit,
     onSave: (
         editingChallanId: Long,
+        invoiceNo: String,
         selectedShopId: Long?,
         shopName: String,
         shopPhone: String,
@@ -103,6 +106,9 @@ fun ChallanEditorScreen(
     val ledgerColors = LocalLedgerColors.current
     val editingId = editingChallan?.challan?.id ?: 0L
 
+    var invoiceNo by remember(editingId, suggestedInvoiceNo) {
+        mutableStateOf(editingChallan?.challan?.invoiceNo?.ifBlank { suggestedInvoiceNo } ?: suggestedInvoiceNo)
+    }
     var selectedShopId by remember(editingId, preselectedShop?.id) {
         mutableStateOf(editingChallan?.challan?.shopId ?: preselectedShop?.id)
     }
@@ -197,8 +203,9 @@ fun ChallanEditorScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = if (editingId == 0L) "নতুন চালান ও কালেকশন" else "চালান এডিট করুন",
-                        style = MaterialTheme.typography.titleLarge
+                        text = if (editingId == 0L) tr("নতুন চালান ও কালেকশন", "New Challan & Collection") else tr("চালান এডিট করুন", "Edit Challan"),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
                     )
                 },
                 navigationIcon = {
@@ -243,6 +250,7 @@ fun ChallanEditorScreen(
                         onClick = {
                             onSave(
                                 editingId,
+                                invoiceNo,
                                 selectedShopId,
                                 shopName,
                                 shopPhone,
@@ -261,7 +269,7 @@ fun ChallanEditorScreen(
                     ) {
                         Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(if (editingId == 0L) "চালান সেভ করুন" else "আপডেট করুন")
+                        Text(if (editingId == 0L) tr("চালান সেভ", "Save Challan") else tr("আপডেট", "Update"))
                     }
                 }
             }
@@ -310,6 +318,16 @@ fun ChallanEditorScreen(
                     }
 
                     OutlinedTextField(
+                        value = invoiceNo,
+                        onValueChange = { invoiceNo = it },
+                        label = { Text(tr("ইনভয়েস নং", "Invoice No.")) },
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("challan_invoice_no_input")
+                    )
+
+                    OutlinedTextField(
                         value = shopName,
                         onValueChange = {
                             shopName = it
@@ -321,7 +339,7 @@ fun ChallanEditorScreen(
                                 shopPhone = match.shop.phone
                             }
                         },
-                        label = { Text("দোকানের নাম *") },
+                        label = { Text(tr("দোকানের নাম *", "Shop Name *")) },
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -331,7 +349,7 @@ fun ChallanEditorScreen(
                     OutlinedTextField(
                         value = shopPhone,
                         onValueChange = { shopPhone = it.filter { ch -> ch.isDigit() }.take(10) },
-                        label = { Text("মোবাইল নম্বর (10 ডিজিট)") },
+                        label = { Text(tr("মোবাইল নম্বর", "Mobile Number")) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         modifier = Modifier
