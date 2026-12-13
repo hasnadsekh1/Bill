@@ -253,10 +253,10 @@ private fun ProductFormDialog(
     onDismiss: () -> Unit,
     onSave: (name: String, rate: Double, unit: String) -> Unit
 ) {
-    val unitPresets = listOf("বস্তা", "টিন", "কার্টন", "কেজি", "পিস", "লিটার")
+    val unitPresets = com.example.util.ChallanBranding.UNIT_OPTIONS
     var name by remember { mutableStateOf(initial?.name ?: "") }
     var rateText by remember { mutableStateOf(Formatters.plainNumber(initial?.standardRate ?: 0.0)) }
-    var unit by remember { mutableStateOf(initial?.unit ?: "বস্তা") }
+    var unit by remember { mutableStateOf(initial?.unit ?: "টি") }
 
     AlertDialog(
         onDismissRequest = onDismiss,

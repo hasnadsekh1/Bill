@@ -66,6 +66,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.ui.unit.dp
 import com.example.data.ChallanWithItems
 import com.example.data.ProductEntity
@@ -74,7 +77,10 @@ import com.example.ui.DraftChallanItem
 import com.example.ui.LedgerUiState
 import com.example.ui.ShopWithStats
 import com.example.ui.theme.LocalLedgerColors
+import com.example.util.AmountInWords
+import com.example.util.ChallanBranding
 import com.example.util.Formatters
+import com.example.util.LocalAppLang
 import com.example.util.tr
 import kotlin.math.abs
 
@@ -104,10 +110,11 @@ fun ChallanEditorScreen(
     BackHandler { onClose() }
 
     val ledgerColors = LocalLedgerColors.current
+    val appLang = LocalAppLang.current
     val editingId = editingChallan?.challan?.id ?: 0L
 
-    var invoiceNo by remember(editingId, suggestedInvoiceNo) {
-        mutableStateOf(editingChallan?.challan?.invoiceNo?.ifBlank { suggestedInvoiceNo } ?: suggestedInvoiceNo)
+    var invoiceNo by remember(editingId) {
+        mutableStateOf(editingChallan?.challan?.invoiceNo ?: "")
     }
     var selectedShopId by remember(editingId, preselectedShop?.id) {
         mutableStateOf(editingChallan?.challan?.shopId ?: preselectedShop?.id)
@@ -130,6 +137,7 @@ fun ChallanEditorScreen(
                         DraftChallanItem(
                             productName = it.productName,
                             quantityText = Formatters.qty(it.quantity),
+                            unit = it.unit.ifBlank { "টি" },
                             challanRateText = Formatters.plainNumber(it.challanRate),
                             adjustedRateText = Formatters.plainNumber(it.adjustedRate),
                             adjustedManually = abs(it.challanRate - it.adjustedRate) > 0.005
@@ -187,6 +195,7 @@ fun ChallanEditorScreen(
         val newItem = DraftChallanItem(
             productName = product.name,
             quantityText = "1",
+            unit = product.unit.ifBlank { "টি" },
             challanRateText = rateStr,
             adjustedRateText = rateStr,
             adjustedManually = false
@@ -320,7 +329,8 @@ fun ChallanEditorScreen(
                     OutlinedTextField(
                         value = invoiceNo,
                         onValueChange = { invoiceNo = it },
-                        label = { Text(tr("ইনভয়েস নং", "Invoice No.")) },
+                        label = { Text(tr("ইনভয়েস নং (ঐচ্ছিক)", "Invoice No. (Optional)")) },
+                        placeholder = { Text(suggestedInvoiceNo) },
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -472,20 +482,81 @@ fun ChallanEditorScreen(
 
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     OutlinedTextField(
                                         value = item.quantityText,
                                         onValueChange = { v ->
                                             draftItems[index] = item.copy(quantityText = v.filter { it.isDigit() || it == '.' })
                                         },
-                                        label = { Text("পরিমাণ") },
+                                        label = { Text(tr("পরিমাণ", "Qty")) },
                                         singleLine = true,
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                         modifier = Modifier
-                                            .weight(0.8f)
+                                            .weight(1f)
                                             .testTag("item_qty_$index")
                                     )
+                                    var unitMenuExpanded by remember(item.localId) { mutableStateOf(false) }
+                                    androidx.compose.foundation.layout.Box(modifier = Modifier.weight(1f)) {
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = MaterialTheme.colorScheme.surface,
+                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(54.dp)
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .clickable { unitMenuExpanded = true }
+                                                .testTag("item_unit_$index")
+                                        ) {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .padding(horizontal = 10.dp),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Column {
+                                                    Text(
+                                                        text = tr("একক", "Unit"),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                    Text(
+                                                        text = item.unit,
+                                                        style = MaterialTheme.typography.bodyMedium,
+                                                        fontWeight = FontWeight.Bold
+                                                    )
+                                                }
+                                                Icon(
+                                                    imageVector = Icons.Default.ArrowDropDown,
+                                                    contentDescription = tr("একক বাছুন", "Select unit"),
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
+                                        }
+                                        DropdownMenu(
+                                            expanded = unitMenuExpanded,
+                                            onDismissRequest = { unitMenuExpanded = false }
+                                        ) {
+                                            ChallanBranding.UNIT_OPTIONS.forEach { u ->
+                                                DropdownMenuItem(
+                                                    text = { Text(u, fontWeight = if (u == item.unit) FontWeight.Bold else FontWeight.Normal) },
+                                                    onClick = {
+                                                        draftItems[index] = item.copy(unit = u)
+                                                        unitMenuExpanded = false
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
                                     OutlinedTextField(
                                         value = item.challanRateText,
                                         onValueChange = { v ->
@@ -496,11 +567,11 @@ fun ChallanEditorScreen(
                                                 item.copy(challanRateText = clean, adjustedRateText = clean)
                                             }
                                         },
-                                        label = { Text("চালান রেট") },
+                                        label = { Text(tr("চালান রেট", "Challan Rate")) },
                                         singleLine = true,
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                         modifier = Modifier
-                                            .weight(1.1f)
+                                            .weight(1f)
                                             .testTag("item_challan_rate_$index")
                                     )
                                     OutlinedTextField(
@@ -512,11 +583,11 @@ fun ChallanEditorScreen(
                                                 adjustedManually = true
                                             )
                                         },
-                                        label = { Text("সংশোধিত রেট") },
+                                        label = { Text(tr("সংশোধিত রেট", "Final Rate")) },
                                         singleLine = true,
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                         modifier = Modifier
-                                            .weight(1.1f)
+                                            .weight(1f)
                                             .testTag("item_adjusted_rate_$index")
                                     )
                                 }
@@ -678,7 +749,15 @@ fun ChallanEditorScreen(
                         SummaryLine("মাল ফেরত বাদ", "-${Formatters.rupee(goodsReturn)}", ledgerColors.warningOrange)
                     }
                     HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
-                    SummaryLine("নিট বিল", Formatters.rupee(netPayable), MaterialTheme.colorScheme.primary, bold = true)
+                    SummaryLine(tr("নিট বিল", "Net Payable"), Formatters.rupee(netPayable), MaterialTheme.colorScheme.primary, bold = true)
+                    if (netPayable > 0.0) {
+                        Text(
+                            text = AmountInWords.inWords(netPayable, appLang),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
                     SummaryLine("আজকের বাকি", Formatters.rupee(todayDue), if (todayDue > 0.0) ledgerColors.dueRed else ledgerColors.matchedGreen)
                     SummaryLine("পূর্বের বাকি ছিল", Formatters.rupee(existingDue))
                     if (prevDuePaid > 0.0) {

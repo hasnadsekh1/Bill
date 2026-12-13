@@ -141,6 +141,7 @@ class LedgerRepository(private val dao: LedgerDao) {
                                 put(JSONObject().apply {
                                     put("productName", it.productName)
                                     put("quantity", it.quantity)
+                                    put("unit", it.unit)
                                     put("challanRate", it.challanRate)
                                     put("adjustedRate", it.adjustedRate)
                                     put("originalTotal", it.originalTotal)
@@ -249,6 +250,7 @@ class LedgerRepository(private val dao: LedgerDao) {
                             challanId = c.id,
                             productName = io.getString("productName"),
                             quantity = io.optDouble("quantity", 0.0),
+                            unit = io.optString("unit", "টি"),
                             challanRate = io.optDouble("challanRate", 0.0),
                             adjustedRate = io.optDouble("adjustedRate", 0.0),
                             originalTotal = io.optDouble("originalTotal", 0.0),

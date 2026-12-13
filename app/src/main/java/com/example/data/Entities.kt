@@ -66,6 +66,7 @@ data class ChallanItemEntity(
     val challanId: Long = 0,
     val productName: String,
     val quantity: Double,
+    val unit: String = "টি",
     val challanRate: Double,
     val adjustedRate: Double,
     val originalTotal: Double,

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0F5C44" />
-  <title>চালান ও কালেকশন হিসাব / Challan &amp; Collection Manager</title>
+  <title>চালান ও কালেকশন হিসাব / Challan &amp; Collection Manager — হাসনাদ সেখ</title>
   <style>
     :root {
       --primary: #0F5C44;
@@ -24,6 +24,7 @@
       --red: #C62828;
       --red-bg: #FDECEA;
       --wa: #128C7E;
+      --purple: #6A1B9A;
       --shadow: 0 2px 10px rgba(15, 92, 68, 0.08);
       --radius: 16px;
     }
@@ -36,7 +37,7 @@
       background: var(--bg);
       color: var(--ink);
       line-height: 1.45;
-      padding-bottom: 84px;
+      padding-bottom: 92px;
     }
 
     /* Header */
@@ -46,7 +47,7 @@
       z-index: 40;
       background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
       color: #fff;
-      padding: 12px 14px 10px;
+      padding: 11px 14px 10px;
       box-shadow: 0 3px 12px rgba(0, 0, 0, 0.14);
     }
 
@@ -60,11 +61,23 @@
     }
 
     .app-title {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 800;
       margin: 0;
       letter-spacing: -0.2px;
       line-height: 1.25;
+    }
+
+    .brand-badge-top {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(255, 224, 130, 0.18);
+      color: #FFE082;
+      padding: 2px 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 224, 130, 0.34);
     }
 
     .offline-badge {
@@ -72,9 +85,10 @@
       align-items: center;
       gap: 5px;
       margin-top: 4px;
-      font-size: 11px;
+      margin-left: 4px;
+      font-size: 10.5px;
       font-weight: 700;
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.15);
       color: #D7FBE8;
       padding: 2px 8px;
       border-radius: 999px;
@@ -82,17 +96,11 @@
     }
 
     .offline-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: #4ADE80;
       display: inline-block;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
     }
 
     .icon-btn-hdr {
@@ -107,12 +115,13 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      flex-shrink: 0;
     }
 
     /* 3-Mode Language Switcher */
     .lang-bar {
       max-width: 760px;
-      margin: 9px auto 0;
+      margin: 8px auto 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -132,7 +141,7 @@
     .lang-btn {
       border: none;
       background: transparent;
-      color: rgba(255, 255, 255, 0.84);
+      color: rgba(255, 255, 255, 0.85);
       font-size: 11.5px;
       font-weight: 700;
       padding: 5px 10px;
@@ -153,7 +162,7 @@
       font-weight: 600;
     }
 
-    /* Global Date Picker Strip */
+    /* Global Date Filter */
     .global-date-wrap {
       max-width: 760px;
       margin: 10px auto 0;
@@ -224,6 +233,20 @@
     .tab-view { display: none; }
     .tab-view.active { display: block; }
 
+    /* Permanent Branding Footer */
+    .brand-footer {
+      max-width: 760px;
+      margin: 10px auto 18px;
+      padding: 10px 14px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      border: 1px solid rgba(15, 92, 68, 0.22);
+      border-radius: 12px;
+    }
+
     /* Hero Card */
     .hero-card {
       background: linear-gradient(135deg, #0F5C44 0%, #15795A 100%);
@@ -242,7 +265,7 @@
     }
 
     .hero-label { font-size: 12px; opacity: 0.88; font-weight: 600; }
-    .hero-big { font-size: 30px; font-weight: 800; margin: 2px 0; letter-spacing: -0.5px; }
+    .hero-big { font-size: 29px; font-weight: 800; margin: 2px 0; letter-spacing: -0.5px; }
     .hero-sub { font-size: 12px; opacity: 0.86; }
 
     .count-pill {
@@ -309,29 +332,38 @@
     .c-primary { color: var(--primary); }
 
     /* Buttons */
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .btn-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+    .share-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
 
     .btn {
       border: none;
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 13.5px;
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       font-family: inherit;
+      text-align: center;
       transition: opacity 0.15s, transform 0.1s;
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--primary); color: #fff; }
+    .btn-img { background: var(--purple); color: #fff; }
+    .btn-pdf { background: #B71C1C; color: #fff; }
     .btn-wa { background: var(--wa); color: #fff; }
-    .btn-outline { background: var(--card); color: var(--primary); border: 1.5px solid var(--primary); }
-    .btn-orange-outline { background: var(--card); color: var(--accent); border: 1.5px solid var(--accent); }
+    .btn-outline { background: var(--card); color: var(--primary); border: 1.4px solid var(--primary); }
+    .btn-orange-outline { background: var(--card); color: var(--accent); border: 1.4px solid var(--accent); }
     .btn-danger-outline { background: var(--red-bg); color: var(--red); border: 1px solid rgba(198, 40, 40, 0.3); }
-    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 9px; }
+    .btn-sm { padding: 7px 8px; font-size: 11.5px; border-radius: 9px; }
     .btn-full { width: 100%; }
     .flex-1 { flex: 1; }
 
@@ -401,10 +433,10 @@
     .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
     .form-input, .form-select {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 11px;
+      padding: 9px 11px;
+      border-radius: 10px;
       border: 1.4px solid var(--border);
-      font-size: 14.5px;
+      font-size: 14px;
       font-family: inherit;
       background: #fff;
       color: var(--ink);
@@ -413,7 +445,7 @@
     .form-input:focus, .form-select:focus { border-color: var(--primary); }
 
     .grid-form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-form-3 { display: grid; grid-template-columns: 0.8fr 1.1fr 1.1fr; gap: 6px; }
+    .grid-item-row { display: grid; grid-template-columns: 0.75fr 0.95fr 1fr 1fr; gap: 6px; }
 
     /* Quick Chips */
     .chip-strip {
@@ -479,6 +511,73 @@
       display: flex;
       justify-content: space-between;
       padding: 2px 0;
+    }
+
+    /* Traditional Challan Preview Paper Box */
+    .trad-challan-paper {
+      background: #FFFFFF;
+      border: 1.5px solid #222;
+      border-radius: 6px;
+      padding: 16px 14px;
+      margin-bottom: 12px;
+      color: #111;
+      font-size: 13px;
+    }
+    .trad-title {
+      text-align: center;
+      font-size: 21px;
+      font-weight: 900;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      margin: 0 0 12px;
+      color: #000;
+    }
+    .trad-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .trad-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+    }
+    .trad-table th, .trad-table td {
+      border: 1px solid #222;
+      padding: 6px 5px;
+      font-size: 12px;
+    }
+    .trad-table th {
+      background: #F2F2F2;
+      font-weight: 800;
+      text-align: center;
+    }
+    .trad-num { text-align: right; white-space: nowrap; }
+    .trad-center { text-align: center; }
+    .trad-footer-totals {
+      text-align: right;
+      margin-top: 6px;
+      font-size: 13.5px;
+    }
+    .trad-words {
+      font-size: 12px;
+      color: #222;
+      font-style: italic;
+      margin-top: 2px;
+      margin-bottom: 8px;
+    }
+    .trad-sign-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 8px;
+      border-top: 1px dashed #999;
+      font-size: 11.5px;
     }
 
     /* Note Counter */
@@ -597,7 +696,6 @@
       display: none;
       align-items: flex-end;
       justify-content: center;
-      padding: 0;
     }
     .modal-backdrop.open { display: flex; }
 
@@ -605,7 +703,7 @@
       background: var(--card);
       width: 100%;
       max-width: 720px;
-      max-height: 92vh;
+      max-height: 93vh;
       overflow-y: auto;
       border-radius: 22px 22px 0 0;
       padding: 16px 16px 24px;
@@ -650,99 +748,57 @@
     #a4PrintArea { display: none; }
 
     @media print {
-      @page {
-        size: A4 portrait;
-        margin: 12mm;
-      }
-      body {
-        background: #fff !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
       .no-print { display: none !important; }
       #a4PrintArea {
         display: block !important;
         width: 100% !important;
         font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif;
-        color: #1A221E;
+        color: #111;
         font-size: 14px;
       }
-      .a4-header {
-        background: #0F5C44 !important;
-        color: #fff !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-        padding: 16px 20px;
-        border-radius: 10px;
+      .p-trad-title {
+        text-align: center;
+        font-size: 28px;
+        font-weight: 900;
+        text-decoration: underline;
+        text-underline-offset: 6px;
+        margin: 0 0 18px;
+      }
+      .p-trad-meta {
         display: flex;
         justify-content: space-between;
-        align-items: center;
         margin-bottom: 14px;
+        font-size: 15px;
       }
-      .a4-header h1 { margin: 0; font-size: 22px; }
-      .a4-header p { margin: 4px 0 0; font-size: 12.5px; opacity: 0.92; }
-      .a4-meta {
-        display: flex;
-        justify-content: space-between;
-        background: #F6F3EC !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-        border: 1px solid #CCC4B6;
-        padding: 12px 16px;
-        border-radius: 8px;
-        margin-bottom: 14px;
-      }
-      .a4-table {
+      .p-trad-table {
         width: 100%;
         border-collapse: collapse;
         margin-bottom: 16px;
       }
-      .a4-table th {
-        background: #0F5C44 !important;
-        color: #fff !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+      .p-trad-table th, .p-trad-table td {
+        border: 1.5px solid #111;
         padding: 9px 8px;
-        border: 1px solid #0F5C44;
-        text-align: left;
-        font-size: 13px;
-      }
-      .a4-table td {
-        padding: 9px 8px;
-        border: 1px solid #CCC4B6;
-        font-size: 13.5px;
-      }
-      .a4-table tr:nth-child(even) td {
-        background: #FAF8F4 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      .a4-num { text-align: right; white-space: nowrap; }
-      .a4-summary-box {
-        border: 1.5px solid #CCC4B6;
-        border-radius: 8px;
-        padding: 12px 14px;
-        background: #FAF8F4 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      .a4-srow {
-        display: flex;
-        justify-content: space-between;
-        padding: 6px 0;
-        border-bottom: 1px solid #E5DFD3;
         font-size: 14px;
       }
-      .a4-srow:last-child { border-bottom: none; }
-      .a4-grid { display: flex; gap: 16px; }
-      .a4-col { flex: 1; }
-      .a4-footer {
-        margin-top: 24px;
-        border-top: 1px dashed #B5AEA0;
-        padding-top: 8px;
+      .p-trad-table th {
+        background: #EFEFEF !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
         text-align: center;
-        font-size: 12px;
-        color: #555;
+        font-weight: 800;
+      }
+      .p-num { text-align: right; white-space: nowrap; }
+      .p-center { text-align: center; }
+      .p-totals { text-align: right; font-size: 15px; line-height: 1.7; }
+      .p-sign {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 46px;
+        padding-top: 10px;
+        border-top: 1px dashed #666;
+        font-size: 13px;
       }
     }
   </style>
@@ -753,15 +809,16 @@
   <header class="app-header no-print">
     <div class="header-top">
       <div>
-        <h1 class="app-title" id="hdrAppTitle">চালান ও কালেকশন হিসাব</h1>
-        <div class="offline-badge">
-          <span class="offline-dot"></span>
-          <span id="hdrOfflineBadge">অফলাইন রেডি (Offline Ready)</span>
+        <h1 class="app-title" id="hdrAppTitle">চালান ও কালেকশন হিসাব / Challan Manager</h1>
+        <div>
+          <span class="brand-badge-top">তৈরি ও পরিচালনায়: হাসনাদ সেখ | Developed by Hasnad Sekh</span>
+          <span class="offline-badge">
+            <span class="offline-dot"></span>
+            <span id="hdrOfflineBadge">অফলাইন রেডি</span>
+          </span>
         </div>
       </div>
-      <div class="header-actions">
-        <button class="icon-btn-hdr" onclick="openBackupModal()" id="hdrBackupBtn">💾 ব্যাকআপ</button>
-      </div>
+      <button class="icon-btn-hdr" onclick="openBackupModal()" id="hdrBackupBtn">💾 ব্যাকআপ</button>
     </div>
 
     <div class="lang-bar">
@@ -792,6 +849,10 @@
     <section id="view-cash" class="tab-view"></section>
     <section id="view-shops" class="tab-view"></section>
     <section id="view-products" class="tab-view"></section>
+
+    <footer class="brand-footer">
+      তৈরি ও পরিচালনায়: হাসনাদ সেখ | Developed by Hasnad Sekh
+    </footer>
   </main>
 
   <!-- BOTTOM NAVIGATION -->
@@ -833,13 +894,108 @@
   const STORAGE_KEY_V1 = 'chalan_hisab_offline_v1';
   const LANG_KEY = 'chalan_hisab_lang_mode';
 
-  // ==================== BILINGUAL DICTIONARY (bn | en | both) ====================
+  const BRAND_PREPARED_BN = 'প্রস্তুতকারক: হাসনাদ সেখ (Hasnad Sekh)';
+  const BRAND_PREPARED_EN = 'Prepared by: Hasnad Sekh';
+  const BRAND_PREPARED_BOTH = 'প্রস্তুতকারক / Prepared by: হাসনাদ সেখ (Hasnad Sekh)';
+
+  const UNIT_OPTIONS = ['টি', 'কেজি', 'পিস', 'চেইন', 'বস্তা', 'কার্টন', 'লিটার'];
+  const UNIT_EN_MAP = {
+    'টি': 'Pcs', 'কেজি': 'Kg', 'পিস': 'Pcs', 'চেইন': 'Chain',
+    'বস্তা': 'Bag', 'কার্টন': 'Box', 'লিটার': 'Ltr'
+  };
+
+  // ==================== EXACT BENGALI & ENGLISH AMOUNT IN WORDS ====================
+  const BN_NUMS_0_99 = [
+    'শূন্য','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়',
+    'দশ','এগারো','বারো','তেরো','চৌদ্দ','পনেরো','ষোল','সতেরো','আঠারো','উনিশ',
+    'বিশ','একুশ','বাইশ','তেইশ','চব্বিশ','পঁচিশ','ছাব্বিশ','সাতাশ','আটাশ','ঊনত্রিশ',
+    'ত্রিশ','একত্রিশ','বত্রিশ','তেত্রিশ','চৌত্রিশ','পঁয়ত্রিশ','ছত্রিশ','সাঁইত্রিশ','আটত্রিশ','ঊনচল্লিশ',
+    'চল্লিশ','একচল্লিশ','বিয়াল্লিশ','তেতাল্লিশ','চুয়াল্লিশ','পঁয়তাল্লিশ','ছেচল্লিশ','সাতচল্লিশ','আটচল্লিশ','ঊনপঞ্চাশ',
+    'পঞ্চাশ','একান্ন','বাহান্ন','তিপ্পান্ন','চুয়ান্ন','পঞ্চান্ন','ছাপ্পান্ন','সাতান্ন','আটান্ন','ঊনষাট',
+    'ষাট','একষট্টি','বাষট্টি','তেষট্টি','চৌষট্টি','পঁয়ষট্টি','ছেষট্টি','সাতষট্টি','আটষট্টি','ঊনসত্তর',
+    'সত্তর','একাত্তর','বাহাত্তর','তিয়াত্তর','চুয়াত্তর','পঁচাত্তর','ছিয়াত্তর','সাতাত্তর','আটাত্তর','ঊনআশি',
+    'আশি','একাশি','বিরাশি','তিরাশি','চুরাশি','পঁচাশি','ছিয়াশি','সাতাশি','আটাশি','ঊননব্বই',
+    'নব্বই','একানব্বই','বিরানব্বই','তিরানব্বই','চুরানব্বই','পঁচানব্বই','ছিয়ানব্বই','সাতানব্বই','আটানব্বই','নিরানব্বই'
+  ];
+
+  function toBnDigits(str) {
+    const d = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+    return String(str).replace(/\d/g, c => d[Number(c)]);
+  }
+
+  function intToBengaliWords(n) {
+    n = Math.floor(Math.abs(n));
+    if (n === 0) return 'শূন্য';
+    const parts = [];
+    const crore = Math.floor(n / 10000000);
+    if (crore > 0) { parts.push(intToBengaliWords(crore) + ' কোটি'); n %= 10000000; }
+    const lakh = Math.floor(n / 100000);
+    if (lakh > 0) { parts.push(BN_NUMS_0_99[lakh] + ' লক্ষ'); n %= 100000; }
+    const thousand = Math.floor(n / 1000);
+    if (thousand > 0) { parts.push(BN_NUMS_0_99[thousand] + ' হাজার'); n %= 1000; }
+    const hundred = Math.floor(n / 100);
+    if (hundred > 0) { parts.push(BN_NUMS_0_99[hundred] + 'শত'); n %= 100; }
+    if (n > 0) parts.push(BN_NUMS_0_99[n]);
+    return parts.join(' ');
+  }
+
+  function amountInBengaliWords(amount) {
+    const absAmt = Math.abs(Number(amount) || 0);
+    const taka = Math.floor(absAmt);
+    const poisha = Math.round((absAmt - taka) * 100);
+    let res = `${intToBengaliWords(taka)} টাকা`;
+    if (poisha > 0) {
+      res += ` ${intToBengaliWords(poisha)} পয়সা`;
+    }
+    return `(${res} মাত্র)`;
+  }
+
+  function intToEnglishWords(n) {
+    n = Math.floor(Math.abs(n));
+    if (n === 0) return 'Zero';
+    const ones = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine',
+      'Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+    const tens = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+    function twoDigits(x) {
+      if (x < 20) return ones[x];
+      const t = Math.floor(x / 10), o = x % 10;
+      return tens[t] + (o ? ' ' + ones[o] : '');
+    }
+    const parts = [];
+    const crore = Math.floor(n / 10000000);
+    if (crore > 0) { parts.push(intToEnglishWords(crore) + ' Crore'); n %= 10000000; }
+    const lakh = Math.floor(n / 100000);
+    if (lakh > 0) { parts.push(twoDigits(lakh) + ' Lakh'); n %= 100000; }
+    const thousand = Math.floor(n / 1000);
+    if (thousand > 0) { parts.push(twoDigits(thousand) + ' Thousand'); n %= 1000; }
+    const hundred = Math.floor(n / 100);
+    if (hundred > 0) { parts.push(ones[hundred] + ' Hundred'); n %= 100; }
+    if (n > 0) parts.push(twoDigits(n));
+    return parts.join(' ');
+  }
+
+  function amountInEnglishWords(amount) {
+    const absAmt = Math.abs(Number(amount) || 0);
+    const rs = Math.floor(absAmt);
+    const ps = Math.round((absAmt - rs) * 100);
+    let res = `${intToEnglishWords(rs)} Rupees`;
+    if (ps > 0) res += ` and ${intToEnglishWords(ps)} Paise`;
+    return `(${res} Only)`;
+  }
+
+  function amountInWordsForMode(amount) {
+    if (langMode === 'en') return amountInEnglishWords(amount);
+    return amountInBengaliWords(amount);
+  }
+
+  // ==================== BILINGUAL DICTIONARY ====================
   const DICT = {
     appTitle: { bn: 'চালান ও কালেকশন হিসাব', en: 'Challan & Collection Manager', both: 'চালান ও কালেকশন হিসাব / Challan Manager' },
-    offlineReady: { bn: 'অফলাইন রেডি', en: 'Offline Ready', both: 'অফলাইন রেডি (Offline Ready)' },
-    backup: { bn: 'ব্যাকআপ', en: 'Backup', both: 'ব্যাকআপ / Backup' },
+    offlineReady: { bn: 'অফলাইন রেডি', en: 'Offline Ready', both: 'অফলাইন রেডি' },
+    backup: { bn: 'ব্যাকআপ', en: 'Backup', both: 'ব্যাকআপ' },
     today: { bn: 'আজ', en: 'Today', both: 'আজ / Today' },
-    autoSaved: { bn: 'অটো-সেভ হচ্ছে', en: 'Auto-saved offline', both: 'অটো-সেভ / Auto-saved' },
+    autoSaved: { bn: 'অটো-সেভ', en: 'Auto-saved', both: 'অটো-সেভ / Saved' },
+    preparedBy: { bn: BRAND_PREPARED_BN, en: BRAND_PREPARED_EN, both: BRAND_PREPARED_BOTH },
 
     navDashboard: { bn: 'হিসাব', en: 'Dashboard', both: 'হিসাব / Home' },
     navCash: { bn: 'ক্যাশ মিলান', en: 'Cash Counter', both: 'ক্যাশ / Cash' },
@@ -855,16 +1011,18 @@
     totalOriginalBill: { bn: 'মোট চালান বিল', en: 'Total Original Bill', both: 'মোট চালান বিল / Original Bill' },
     totalRateCut: { bn: 'মোট রেট কাটা', en: 'Total Rate Cut', both: 'মোট রেট কাটা / Rate Cut' },
     totalRemainingDue: { bn: 'মোট বাকি', en: 'Remaining Due', both: 'মোট বাকি / Remaining Due' },
-    grossCashBreakdown: { bn: 'আজকের মোট ক্যাশ আদায় (বিল + পুরনো বাকি)', en: 'Gross Cash Collected (Today + Old Due)', both: 'মোট নগদ ক্যাশ আদায় / Gross Cash (Today + Old Due)' },
+    grossCashBreakdown: { bn: 'মোট নগদ ক্যাশ আদায় (বিল + পুরনো বাকি)', en: 'Gross Cash Collected (Today + Old Due)', both: 'মোট নগদ ক্যাশ আদায় / Gross Cash (Today + Old Due)' },
     totalExpensesDeducted: { bn: 'মোট খরচ বাদ (টিফিন, তেল ও অন্যান্য)', en: 'Total Expenses Deducted', both: 'মোট খরচ বাদ / Total Expenses Deducted' },
 
     newChallanBtn: { bn: '+ নতুন চালান', en: '+ New Challan', both: '+ নতুন চালান / New Challan' },
     addExpenseBtn: { bn: '+ টিফিন ও খরচ', en: '+ Add Expense', both: '+ টিফিন ও খরচ / Expense' },
-    searchPlaceholder: { bn: 'ইনভয়েস নং বা দোকানের নাম খুঁজুন...', en: 'Search by Invoice No. or Shop Name...', both: 'ইনভয়েস নং বা দোকানের নাম খুঁজুন / Search Invoice or Shop...' },
+    searchPlaceholder: { bn: 'ইনভয়েস নং বা দোকানের নাম খুঁজুন...', en: 'Search by Invoice No. or Shop Name...', both: 'ইনভয়েস নং বা দোকান খুঁজুন / Search Invoice or Shop...' },
     challanListTitle: { bn: 'চালানের তালিকা', en: 'Challan List', both: 'চালানের তালিকা / Challan List' },
     noChallanEmpty: { bn: 'এই তারিখে কোনো চালান নেই', en: 'No challans found for this date', both: 'এই তারিখে কোনো চালান নেই / No challans yet' },
     dailyExpensesTitle: { bn: 'দৈনিক টিফিন ও যাতায়াত খরচ', en: 'Daily Tiffin & Travel Expenses', both: 'দৈনিক টিফিন ও খরচ / Daily Expenses' },
 
+    challanHeading: { bn: 'চালান', en: 'CHALLAN', both: 'চালান / CHALLAN' },
+    buyerName: { bn: 'ক্রেতার নাম', en: 'Buyer Name', both: 'ক্রেতার নাম / Buyer' },
     invoiceNo: { bn: 'ইনভয়েস নং', en: 'Invoice No.', both: 'ইনভয়েস নং / Invoice No.' },
     dateLabel: { bn: 'তারিখ', en: 'Date', both: 'তারিখ / Date' },
     shopName: { bn: 'দোকানের নাম', en: 'Shop Name', both: 'দোকানের নাম / Shop Name' },
@@ -872,89 +1030,93 @@
     areaLabel: { bn: 'এলাকা / ঠিকানা', en: 'Area / Address', both: 'এলাকা / Area' },
     prevDueShop: { bn: 'দোকানের পূর্বের বাকি', en: 'Previous Shop Due', both: 'পূর্বের বাকি / Previous Due' },
 
+    colSl: { bn: 'ক্রম', en: 'Sl', both: 'ক্রম' },
+    colDesc: { bn: 'বিবরণ', en: 'Description', both: 'বিবরণ / Item' },
+    colQty: { bn: 'পরিমাণ', en: 'Qty', both: 'পরিমাণ / Qty' },
+    colUnitRate: { bn: 'একক মূল্য (টাকা)', en: 'Unit Price (₹)', both: 'একক মূল্য (টাকা)' },
+    colTotalPrice: { bn: 'মোট মূল্য (টাকা)', en: 'Total (₹)', both: 'মোট মূল্য (টাকা)' },
+    grandTotalTaka: { bn: 'মোট টাকা', en: 'Total Amount', both: 'মোট টাকা / Total' },
+    signatureLbl: { bn: 'স্বাক্ষর', en: 'Signature', both: 'স্বাক্ষর / Signature' },
+
     itemsSection: { bn: 'মালের তালিকা ও রেট কাটা', en: 'Item List & Rate Adjustment', both: 'মালের তালিকা ও রেট কাটা / Items & Rate Cut' },
-    itemName: { bn: 'মালের নাম', en: 'Item Name', both: 'মালের নাম / Item Name' },
+    itemName: { bn: 'বিবরণ / মালের নাম', en: 'Item Name', both: 'বিবরণ / Item Name' },
     qty: { bn: 'পরিমাণ', en: 'Qty', both: 'পরিমাণ / Qty' },
-    challanRate: { bn: 'চালান রেট', en: 'Challan Rate', both: 'চালান রেট / Challan Rate' },
-    adjustedRate: { bn: 'সংশোধিত রেট', en: 'Final Rate', both: 'সংশোধিত রেট / Final Rate' },
+    unit: { bn: 'একক', en: 'Unit', both: 'একক / Unit' },
+    challanRate: { bn: 'চালান রেট', en: 'Challan Rate', both: 'চালান রেট' },
+    adjustedRate: { bn: 'সংশোধিত রেট', en: 'Final Rate', both: 'সংশোধিত রেট' },
     rateCut: { bn: 'রেট কাটা', en: 'Rate Cut', both: 'রেট কাটা / Rate Cut' },
     total: { bn: 'মোট', en: 'Total', both: 'মোট / Total' },
     addAnotherItem: { bn: '+ আরেকটি মাল যোগ করুন', en: '+ Add Another Item', both: '+ আরেকটি মাল / Add Item' },
 
     paymentSection: { bn: 'ফেরত ও পেমেন্ট জমা', en: 'Return & Split Payments', both: 'ফেরত ও পেমেন্ট / Return & Payments' },
-    goodsReturn: { bn: 'মাল ফেরত বাদ (₹)', en: 'Goods Return Deduction (₹)', both: 'মাল ফেরত / Goods Return (₹)' },
-    cashPaidToday: { bn: 'আজকের নগদ ক্যাশ জমা (₹)', en: 'Today Cash Paid (₹)', both: 'নগদ ক্যাশ / Today Cash Paid (₹)' },
-    onlinePaidToday: { bn: 'আজকের অনলাইন / UPI জমা (₹)', en: 'Today Online/UPI Paid (₹)', both: 'অনলাইন / Today Online UPI (₹)' },
-    prevDuePaid: { bn: 'পুরনো বাকি আদায় (₹)', en: 'Previous Due Paid (₹)', both: 'পুরনো বাকি আদায় / Prev Due Paid (₹)' },
+    goodsReturn: { bn: 'মাল ফেরত', en: 'Goods Return', both: 'মাল ফেরত / Goods Return' },
+    cashPaidToday: { bn: 'নগদ ক্যাশ জমা', en: 'Cash Paid', both: 'নগদ ক্যাশ জমা / Cash Paid' },
+    onlinePaidToday: { bn: 'অনলাইন জমা', en: 'Online / UPI Paid', both: 'অনলাইন জমা / Online UPI' },
+    prevDuePaid: { bn: 'পুরনো বাকি আদায়', en: 'Previous Due Paid', both: 'পুরনো বাকি আদায় / Prev Due Paid' },
     noteOptional: { bn: 'নোট / মন্তব্য (ঐচ্ছিক)', en: 'Note / Remarks (Optional)', both: 'নোট / Note (Optional)' },
     fullCashChip: { bn: 'পুরো ক্যাশ', en: 'Full Cash', both: 'পুরো ক্যাশ / Full Cash' },
     fullUpiChip: { bn: 'পুরো UPI', en: 'Full UPI', both: 'পুরো UPI / Full UPI' },
     clearOldDueChip: { bn: 'পুরনো বাকি শোধ', en: 'Clear Old Due', both: 'পুরনো বাকি শোধ / Clear Old Due' },
 
     netBill: { bn: 'নিট বিল', en: 'Net Payable', both: 'নিট বিল / Net Payable' },
-    todayDue: { bn: 'আজকের বাকি', en: 'Today Due', both: 'আজকের বাকি / Today Due' },
-    updatedTotalDue: { bn: 'বর্তমান মোট বাকি', en: 'Updated Total Due', both: 'বর্তমান মোট বাকি / Total Shop Due' },
-    saveChallanBtn: { bn: 'চালান সেভ করুন', en: 'Save Challan', both: 'চালান সেভ / Save Challan' },
+    todayDue: { bn: 'বাকি', en: 'Due', both: 'বাকি / Due' },
+    updatedTotalDue: { bn: 'মোট বাকি', en: 'Total Shop Due', both: 'মোট বাকি / Total Due' },
+    saveChallanBtn: { bn: 'চালান সেভ করুন', en: 'Save Challan', both: 'চালান সেভ / Save' },
     updateChallanBtn: { bn: 'আপডেট করুন', en: 'Update Challan', both: 'আপডেট / Update' },
     cancelBtn: { bn: 'বাতিল', en: 'Cancel', both: 'বাতিল / Cancel' },
-    closeBtn: { bn: 'বন্ধ করুন', en: 'Close', both: 'বন্ধ / Close' },
-    editBtn: { bn: 'এডিট', en: 'Edit', both: 'এডিট / Edit' },
-    deleteBtn: { bn: 'ডিলিট', en: 'Delete', both: 'ডিলিট / Delete' },
 
-    receiptBtn: { bn: 'রসিদ / A4 PDF', en: 'Receipt / A4 PDF', both: 'রসিদ / A4 PDF' },
-    sharePdfWaBtn: { bn: 'PDF ফাইল শেয়ার (WhatsApp)', en: 'Share PDF File (WhatsApp)', both: 'PDF ফাইল শেয়ার / Share PDF (WhatsApp)' },
-    printA4Btn: { bn: 'A4 প্রিন্ট', en: 'Print A4', both: 'A4 প্রিন্ট / Print A4' },
-    shareWaTextBtn: { bn: 'WhatsApp টেক্সট শেয়ার', en: 'Share WhatsApp Text', both: 'WhatsApp টেক্সট / WA Text' },
-    receiptTitle: { bn: 'চালান ও পেমেন্ট রসিদ', en: 'Challan & Payment Receipt', both: 'চালান ও পেমেন্ট রসিদ / Challan Receipt' },
+    shareImageBtn: { bn: 'ছবি শেয়ার', en: 'Share Image', both: 'ছবি শেয়ার / Image' },
+    sharePdfBtn: { bn: 'A4 PDF শেয়ার', en: 'Share PDF', both: 'A4 PDF শেয়ার' },
+    shareWaTextBtn: { bn: 'WhatsApp টেক্সট', en: 'Share Text', both: 'WA টেক্সট / Text' },
+    printA4Btn: { bn: 'A4 প্রিন্ট', en: 'Print A4', both: 'A4 প্রিন্ট / Print' },
+    previewChallanBtn: { bn: 'চালান দেখুন', en: 'View Challan', both: 'চালান / View' },
 
-    bossBreakdownTitle: { bn: 'মালিকের পূর্ণ হিসাব ও খরচের বিবরণ', en: 'Boss Settlement & Expense Breakdown', both: 'মালিকের পূর্ণ হিসাব / Boss Settlement Breakdown' },
-    noteCounterTitle: { bn: 'নোটের হিসাব (ক্যাশ ক্যালকুলেটর)', en: 'Physical Cash Note Counter', both: 'নোটের হিসাব / Cash Note Counter' },
+    bossBreakdownTitle: { bn: 'মালিকের পূর্ণ হিসাব ও খরচের বিবরণ', en: 'Boss Settlement & Expense Breakdown', both: 'মালিকের পূর্ণ হিসাব / Boss Breakdown' },
+    noteCounterTitle: { bn: 'নোটের হিসাব (ক্যাশ ক্যালকুলেটর)', en: 'Physical Cash Note Counter', both: 'নোটের হিসাব / Note Counter' },
     coinsLabel: { bn: 'কয়েন / খুচরো', en: 'Coins', both: 'কয়েন / Coins' },
-    grandCountedCash: { bn: 'পকেটে মোট নগদ টাকা', en: 'Grand Counted Cash in Pocket', both: 'পকেটে মোট নগদ / Counted Cash' },
+    grandCountedCash: { bn: 'পকেটে মোট নগদ টাকা', en: 'Grand Counted Cash', both: 'পকেটে মোট নগদ / Counted' },
     resetBtn: { bn: 'রিসেট', en: 'Reset', both: 'রিসেট / Reset' },
-    cashMatched: { bn: '✅ হিসাব একদম মিলে গেছে!', en: '✅ Cash Matched Perfectly!', both: '✅ হিসাব একদম মিলে গেছে! / Cash Matched!' },
-    bossReportTitle: { bn: 'মালিকের দৈনিক কালেকশন ও ক্যাশ রিপোর্ট', en: 'Daily Boss Collection & Cash Report', both: 'মালিকের দৈনিক রিপোর্ট / Boss Daily Report' },
-    bossPdfShareBtn: { bn: 'মালিকের A4 PDF ফাইল শেয়ার (WhatsApp)', en: 'Share Boss A4 PDF (WhatsApp)', both: 'মালিকের A4 PDF শেয়ার / Share Boss PDF (WhatsApp)' },
-    bossWaSendBtn: { bn: 'মালিককে নোটের হিসাবসহ WhatsApp পাঠান', en: 'Send Boss Report + Notes (WhatsApp)', both: 'মালিককে রিপোর্ট পাঠান / Send Boss WA' },
+    cashMatched: { bn: '✅ হিসাব একদম মিলে গেছে!', en: '✅ Cash Matched Perfectly!', both: '✅ হিসাব একদম মিলে গেছে! / Matched!' },
+    bossReportTitle: { bn: 'মালিকের দৈনিক কালেকশন ও ক্যাশ রিপোর্ট', en: 'Daily Boss Collection & Cash Report', both: 'মালিকের দৈনিক রিপোর্ট / Boss Report' },
 
-    shopsTitle: { bn: 'দোকানদার ও বাকি খাতা', en: 'Shop Directory & Customer Ledger', both: 'দোকানদার ও খাতা / Shop Directory' },
+    shopsTitle: { bn: 'দোকানদার ও বাকি খাতা', en: 'Shop Directory & Customer Ledger', both: 'দোকানদার ও খাতা / Shops' },
     addShopBtn: { bn: '+ নতুন দোকান', en: '+ Add Shop', both: '+ নতুন দোকান / Add Shop' },
     openingDue: { bn: 'শুরুর পুরনো বাকি (₹)', en: 'Opening Previous Due (₹)', both: 'শুরুর বাকি / Opening Due (₹)' },
     callBtn: { bn: 'কল', en: 'Call', both: 'কল / Call' },
     ledgerBtn: { bn: 'খাতা দেখুন', en: 'View Ledger', both: 'খাতা / Ledger' },
 
-    productsTitle: { bn: 'মালের লিস্ট ও স্ট্যান্ডার্ড রেট', en: 'Product Catalog & Standard Rates', both: 'মালের লিস্ট / Product Catalog' },
-    addProductBtn: { bn: '+ নতুন মাল', en: '+ Add Product', both: '+ নতুন মাল / Add Product' },
-    standardRate: { bn: 'স্ট্যান্ডার্ড রেট (₹)', en: 'Standard Rate (₹)', both: 'স্ট্যান্ডার্ড রেট / Standard Rate (₹)' },
-    unitLabel: { bn: 'একক (বস্তা/টিন/কার্টন)', en: 'Unit (Bag/Tin/Box)', both: 'একক / Unit' },
+    productsTitle: { bn: 'মালের লিস্ট ও স্ট্যান্ডার্ড রেট', en: 'Product Catalog & Standard Rates', both: 'মালের লিস্ট / Products' },
+    addProductBtn: { bn: '+ নতুন মাল', en: '+ Add Product', both: '+ নতুন মাল / Add Item' },
+    standardRate: { bn: 'স্ট্যান্ডার্ড রেট (₹)', en: 'Standard Rate (₹)', both: 'স্ট্যান্ডার্ড রেট / Rate (₹)' },
+    unitLabel: { bn: 'একক', en: 'Unit', both: 'একক / Unit' },
 
     expenseTitle: { bn: 'টিফিন ও দৈনিক খরচ যোগ', en: 'Add Tiffin & Daily Expense', both: 'টিফিন ও খরচ যোগ / Add Expense' },
     expenseAmount: { bn: 'খরচের পরিমাণ (₹)', en: 'Amount (₹)', both: 'পরিমাণ / Amount (₹)' },
-    expenseSave: { bn: 'খরচ সেভ করুন', en: 'Save Expense', both: 'খরচ সেভ / Save Expense' },
+    expenseSave: { bn: 'খরচ সেভ করুন', en: 'Save Expense', both: 'খরচ সেভ / Save' },
 
-    backupTitle: { bn: 'অফলাইন JSON ব্যাকআপ ও রিস্টোর', en: 'Offline JSON Backup & Restore', both: 'অফলাইন ব্যাকআপ / JSON Backup & Restore' },
-    backupDesc: { bn: 'আপনার সমস্ত দোকান, মালের লিস্ট ও প্রতিদিনের চালান-খরচের হিসাব ফোনে নিরাপদ JSON ফাইলে ডাউনলোড বা রিস্টোর করুন।', en: 'Download or restore all shops, products, daily challans, expenses and note counts as a local offline JSON file.', both: 'সমস্ত ডেটা JSON ফাইলে ব্যাকআপ ও রিস্টোর করুন / Backup & restore all offline data as JSON.' },
-    exportJsonBtn: { bn: '⬇️ JSON ব্যাকআপ ডাউনলোড', en: '⬇️ Download JSON Backup', both: '⬇️ JSON ব্যাকআপ / Download JSON' },
-    importJsonBtn: { bn: '⬆️ JSON ফাইল রিস্টোর করুন', en: '⬆️ Restore JSON Backup', both: '⬆️ JSON রিস্টোর / Restore JSON' },
+    backupTitle: { bn: 'অফলাইন JSON ব্যাকআপ ও রিস্টোর', en: 'Offline JSON Backup & Restore', both: 'অফলাইন ব্যাকআপ / JSON Backup' },
+    backupDesc: { bn: 'সমস্ত দোকান, মালের লিস্ট ও প্রতিদিনের চালান-খরচের হিসাব অফলাইন JSON ফাইলে সেভ বা রিস্টোর করুন।', en: 'Save or restore all shops, products, challans, expenses and note counts as a local JSON file.', both: 'সমস্ত ডেটা অফলাইন JSON ফাইলে ব্যাকআপ ও রিস্টোর করুন / Backup & restore JSON.' },
+    exportJsonBtn: { bn: '⬇️ JSON ব্যাকআপ ডাউনলোড', en: '⬇️ Download JSON Backup', both: '⬇️ JSON ব্যাকআপ / Download' },
+    importJsonBtn: { bn: '⬆️ JSON ফাইল রিস্টোর', en: '⬆️ Restore JSON Backup', both: '⬆️ JSON রিস্টোর / Restore' },
     noExpensesYet: { bn: 'কোনো খরচ নেই', en: 'No expenses recorded', both: 'কোনো খরচ নেই / No expenses' }
   };
 
   const EXPENSE_PRESETS = [
-    { key: 'tiffin', bn: 'টিফিন', en: 'Tiffin', both: 'টিফিন / Tiffin' },
-    { key: 'fuel', bn: 'তেল ও ভাড়া', en: 'Fuel & Travel', both: 'তেল ও ভাড়া / Fuel & Travel' },
-    { key: 'labour', bn: 'কুলি খরচ', en: 'Labour', both: 'কুলি / Labour' },
-    { key: 'other', bn: 'অন্যান্য', en: 'Other', both: 'অন্যান্য / Other' }
+    { bn: 'টিফিন', en: 'Tiffin', both: 'টিফিন / Tiffin' },
+    { bn: 'তেল ও ভাড়া', en: 'Fuel & Travel', both: 'তেল ও ভাড়া / Fuel & Travel' },
+    { bn: 'কুলি খরচ', en: 'Labour', both: 'কুলি / Labour' },
+    { bn: 'অন্যান্য', en: 'Other', both: 'অন্যান্য / Other' }
   ];
 
   const DEFAULT_PRODUCTS = [
-    { id: 'p1', name: 'সয়াবিন তেল / Soyabean Oil (15L)', rate: 1950, unit: 'টিন/Tin' },
-    { id: 'p2', name: 'সরষের তেল / Mustard Oil (15Kg)', rate: 2250, unit: 'টিন/Tin' },
-    { id: 'p3', name: 'ময়দা / Maida (50Kg)', rate: 1850, unit: 'বস্তা/Bag' },
-    { id: 'p4', name: 'আটা / Atta (50Kg)', rate: 1650, unit: 'বস্তা/Bag' },
-    { id: 'p5', name: 'চিনি / Sugar (50Kg)', rate: 2150, unit: 'বস্তা/Bag' },
-    { id: 'p6', name: 'মসুর ডাল / Masoor Dal (30Kg)', rate: 2640, unit: 'বস্তা/Bag' },
-    { id: 'p7', name: 'সুজি / Suji (50Kg)', rate: 1900, unit: 'বস্তা/Bag' },
-    { id: 'p8', name: 'পাম অয়েল / Palm Oil (15Kg)', rate: 1820, unit: 'টিন/Tin' }
+    { id: 'p1', name: 'সয়াবিন তেল (15L)', rate: 1950, unit: 'টি' },
+    { id: 'p2', name: 'সরষের তেল (15Kg)', rate: 2250, unit: 'টি' },
+    { id: 'p3', name: 'ময়দা (50Kg)', rate: 1850, unit: 'বস্তা' },
+    { id: 'p4', name: 'আটা (50Kg)', rate: 1650, unit: 'বস্তা' },
+    { id: 'p5', name: 'চিনি (50Kg)', rate: 2150, unit: 'বস্তা' },
+    { id: 'p6', name: 'মসুর ডাল (30Kg)', rate: 2640, unit: 'বস্তা' },
+    { id: 'p7', name: 'সুজি (50Kg)', rate: 1900, unit: 'বস্তা' },
+    { id: 'p8', name: 'পাম অয়েল (15Kg)', rate: 1820, unit: 'টি' }
   ];
 
   // ==================== STATE ====================
@@ -968,9 +1130,8 @@
   let state = loadState();
 
   function t(key) {
-    const entry = DICT[key];
-    if (!entry) return key;
-    return entry[langMode] || entry.both;
+    const e = DICT[key];
+    return e ? (e[langMode] || e.both) : key;
   }
 
   function bi(bn, en) {
@@ -981,19 +1142,19 @@
 
   function todayIso() {
     const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
-  function formatDateDisplay(iso) {
+  function formatDateDDMMYYYY(iso) {
     if (!iso) return '';
-    const parts = iso.split('-');
-    if (parts.length !== 3) return iso;
-    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    const mIdx = Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1));
-    return `${parts[2]} ${months[mIdx]} ${parts[0]}`;
+    const p = iso.split('-');
+    if (p.length !== 3) return iso;
+    return `${p[2]}/${p[1]}/${p[0]}`;
+  }
+
+  function formatChallanDate(iso) {
+    const str = formatDateDDMMYYYY(iso);
+    return langMode === 'bn' ? toBnDigits(str) : str;
   }
 
   function rupee(num) {
@@ -1006,6 +1167,22 @@
     return `${sign}₹${formatted}`;
   }
 
+  function plainAmt(num) {
+    const n = Number(num) || 0;
+    const absVal = Math.abs(n);
+    const str = Math.abs(absVal - Math.round(absVal)) < 0.005
+      ? Math.round(absVal).toLocaleString('en-IN')
+      : absVal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (n < -0.005 ? '-' : '') + (langMode === 'bn' ? toBnDigits(str) : str);
+  }
+
+  function formatQtyUnit(qty, unit) {
+    const u = unit || 'টি';
+    const qStr = langMode === 'bn' ? toBnDigits(qty) : String(qty);
+    const uStr = langMode === 'en' ? (UNIT_EN_MAP[u] || u) : u;
+    return `${qStr} ${uStr}`;
+  }
+
   function numVal(v) {
     const n = parseFloat(v);
     return Number.isFinite(n) ? n : 0;
@@ -1013,25 +1190,16 @@
 
   function esc(str) {
     return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
   function emptyDay() {
-    return {
-      challans: [],
-      expenses: [],
-      cashCount: { n500: 0, n200: 0, n100: 0, n50: 0, n20: 0, n10: 0, coins: 0 }
-    };
+    return { challans: [], expenses: [], cashCount: { n500: 0, n200: 0, n100: 0, n50: 0, n20: 0, n10: 0, coins: 0 } };
   }
 
   function getDayData(dateIso) {
-    if (!state.dailyData[dateIso]) {
-      state.dailyData[dateIso] = emptyDay();
-    }
+    if (!state.dailyData[dateIso]) state.dailyData[dateIso] = emptyDay();
     const d = state.dailyData[dateIso];
     if (!Array.isArray(d.challans)) d.challans = [];
     if (!Array.isArray(d.expenses)) d.expenses = [];
@@ -1047,11 +1215,9 @@
         return {
           shops: Array.isArray(parsed.shops) ? parsed.shops : [],
           products: Array.isArray(parsed.products) && parsed.products.length ? parsed.products : DEFAULT_PRODUCTS.slice(),
-          dailyData: parsed.dailyData && typeof parsed.dailyData === 'object' ? parsed.dailyData : {},
-          invoiceCounter: parsed.invoiceCounter || 1
+          dailyData: parsed.dailyData && typeof parsed.dailyData === 'object' ? parsed.dailyData : {}
         };
       }
-      // Migrate from v1 if present
       const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
       if (rawV1) {
         const old = JSON.parse(rawV1);
@@ -1075,19 +1241,11 @@
         return {
           shops: Array.isArray(old.shops) ? old.shops : [],
           products: Array.isArray(old.products) && old.products.length ? old.products : DEFAULT_PRODUCTS.slice(),
-          dailyData,
-          invoiceCounter: 1
+          dailyData
         };
       }
-    } catch (e) {
-      console.error('Load state error:', e);
-    }
-    return {
-      shops: [],
-      products: DEFAULT_PRODUCTS.slice(),
-      dailyData: {},
-      invoiceCounter: 1
-    };
+    } catch (e) { console.error(e); }
+    return { shops: [], products: DEFAULT_PRODUCTS.slice(), dailyData: {} };
   }
 
   function saveState() {
@@ -1095,9 +1253,7 @@
       localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(state));
       const el = document.getElementById('autosaveStatus');
       if (el) el.textContent = `✓ ${selectedDate} • ${t('autoSaved')}`;
-    } catch (e) {
-      showToast(bi('ডেটা সেভ করতে সমস্যা হয়েছে', 'Failed to save locally'));
-    }
+    } catch (e) { showToast(bi('ডেটা সেভ করতে সমস্যা', 'Failed to save')); }
   }
 
   function showToast(msg) {
@@ -1108,7 +1264,7 @@
     el._timer = setTimeout(() => { el.style.display = 'none'; }, 2600);
   }
 
-  // ==================== ACCOUNTING HELPERS ====================
+  // ==================== ACCOUNTING ====================
   function getAllChallansFlat() {
     const list = [];
     Object.keys(state.dailyData).sort().forEach(dt => {
@@ -1124,17 +1280,6 @@
     const shop = state.shops.find(s => s.id === shopId);
     const opening = shop ? numVal(shop.openingDue) : 0;
     const all = getAllChallansFlat().filter(c => c.shopId === shopId && c.id !== excludeChallanId);
-    return opening + all.reduce((sum, c) => sum + (numVal(c.todayDue) - numVal(c.previousDuePaid)), 0);
-  }
-
-  function getShopDueBeforeChallan(challan) {
-    const shop = state.shops.find(s => s.id === challan.shopId);
-    const opening = shop ? numVal(shop.openingDue) : 0;
-    const all = getAllChallansFlat().filter(c =>
-      c.shopId === challan.shopId &&
-      c.id !== challan.id &&
-      (c.date < challan.date || (c.date === challan.date && (c.createdAt || 0) < (challan.createdAt || 0)))
-    );
     return opening + all.reduce((sum, c) => sum + (numVal(c.todayDue) - numVal(c.previousDuePaid)), 0);
   }
 
@@ -1155,36 +1300,15 @@
     const totalExpenses = day.expenses.reduce((s, e) => s + numVal(e.amount), 0);
     const netCashToHandover = totalCash - totalExpenses;
     return {
-      todayBillCash,
-      prevDueCash,
-      totalCash,
-      totalOnline,
-      totalCollection,
-      totalExpenses,
-      netCashToHandover,
-      totalOriginal,
-      totalRateCut,
-      totalReturn,
-      totalDue,
+      todayBillCash, prevDueCash, totalCash, totalOnline, totalCollection,
+      totalExpenses, netCashToHandover, totalOriginal, totalRateCut, totalReturn, totalDue,
       challanCount: day.challans.length
     };
   }
 
   function computeCashCountTotal(cc) {
-    return (numVal(cc.n500) * 500) +
-      (numVal(cc.n200) * 200) +
-      (numVal(cc.n100) * 100) +
-      (numVal(cc.n50) * 50) +
-      (numVal(cc.n20) * 20) +
-      (numVal(cc.n10) * 10) +
-      numVal(cc.coins);
-  }
-
-  function suggestNextInvoiceNo(dateIso) {
-    const day = getDayData(dateIso);
-    const compactDate = dateIso.replace(/-/g, '').slice(2); // YYMMDD
-    const nextSeq = day.challans.length + 1;
-    return `INV-${compactDate}-${String(nextSeq).padStart(2, '0')}`;
+    return (numVal(cc.n500) * 500) + (numVal(cc.n200) * 200) + (numVal(cc.n100) * 100) +
+      (numVal(cc.n50) * 50) + (numVal(cc.n20) * 20) + (numVal(cc.n10) * 10) + numVal(cc.coins);
   }
 
   function ensureShopRecord(name, phone) {
@@ -1195,18 +1319,28 @@
       if (cleanPhone && shop.phone !== cleanPhone) shop.phone = cleanPhone;
       return shop;
     }
-    shop = {
-      id: 'shop_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-      name: cleanName,
-      phone: cleanPhone,
-      area: '',
-      openingDue: 0
-    };
+    shop = { id: 'shop_' + Date.now() + '_' + Math.floor(Math.random() * 1000), name: cleanName, phone: cleanPhone, area: '', openingDue: 0 };
     state.shops.push(shop);
     return shop;
   }
 
-  // ==================== LANGUAGE & NAVIGATION ====================
+  function getNonEmptyItems(c) {
+    return (c.items || []).filter(it => (it.name || '').trim() && numVal(it.qty) > 0);
+  }
+
+  // Only non-zero (> 0) adjustment/payment lines for Challan Receipt, Image, A4 PDF & WhatsApp!
+  function getNonZeroFooterLines(c) {
+    const lines = [];
+    if (numVal(c.rateCutTotal) > 0.005) lines.push({ label: t('rateCut'), value: numVal(c.rateCutTotal), sign: '-', color: '#C86D14' });
+    if (numVal(c.goodsReturn) > 0.005) lines.push({ label: t('goodsReturn'), value: numVal(c.goodsReturn), sign: '-', color: '#C86D14' });
+    if (numVal(c.cashPaid) > 0.005) lines.push({ label: t('cashPaidToday'), value: numVal(c.cashPaid), sign: '', color: '#1B7A3E' });
+    if (numVal(c.onlinePaid) > 0.005) lines.push({ label: t('onlinePaidToday'), value: numVal(c.onlinePaid), sign: '', color: '#1565C0' });
+    if (numVal(c.previousDuePaid) > 0.005) lines.push({ label: t('prevDuePaid'), value: numVal(c.previousDuePaid), sign: '', color: '#0F5C44' });
+    if (numVal(c.todayDue) > 0.005) lines.push({ label: t('todayDue'), value: numVal(c.todayDue), sign: '', color: '#C62828', bold: true });
+    return lines;
+  }
+
+  // ==================== CHROME & NAVIGATION ====================
   window.setLang = function(mode) {
     langMode = mode;
     localStorage.setItem(LANG_KEY, mode);
@@ -1218,9 +1352,7 @@
     currentTab = tab;
     document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
     document.getElementById(`view-${tab}`).classList.add('active');
-    document.querySelectorAll('.nav-item').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.tab === tab);
-    });
+    document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
     document.getElementById('globalDateWrap').style.display = (tab === 'dashboard' || tab === 'cash') ? 'block' : 'none';
     renderActiveView();
   };
@@ -1235,10 +1367,7 @@
   window.shiftDate = function(delta) {
     const d = new Date(selectedDate + 'T00:00:00');
     d.setDate(d.getDate() + delta);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    selectedDate = `${y}-${m}-${day}`;
+    selectedDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     renderChrome();
     renderActiveView();
   };
@@ -1287,50 +1416,48 @@
         (c.shopPhone || '').includes(q);
     });
 
-    let expensesHtml = '';
-    if (day.expenses.length > 0) {
-      expensesHtml = `
-        <div class="card" style="border-color: rgba(200,109,20,0.4);">
-          <div class="card-header">
-            <h3 class="card-title c-orange">☕ ${t('dailyExpensesTitle')}</h3>
-            <strong class="c-orange">${rupee(s.totalExpenses)}</strong>
-          </div>
-          ${day.expenses.map(e => `
-            <div class="bd-row">
-              <div>
-                <strong>${esc(e.category)}</strong>
-                ${e.note ? `<div style="font-size:12px;color:var(--muted);">${esc(e.note)}</div>` : ''}
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <strong class="c-orange">${rupee(e.amount)}</strong>
-                <button class="btn btn-sm btn-danger-outline" onclick="deleteExpense('${e.id}')">✕</button>
-              </div>
-            </div>
-          `).join('')}
+    const expensesHtml = day.expenses.length > 0 ? `
+      <div class="card" style="border-color: rgba(200,109,20,0.4);">
+        <div class="card-header">
+          <h3 class="card-title c-orange">☕ ${t('dailyExpensesTitle')}</h3>
+          <strong class="c-orange">${rupee(s.totalExpenses)}</strong>
         </div>
-      `;
-    }
+        ${day.expenses.map(e => `
+          <div class="bd-row">
+            <div>
+              <strong>${esc(e.category)}</strong>
+              ${e.note ? `<div style="font-size:12px;color:var(--muted);">${esc(e.note)}</div>` : ''}
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong class="c-orange">${rupee(e.amount)}</strong>
+              <button class="btn btn-sm btn-danger-outline" onclick="deleteExpense('${e.id}')">✕</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
 
     const challansHtml = filteredChallans.length === 0 ? `
       <div class="empty-state">
         <div style="font-size:32px;margin-bottom:6px;">🧾</div>
         <div style="font-weight:800;margin-bottom:4px;">${t('noChallanEmpty')}</div>
-        <div style="font-size:12.5px;margin-bottom:12px;">${formatDateDisplay(selectedDate)}</div>
+        <div style="font-size:12.5px;margin-bottom:12px;">${formatDateDDMMYYYY(selectedDate)}</div>
         <button class="btn btn-primary" onclick="openChallanModal()">${t('newChallanBtn')}</button>
       </div>
     ` : filteredChallans.slice().reverse().map(c => {
+      const items = getNonEmptyItems(c);
       const shopDue = getShopCurrentDue(c.shopId);
-      const invLabel = c.invoiceNo ? `<span class="inv-badge">${t('invoiceNo')}: ${esc(c.invoiceNo)}</span>` : '';
-      const itemsPreview = (c.items || []).slice(0, 3).map(it => `${esc(it.name)} (${it.qty})`).join(' • ') +
-        ((c.items || []).length > 3 ? ` +${c.items.length - 3}` : '');
+      const invBadge = (c.invoiceNo || '').trim() ? `<span class="inv-badge">${t('invoiceNo')}: ${esc(c.invoiceNo)}</span>` : '';
+      const preview = items.slice(0, 3).map(it => `${esc(it.name)} (${it.qty} ${esc(it.unit || 'টি')})`).join(' • ') +
+        (items.length > 3 ? ` +${items.length - 3}` : '');
       return `
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
             <div>
-              ${invLabel}
+              ${invBadge}
               <div style="font-size:16px;font-weight:800;">${esc(c.shopName)}</div>
               <div style="font-size:12px;color:var(--muted);">
-                ${(c.items || []).length} ${bi('আইটেম', 'Items')} • ${formatDateDisplay(c.date || selectedDate)}
+                ${items.length} ${bi('আইটেম', 'Items')} • ${formatDateDDMMYYYY(c.date || selectedDate)}
                 ${c.shopPhone ? ` • <a href="tel:${esc(c.shopPhone)}" style="color:var(--primary);font-weight:700;text-decoration:none;">📞 ${esc(c.shopPhone)}</a>` : ''}
               </div>
             </div>
@@ -1339,20 +1466,24 @@
               <div style="font-size:11px;color:var(--muted);">${t('netBill')}</div>
             </div>
           </div>
-          ${itemsPreview ? `<div style="font-size:12px;color:var(--muted);margin-top:6px;">${itemsPreview}</div>` : ''}
+          ${preview ? `<div style="font-size:12px;color:var(--muted);margin-top:6px;">${preview}</div>` : ''}
           <div class="pills">
-            <span class="pill pill-green">${bi('নগদ', 'Cash')} ${rupee(c.cashPaid)}</span>
+            ${numVal(c.cashPaid) > 0 ? `<span class="pill pill-green">${bi('নগদ', 'Cash')} ${rupee(c.cashPaid)}</span>` : ''}
             ${numVal(c.onlinePaid) > 0 ? `<span class="pill pill-blue">UPI ${rupee(c.onlinePaid)}</span>` : ''}
             ${numVal(c.previousDuePaid) > 0 ? `<span class="pill pill-primary">${bi('পুরনো আদায়', 'Old Due')} ${rupee(c.previousDuePaid)}</span>` : ''}
-            ${Math.abs(numVal(c.rateCutTotal)) > 0.005 ? `<span class="pill pill-orange">${bi('রেট কাটা', 'Cut')} ${rupee(c.rateCutTotal)}</span>` : ''}
+            ${numVal(c.rateCutTotal) > 0.005 ? `<span class="pill pill-orange">${bi('রেট কাটা', 'Cut')} ${rupee(c.rateCutTotal)}</span>` : ''}
             ${numVal(c.goodsReturn) > 0 ? `<span class="pill pill-orange">${bi('ফেরত', 'Return')} ${rupee(c.goodsReturn)}</span>` : ''}
-            ${numVal(c.todayDue) > 0 ? `<span class="pill pill-red">${bi('আজ বাকি', 'Today Due')} ${rupee(c.todayDue)}</span>` : ''}
+            ${numVal(c.todayDue) > 0 ? `<span class="pill pill-red">${bi('বাকি', 'Due')} ${rupee(c.todayDue)}</span>` : ''}
             ${shopDue > 0 ? `<span class="pill pill-red">${bi('মোট বাকি', 'Total Due')} ${rupee(shopDue)}</span>` : ''}
           </div>
           <div class="divider"></div>
+          <div class="share-grid-3">
+            <button class="btn btn-sm btn-img" onclick="shareChallanImage('${c.id}')">🖼️ ${t('shareImageBtn')}</button>
+            <button class="btn btn-sm btn-pdf" onclick="shareChallanPdfFile('${c.id}')">📄 ${t('sharePdfBtn')}</button>
+            <button class="btn btn-sm btn-wa" onclick="shareChallanWhatsAppText('${c.id}')">💬 ${t('shareWaTextBtn')}</button>
+          </div>
           <div class="btn-row" style="margin-bottom:0;">
-            <button class="btn btn-sm btn-primary flex-1" onclick="openReceiptModal('${c.id}')">📄 ${t('receiptBtn')}</button>
-            <button class="btn btn-sm btn-wa flex-1" onclick="shareChallanWhatsAppText('${c.id}')">💬 WhatsApp</button>
+            <button class="btn btn-sm btn-outline flex-1" onclick="openReceiptModal('${c.id}')">👁️ ${t('previewChallanBtn')}</button>
             <button class="btn btn-sm btn-outline" onclick="openChallanModal('${c.id}')">✏️</button>
             <button class="btn btn-sm btn-danger-outline" onclick="deleteChallan('${c.id}')">🗑️</button>
           </div>
@@ -1399,7 +1530,7 @@
         <div class="metric-card">
           <div class="metric-label">🧾 ${t('totalOriginalBill')}</div>
           <div class="metric-val c-primary">${rupee(s.totalOriginal)}</div>
-          <div class="metric-sub">${s.totalReturn > 0 ? `${bi('ফেরত', 'Return')} ${rupee(s.totalReturn)}` : formatDateDisplay(selectedDate)}</div>
+          <div class="metric-sub">${s.totalReturn > 0 ? `${bi('ফেরত', 'Return')} ${rupee(s.totalReturn)}` : formatDateDDMMYYYY(selectedDate)}</div>
         </div>
         <div class="metric-card">
           <div class="metric-label">✂️ ${t('totalRateCut')}</div>
@@ -1426,7 +1557,7 @@
 
       <div class="card-header" style="margin-bottom:8px;">
         <h3 class="card-title">${t('challanListTitle')} (${filteredChallans.length})</h3>
-        <span style="font-size:12px;color:var(--muted);font-weight:700;">${formatDateDisplay(selectedDate)}</span>
+        <span style="font-size:12px;color:var(--muted);font-weight:700;">${formatDateDDMMYYYY(selectedDate)}</span>
       </div>
 
       ${challansHtml}
@@ -1436,7 +1567,6 @@
   window.onDashboardSearch = function(val) {
     dashboardSearch = val;
     renderDashboard();
-    // Refocus search box smoothly
     const sb = document.querySelector('#view-dashboard .search-box');
     if (sb) { sb.focus(); sb.setSelectionRange(sb.value.length, sb.value.length); }
   };
@@ -1509,23 +1639,13 @@
         </div>
       </div>
 
-      <!-- Detailed Boss Settlement Breakdown right above note inputs -->
       <div class="breakdown-box">
         <div style="font-size:14.5px;font-weight:800;color:var(--primary);margin-bottom:6px;">
           📊 ${t('bossBreakdownTitle')}
         </div>
-        <div class="bd-row">
-          <span>${t('totalCollectionToday')}</span>
-          <strong class="c-primary">${rupee(s.totalCollection)}</strong>
-        </div>
-        <div class="bd-row">
-          <span>${t('grossCashBreakdown')}</span>
-          <strong class="c-green">${rupee(s.totalCash)}</strong>
-        </div>
-        <div class="bd-row">
-          <span>${t('onlineUpi')}</span>
-          <strong class="c-blue">${rupee(s.totalOnline)}</strong>
-        </div>
+        <div class="bd-row"><span>${t('totalCollectionToday')}</span><strong class="c-primary">${rupee(s.totalCollection)}</strong></div>
+        <div class="bd-row"><span>${t('grossCashBreakdown')}</span><strong class="c-green">${rupee(s.totalCash)}</strong></div>
+        <div class="bd-row"><span>${t('onlineUpi')}</span><strong class="c-blue">${rupee(s.totalOnline)}</strong></div>
         <div class="bd-row" style="border-bottom:none;padding-bottom:2px;">
           <span>${t('totalExpensesDeducted')}</span>
           <strong class="c-orange">- ${rupee(s.totalExpenses)}</strong>
@@ -1537,7 +1657,6 @@
         </div>
       </div>
 
-      <!-- Denomination Inputs -->
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">💵 ${t('noteCounterTitle')}</h3>
@@ -1572,11 +1691,13 @@
         </div>
       </div>
 
-      <div class="btn-row">
-        <button class="btn btn-wa btn-full" onclick="shareBossPdfFile()">📄 ${t('bossPdfShareBtn')}</button>
-        <button class="btn btn-outline flex-1" onclick="printBossA4()">🖨️ ${t('printA4Btn')}</button>
-        <button class="btn btn-primary flex-1" onclick="sendBossWhatsAppText()">💬 ${t('bossWaSendBtn')}</button>
+      <!-- 3 Distinct Sharing Options + A4 Print for Boss Report -->
+      <div class="share-grid-3">
+        <button class="btn btn-sm btn-img" onclick="shareBossImage()">🖼️ ${t('shareImageBtn')}</button>
+        <button class="btn btn-sm btn-pdf" onclick="shareBossPdfFile()">📄 ${t('sharePdfBtn')}</button>
+        <button class="btn btn-sm btn-wa" onclick="sendBossWhatsAppText()">💬 ${t('shareWaTextBtn')}</button>
       </div>
+      <button class="btn btn-outline btn-full btn-sm" onclick="printBossA4()">🖨️ ${t('printA4Btn')}</button>
     `;
   }
 
@@ -1595,14 +1716,13 @@
   };
 
   window.resetNotes = function() {
-    const day = getDayData(selectedDate);
-    day.cashCount = { n500: 0, n200: 0, n100: 0, n50: 0, n20: 0, n10: 0, coins: 0 };
+    getDayData(selectedDate).cashCount = { n500: 0, n200: 0, n100: 0, n50: 0, n20: 0, n10: 0, coins: 0 };
     saveState();
     renderCashCounter();
     showToast(bi('নোটের হিসাব রিসেট হয়েছে', 'Cash counter reset'));
   };
 
-  // ==================== 3. SHOPS & CUSTOMER LEDGER ====================
+  // ==================== 3. SHOPS & LEDGER ====================
   function renderShops() {
     const q = shopsSearch.trim().toLowerCase();
     const filtered = state.shops.filter(s =>
@@ -1681,7 +1801,7 @@
         <div class="card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div>
             <div style="font-weight:800;font-size:14.5px;">${esc(p.name)}</div>
-            <div style="font-size:12px;color:var(--muted);">${t('unitLabel')}: ${esc(p.unit || '')}</div>
+            <div style="font-size:12px;color:var(--muted);">${t('unitLabel')}: ${esc(p.unit || 'টি')}</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <strong style="font-size:16px;color:var(--primary);">${rupee(p.rate)}</strong>
@@ -1707,18 +1827,14 @@
   let draftChallan = null;
 
   window.openChallanModal = function(editId = null, preselectedShopId = null) {
-    let existing = null;
-    if (editId) {
-      const all = getAllChallansFlat();
-      existing = all.find(c => c.id === editId) || null;
-    }
+    const existing = editId ? getAllChallansFlat().find(c => c.id === editId) : null;
     const preShop = preselectedShopId ? state.shops.find(s => s.id === preselectedShopId) : null;
     const initDate = existing ? (existing.date || selectedDate) : selectedDate;
 
     draftChallan = {
       id: existing ? existing.id : null,
       originalDate: existing ? (existing.date || selectedDate) : null,
-      invoiceNo: existing ? (existing.invoiceNo || '') : suggestNextInvoiceNo(initDate),
+      invoiceNo: existing ? (existing.invoiceNo || '') : '',
       date: initDate,
       shopId: existing ? existing.shopId : (preShop ? preShop.id : ''),
       shopName: existing ? existing.shopName : (preShop ? preShop.name : ''),
@@ -1727,15 +1843,16 @@
         ? existing.items.map(it => ({
             name: it.name,
             qty: it.qty,
+            unit: it.unit || 'টি',
             challanRate: it.challanRate,
             adjustedRate: it.adjustedRate,
             manualAdj: Math.abs(numVal(it.challanRate) - numVal(it.adjustedRate)) > 0.005
           }))
-        : [{ name: '', qty: 1, challanRate: '', adjustedRate: '', manualAdj: false }],
-      goodsReturn: existing ? (existing.goodsReturn || '') : '',
-      cashPaid: existing ? (existing.cashPaid || '') : '',
-      onlinePaid: existing ? (existing.onlinePaid || '') : '',
-      previousDuePaid: existing ? (existing.previousDuePaid || '') : '',
+        : [{ name: '', qty: 1, unit: 'টি', challanRate: '', adjustedRate: '', manualAdj: false }],
+      goodsReturn: existing && numVal(existing.goodsReturn) > 0 ? existing.goodsReturn : '',
+      cashPaid: existing && numVal(existing.cashPaid) > 0 ? existing.cashPaid : '',
+      onlinePaid: existing && numVal(existing.onlinePaid) > 0 ? existing.onlinePaid : '',
+      previousDuePaid: existing && numVal(existing.previousDuePaid) > 0 ? existing.previousDuePaid : '',
       note: existing ? (existing.note || '') : ''
     };
     renderChallanModal();
@@ -1744,19 +1861,20 @@
   function calcDraftTotals() {
     let orig = 0, fin = 0;
     draftChallan.items.forEach(it => {
+      if (!(it.name || '').trim() || numVal(it.qty) <= 0) return;
       const q = numVal(it.qty);
       const cr = numVal(it.challanRate);
       const ar = it.adjustedRate === '' ? cr : numVal(it.adjustedRate);
       orig += q * cr;
       fin += q * ar;
     });
-    const rateCut = orig - fin;
+    const rateCut = Math.max(0, orig - fin);
     const ret = Math.max(0, numVal(draftChallan.goodsReturn));
     const netPayable = Math.max(0, fin - ret);
     const cash = Math.max(0, numVal(draftChallan.cashPaid));
     const online = Math.max(0, numVal(draftChallan.onlinePaid));
     const prevPaid = Math.max(0, numVal(draftChallan.previousDuePaid));
-    const todayDue = netPayable - cash - online;
+    const todayDue = Math.max(0, netPayable - cash - online);
     const matchedShop = draftChallan.shopId
       ? state.shops.find(s => s.id === draftChallan.shopId)
       : state.shops.find(s => s.name.toLowerCase() === (draftChallan.shopName || '').trim().toLowerCase());
@@ -1778,8 +1896,8 @@
 
       <div class="grid-form-2">
         <div class="form-group">
-          <label class="form-label">${t('invoiceNo')}</label>
-          <input class="form-input" value="${esc(c.invoiceNo)}" placeholder="INV-001"
+          <label class="form-label">${t('invoiceNo')} (${bi('ঐচ্ছিক', 'Optional')})</label>
+          <input class="form-input" value="${esc(c.invoiceNo)}" placeholder="e.g. 101"
             oninput="draftChallan.invoiceNo = this.value" />
         </div>
         <div class="form-group">
@@ -1827,12 +1945,12 @@
       <div style="font-weight:800;font-size:13.5px;margin-bottom:8px;">💳 ${t('paymentSection')}</div>
 
       <div class="form-group">
-        <label class="form-label">${t('goodsReturn')}</label>
+        <label class="form-label">${t('goodsReturn')} (₹)</label>
         <input type="number" step="any" inputmode="decimal" class="form-input" value="${esc(c.goodsReturn)}" placeholder="0"
           oninput="draftChallan.goodsReturn = this.value; refreshDraftSummaryUI()" />
       </div>
 
-      <div class="chip-strip" id="draftPayChips">
+      <div class="chip-strip">
         <button type="button" class="chip" onclick="quickFillCash()">💵 ${t('fullCashChip')}</button>
         <button type="button" class="chip" onclick="quickFillUpi()">📱 ${t('fullUpiChip')}</button>
         ${tot.prevDue > 0 ? `<button type="button" class="chip" onclick="quickFillPrevDue()">🔄 ${t('clearOldDueChip')} (${rupee(tot.prevDue)})</button>` : ''}
@@ -1840,12 +1958,12 @@
 
       <div class="grid-form-2">
         <div class="form-group">
-          <label class="form-label">${t('cashPaidToday')}</label>
+          <label class="form-label">${t('cashPaidToday')} (₹)</label>
           <input id="inpCashPaid" type="number" step="any" inputmode="decimal" class="form-input" value="${esc(c.cashPaid)}" placeholder="0"
             oninput="draftChallan.cashPaid = this.value; refreshDraftSummaryUI()" />
         </div>
         <div class="form-group">
-          <label class="form-label">${t('onlinePaidToday')}</label>
+          <label class="form-label">${t('onlinePaidToday')} (₹)</label>
           <input id="inpOnlinePaid" type="number" step="any" inputmode="decimal" class="form-input" value="${esc(c.onlinePaid)}" placeholder="0"
             oninput="draftChallan.onlinePaid = this.value; refreshDraftSummaryUI()" />
         </div>
@@ -1853,7 +1971,7 @@
 
       <div class="grid-form-2">
         <div class="form-group">
-          <label class="form-label">${t('prevDuePaid')}</label>
+          <label class="form-label">${t('prevDuePaid')} (₹)</label>
           <input id="inpPrevDuePaid" type="number" step="any" inputmode="decimal" class="form-input" value="${esc(c.previousDuePaid)}" placeholder="0"
             oninput="draftChallan.previousDuePaid = this.value; refreshDraftSummaryUI()" />
         </div>
@@ -1880,33 +1998,40 @@
     const ar = it.adjustedRate === '' ? cr : numVal(it.adjustedRate);
     const cut = q * (cr - ar);
     const rowTot = q * ar;
+    const curUnit = UNIT_OPTIONS.includes(it.unit) ? it.unit : 'টি';
     return `
       <div class="item-editor-row">
         <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
           <input class="form-input" style="flex:1;padding:8px 10px;" value="${esc(it.name)}"
             placeholder="${t('itemName')} #${idx + 1}"
-            oninput="draftChallan.items[${idx}].name = this.value" />
+            oninput="draftChallan.items[${idx}].name = this.value; refreshDraftSummaryUI()" />
           ${draftChallan.items.length > 1 ? `<button type="button" class="btn btn-sm btn-danger-outline" onclick="removeDraftItem(${idx})">✕</button>` : ''}
         </div>
-        <div class="grid-form-3">
+        <div class="grid-item-row">
           <div>
-            <label class="form-label" style="font-size:10.5px;">${t('qty')}</label>
-            <input type="number" step="any" inputmode="decimal" class="form-input" style="padding:7px 8px;" value="${esc(it.qty)}"
+            <label class="form-label" style="font-size:10px;">${t('qty')}</label>
+            <input type="number" step="any" inputmode="decimal" class="form-input" style="padding:7px 6px;" value="${esc(it.qty)}"
               oninput="onDraftItemChange(${idx}, 'qty', this.value)" />
           </div>
           <div>
-            <label class="form-label" style="font-size:10.5px;">${t('challanRate')}</label>
-            <input type="number" step="any" inputmode="decimal" class="form-input" style="padding:7px 8px;" value="${esc(it.challanRate)}"
+            <label class="form-label" style="font-size:10px;">${t('unit')}</label>
+            <select class="form-select" style="padding:7px 4px;font-size:12.5px;" onchange="draftChallan.items[${idx}].unit = this.value">
+              ${UNIT_OPTIONS.map(u => `<option value="${u}" ${u === curUnit ? 'selected' : ''}>${u}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="form-label" style="font-size:10px;">${t('challanRate')}</label>
+            <input type="number" step="any" inputmode="decimal" class="form-input" style="padding:7px 6px;" value="${esc(it.challanRate)}"
               oninput="onDraftItemChange(${idx}, 'challanRate', this.value)" />
           </div>
           <div>
-            <label class="form-label" style="font-size:10.5px;">${t('adjustedRate')}</label>
-            <input id="adjRate_${idx}" type="number" step="any" inputmode="decimal" class="form-input" style="padding:7px 8px;" value="${esc(it.adjustedRate)}"
+            <label class="form-label" style="font-size:10px;">${t('adjustedRate')}</label>
+            <input id="adjRate_${idx}" type="number" step="any" inputmode="decimal" class="form-input" style="padding:7px 6px;" value="${esc(it.adjustedRate)}"
               oninput="onDraftItemChange(${idx}, 'adjustedRate', this.value)" />
           </div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;">
-          <span id="rowCut_${idx}" class="c-orange" style="font-weight:700;">${Math.abs(cut) > 0.005 ? `${t('rateCut')}: ${rupee(cut)}` : ''}</span>
+          <span id="rowCut_${idx}" class="c-orange" style="font-weight:700;">${cut > 0.005 ? `${t('rateCut')}: ${rupee(cut)}` : ''}</span>
           <strong id="rowTot_${idx}" class="c-primary">${t('total')}: ${rupee(rowTot)}</strong>
         </div>
       </div>
@@ -1945,7 +2070,7 @@
     const cut = q * (cr - ar);
     const cutEl = document.getElementById(`rowCut_${idx}`);
     const totEl = document.getElementById(`rowTot_${idx}`);
-    if (cutEl) cutEl.textContent = Math.abs(cut) > 0.005 ? `${t('rateCut')}: ${rupee(cut)}` : '';
+    if (cutEl) cutEl.textContent = cut > 0.005 ? `${t('rateCut')}: ${rupee(cut)}` : '';
     if (totEl) totEl.textContent = `${t('total')}: ${rupee(q * ar)}`;
     refreshDraftSummaryUI();
   };
@@ -1953,15 +2078,16 @@
   window.addProductToDraft = function(prodId) {
     const p = state.products.find(x => x.id === prodId);
     if (!p) return;
-    const emptyIdx = draftChallan.items.findIndex(x => !x.name.trim());
-    const item = { name: p.name, qty: 1, challanRate: p.rate, adjustedRate: p.rate, manualAdj: false };
+    const unit = UNIT_OPTIONS.includes(p.unit) ? p.unit : 'টি';
+    const emptyIdx = draftChallan.items.findIndex(x => !(x.name || '').trim());
+    const item = { name: p.name, qty: 1, unit, challanRate: p.rate, adjustedRate: p.rate, manualAdj: false };
     if (emptyIdx >= 0) draftChallan.items[emptyIdx] = item;
     else draftChallan.items.push(item);
     renderChallanModal();
   };
 
   window.addEmptyDraftItem = function() {
-    draftChallan.items.push({ name: '', qty: 1, challanRate: '', adjustedRate: '', manualAdj: false });
+    draftChallan.items.push({ name: '', qty: 1, unit: 'টি', challanRate: '', adjustedRate: '', manualAdj: false });
     renderChallanModal();
   };
 
@@ -1974,8 +2100,7 @@
     const tot = calcDraftTotals();
     draftChallan.cashPaid = String(tot.netPayable);
     draftChallan.onlinePaid = '';
-    const ce = document.getElementById('inpCashPaid');
-    const oe = document.getElementById('inpOnlinePaid');
+    const ce = document.getElementById('inpCashPaid'), oe = document.getElementById('inpOnlinePaid');
     if (ce) ce.value = draftChallan.cashPaid;
     if (oe) oe.value = '';
     refreshDraftSummaryUI();
@@ -1985,8 +2110,7 @@
     const tot = calcDraftTotals();
     draftChallan.onlinePaid = String(tot.netPayable);
     draftChallan.cashPaid = '';
-    const ce = document.getElementById('inpCashPaid');
-    const oe = document.getElementById('inpOnlinePaid');
+    const ce = document.getElementById('inpCashPaid'), oe = document.getElementById('inpOnlinePaid');
     if (ce) ce.value = '';
     if (oe) oe.value = draftChallan.onlinePaid;
     refreshDraftSummaryUI();
@@ -2011,12 +2135,13 @@
     if (!box) return;
     box.innerHTML = `
       <div class="bd-row"><span>${t('totalOriginalBill')}</span><strong>${rupee(tot.orig)}</strong></div>
-      <div class="bd-row"><span>${t('totalRateCut')}</span><strong class="c-orange">- ${rupee(tot.rateCut)}</strong></div>
-      ${tot.ret > 0 ? `<div class="bd-row"><span>${t('goodsReturn')}</span><strong class="c-orange">- ${rupee(tot.ret)}</strong></div>` : ''}
+      ${tot.rateCut > 0.005 ? `<div class="bd-row"><span>${t('totalRateCut')}</span><strong class="c-orange">- ${rupee(tot.rateCut)}</strong></div>` : ''}
+      ${tot.ret > 0.005 ? `<div class="bd-row"><span>${t('goodsReturn')}</span><strong class="c-orange">- ${rupee(tot.ret)}</strong></div>` : ''}
       <div class="bd-row bd-hero"><span>${t('netBill')}</span><span>${rupee(tot.netPayable)}</span></div>
-      <div class="bd-row"><span>${t('todayDue')}</span><strong class="${tot.todayDue > 0 ? 'c-red' : 'c-green'}">${rupee(tot.todayDue)}</strong></div>
-      <div class="bd-row"><span>${t('prevDueShop')}</span><strong>${rupee(tot.prevDue)}</strong></div>
-      ${tot.prevPaid > 0 ? `<div class="bd-row"><span>${t('prevDuePaid')}</span><strong class="c-green">- ${rupee(tot.prevPaid)}</strong></div>` : ''}
+      <div style="font-size:11.5px;color:var(--muted);text-align:right;margin-bottom:4px;">${amountInWordsForMode(tot.netPayable)}</div>
+      ${tot.todayDue > 0.005 ? `<div class="bd-row"><span>${t('todayDue')}</span><strong class="c-red">${rupee(tot.todayDue)}</strong></div>` : ''}
+      ${tot.prevDue > 0.005 ? `<div class="bd-row"><span>${t('prevDueShop')}</span><strong>${rupee(tot.prevDue)}</strong></div>` : ''}
+      ${tot.prevPaid > 0.005 ? `<div class="bd-row"><span>${t('prevDuePaid')}</span><strong class="c-green">- ${rupee(tot.prevPaid)}</strong></div>` : ''}
       <div class="bd-row" style="font-size:15px;font-weight:800;">
         <span>${t('updatedTotalDue')}</span>
         <span class="${tot.updatedTotalDue > 0 ? 'c-red' : 'c-green'}">${rupee(tot.updatedTotalDue)}</span>
@@ -2026,8 +2151,9 @@
 
   window.saveDraftChallan = function() {
     const c = draftChallan;
+    // Strictly auto-ignore blank item rows (0 qty or empty name)
     const validItems = c.items
-      .filter(it => it.name.trim() && numVal(it.qty) > 0)
+      .filter(it => (it.name || '').trim() && numVal(it.qty) > 0)
       .map(it => {
         const qty = numVal(it.qty);
         const cr = numVal(it.challanRate);
@@ -2035,34 +2161,35 @@
         return {
           name: it.name.trim(),
           qty,
+          unit: it.unit || 'টি',
           challanRate: cr,
           adjustedRate: ar,
           originalTotal: qty * cr,
           finalTotal: qty * ar,
-          rateCutDiff: qty * (cr - ar)
+          rateCutDiff: Math.max(0, qty * (cr - ar))
         };
       });
 
     if (!c.shopName.trim() || validItems.length === 0) {
-      showToast(bi('দোকানের নাম ও কমপক্ষে ১টি মাল দিন', 'Enter Shop Name and at least 1 item'));
+      showToast(bi('দোকানের নাম ও কমপক্ষে ১টি মাল দিন', 'Enter Shop Name and at least 1 valid item'));
       return;
     }
 
     const shop = ensureShopRecord(c.shopName, c.shopPhone);
     const originalBill = validItems.reduce((s, i) => s + i.originalTotal, 0);
     const finalBill = validItems.reduce((s, i) => s + i.finalTotal, 0);
-    const rateCutTotal = originalBill - finalBill;
+    const rateCutTotal = Math.max(0, originalBill - finalBill);
     const goodsReturn = Math.max(0, numVal(c.goodsReturn));
     const netPayable = Math.max(0, finalBill - goodsReturn);
     const cashPaid = Math.max(0, numVal(c.cashPaid));
     const onlinePaid = Math.max(0, numVal(c.onlinePaid));
     const previousDuePaid = Math.max(0, numVal(c.previousDuePaid));
-    const todayDue = netPayable - cashPaid - onlinePaid;
+    const todayDue = Math.max(0, netPayable - cashPaid - onlinePaid);
 
     const targetDate = c.date || selectedDate;
     const record = {
       id: c.id || ('ch_' + Date.now() + '_' + Math.floor(Math.random() * 1000)),
-      invoiceNo: (c.invoiceNo || suggestNextInvoiceNo(targetDate)).trim(),
+      invoiceNo: (c.invoiceNo || '').trim(),
       date: targetDate,
       shopId: shop.id,
       shopName: shop.name,
@@ -2081,7 +2208,6 @@
       createdAt: Date.now()
     };
 
-    // If editing and date changed, remove from old date
     if (c.id && c.originalDate && state.dailyData[c.originalDate]) {
       const oldDay = state.dailyData[c.originalDate];
       const existingObj = oldDay.challans.find(x => x.id === c.id);
@@ -2114,21 +2240,20 @@
     showToast(bi('চালান ডিলিট হয়েছে', 'Challan deleted'));
   };
 
-  // ==================== EXPENSE MODAL ====================
+  // ==================== EXPENSE, SHOP, PRODUCT & BACKUP MODALS ====================
   window.openExpenseModal = function() {
-    let selectedCat = EXPENSE_PRESETS[0][langMode];
     openModal(`
       <div class="card-header">
         <h3 class="card-title">☕ ${t('expenseTitle')}</h3>
         <button class="btn btn-sm btn-outline" onclick="closeModal()">✕</button>
       </div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${t('dateLabel')}: <strong>${formatDateDisplay(selectedDate)}</strong></div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${t('dateLabel')}: <strong>${formatDateDDMMYYYY(selectedDate)}</strong></div>
       <div class="chip-strip" id="expPresetStrip">
         ${EXPENSE_PRESETS.map((p, i) => `
-          <button type="button" class="chip ${i===0 ? 'selected' : ''}" onclick="selectExpensePreset(this, '${esc(p[langMode])}')">${esc(p[langMode])}</button>
+          <button type="button" class="chip ${i === 0 ? 'selected' : ''}" onclick="selectExpensePreset(this, '${esc(p[langMode])}')">${esc(p[langMode])}</button>
         `).join('')}
       </div>
-      <input type="hidden" id="expCatVal" value="${esc(selectedCat)}" />
+      <input type="hidden" id="expCatVal" value="${esc(EXPENSE_PRESETS[0][langMode])}" />
       <div class="form-group">
         <label class="form-label">${t('expenseAmount')}</label>
         <input type="number" step="any" inputmode="decimal" id="expAmtInput" class="form-input" placeholder="₹ 50" autofocus />
@@ -2154,12 +2279,8 @@
     const cat = document.getElementById('expCatVal').value || EXPENSE_PRESETS[0][langMode];
     const amt = numVal(document.getElementById('expAmtInput').value);
     const note = (document.getElementById('expNoteInput').value || '').trim();
-    if (amt <= 0) {
-      showToast(bi('সঠিক খরচের পরিমাণ দিন', 'Enter valid amount'));
-      return;
-    }
-    const day = getDayData(selectedDate);
-    day.expenses.push({ id: 'exp_' + Date.now(), date: selectedDate, category: cat, note, amount: amt });
+    if (amt <= 0) return showToast(bi('সঠিক খরচের পরিমাণ দিন', 'Enter valid amount'));
+    getDayData(selectedDate).expenses.push({ id: 'exp_' + Date.now(), date: selectedDate, category: cat, note, amount: amt });
     saveState();
     closeModal();
     renderActiveView();
@@ -2173,7 +2294,6 @@
     renderActiveView();
   };
 
-  // ==================== SHOP & LEDGER MODALS ====================
   window.openShopModal = function(editId = null) {
     const s = editId ? state.shops.find(x => x.id === editId) : null;
     openModal(`
@@ -2181,22 +2301,10 @@
         <h3 class="card-title">🏪 ${s ? bi('দোকান এডিট', 'Edit Shop') : t('addShopBtn').replace('+ ', '')}</h3>
         <button class="btn btn-sm btn-outline" onclick="closeModal()">✕</button>
       </div>
-      <div class="form-group">
-        <label class="form-label">${t('shopName')} *</label>
-        <input id="shopNameInp" class="form-input" value="${esc(s ? s.name : '')}" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">${t('mobileNo')}</label>
-        <input id="shopPhoneInp" type="tel" class="form-input" value="${esc(s ? s.phone : '')}" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">${t('areaLabel')}</label>
-        <input id="shopAreaInp" class="form-input" value="${esc(s ? s.area : '')}" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">${t('openingDue')}</label>
-        <input id="shopOpenDueInp" type="number" step="any" class="form-input" value="${esc(s ? s.openingDue : 0)}" />
-      </div>
+      <div class="form-group"><label class="form-label">${t('shopName')} *</label><input id="shopNameInp" class="form-input" value="${esc(s ? s.name : '')}" /></div>
+      <div class="form-group"><label class="form-label">${t('mobileNo')}</label><input id="shopPhoneInp" type="tel" class="form-input" value="${esc(s ? s.phone : '')}" /></div>
+      <div class="form-group"><label class="form-label">${t('areaLabel')}</label><input id="shopAreaInp" class="form-input" value="${esc(s ? s.area : '')}" /></div>
+      <div class="form-group"><label class="form-label">${t('openingDue')}</label><input id="shopOpenDueInp" type="number" step="any" class="form-input" value="${esc(s ? s.openingDue : 0)}" /></div>
       <div class="btn-row" style="margin-bottom:0;">
         ${s ? `<button class="btn btn-danger-outline" onclick="deleteShop('${s.id}')">🗑️</button>` : ''}
         <button class="btn btn-outline flex-1" onclick="closeModal()">${t('cancelBtn')}</button>
@@ -2252,62 +2360,53 @@
         </div>
         <button class="btn btn-sm btn-outline" onclick="closeModal()">✕</button>
       </div>
-
       <div class="breakdown-box">
         <div class="bd-row"><span>${t('openingDue')}</span><strong>${rupee(shop.openingDue)}</strong></div>
         <div class="bd-row bd-hero"><span>${t('updatedTotalDue')}</span><span class="${due > 0 ? 'c-red' : 'c-green'}">${rupee(due)}</span></div>
       </div>
-
       <div class="btn-row">
         <button class="btn btn-sm btn-primary flex-1" onclick="openChallanModal(null, '${shop.id}')">${t('newChallanBtn')}</button>
         <button class="btn btn-sm btn-wa flex-1" onclick="shareShopLedgerWhatsApp('${shop.id}')">💬 WhatsApp</button>
         ${shop.phone ? `<a class="btn btn-sm btn-outline" style="text-decoration:none;" href="tel:${esc(shop.phone)}">📞 ${t('callBtn')}</a>` : ''}
       </div>
-
       ${challans.length === 0 ? `<div class="empty-state">${bi('কোনো চালান ইতিহাস নেই', 'No challan history yet')}</div>` : challans.map(c => `
         <div class="card" style="padding:10px 12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              ${c.invoiceNo ? `<span class="inv-badge">${esc(c.invoiceNo)}</span> ` : ''}
-              <strong>${formatDateDisplay(c.date)}</strong>
-            </div>
+            <div>${c.invoiceNo ? `<span class="inv-badge">${esc(c.invoiceNo)}</span> ` : ''}<strong>${formatDateDDMMYYYY(c.date)}</strong></div>
             <strong class="c-primary">${rupee(c.netPayable)}</strong>
           </div>
           <div class="pills">
-            <span class="pill pill-green">${bi('নগদ', 'Cash')} ${rupee(c.cashPaid)}</span>
+            ${numVal(c.cashPaid) > 0 ? `<span class="pill pill-green">${bi('নগদ', 'Cash')} ${rupee(c.cashPaid)}</span>` : ''}
             ${numVal(c.onlinePaid) > 0 ? `<span class="pill pill-blue">UPI ${rupee(c.onlinePaid)}</span>` : ''}
             ${numVal(c.previousDuePaid) > 0 ? `<span class="pill pill-primary">${bi('পুরনো আদায়', 'Old')} ${rupee(c.previousDuePaid)}</span>` : ''}
-            <span class="pill pill-red">${bi('বাকি', 'Due')} ${rupee(c.todayDue)}</span>
+            ${numVal(c.todayDue) > 0 ? `<span class="pill pill-red">${bi('বাকি', 'Due')} ${rupee(c.todayDue)}</span>` : ''}
           </div>
-          <div style="margin-top:8px;display:flex;gap:6px;">
-            <button class="btn btn-sm btn-outline flex-1" onclick="openReceiptModal('${c.id}')">📄 ${t('receiptBtn')}</button>
-            <button class="btn btn-sm btn-wa flex-1" onclick="shareChallanWhatsAppText('${c.id}')">💬 WA</button>
+          <div class="share-grid-3" style="margin-top:8px;margin-bottom:0;">
+            <button class="btn btn-sm btn-img" onclick="shareChallanImage('${c.id}')">🖼️ ${bi('ছবি', 'Img')}</button>
+            <button class="btn btn-sm btn-pdf" onclick="shareChallanPdfFile('${c.id}')">📄 PDF</button>
+            <button class="btn btn-sm btn-wa" onclick="shareChallanWhatsAppText('${c.id}')">💬 WA</button>
           </div>
         </div>
       `).join('')}
     `);
   };
 
-  // ==================== PRODUCT MODAL ====================
   window.openProductModal = function(editId = null) {
     const p = editId ? state.products.find(x => x.id === editId) : null;
+    const curUnit = p && UNIT_OPTIONS.includes(p.unit) ? p.unit : 'বস্তা';
     openModal(`
       <div class="card-header">
         <h3 class="card-title">📦 ${p ? bi('মাল এডিট', 'Edit Product') : t('addProductBtn').replace('+ ', '')}</h3>
         <button class="btn btn-sm btn-outline" onclick="closeModal()">✕</button>
       </div>
-      <div class="form-group">
-        <label class="form-label">${t('itemName')} *</label>
-        <input id="prodNameInp" class="form-input" value="${esc(p ? p.name : '')}" />
-      </div>
+      <div class="form-group"><label class="form-label">${t('itemName')} *</label><input id="prodNameInp" class="form-input" value="${esc(p ? p.name : '')}" /></div>
       <div class="grid-form-2">
-        <div class="form-group">
-          <label class="form-label">${t('standardRate')}</label>
-          <input id="prodRateInp" type="number" step="any" class="form-input" value="${esc(p ? p.rate : '')}" />
-        </div>
+        <div class="form-group"><label class="form-label">${t('standardRate')}</label><input id="prodRateInp" type="number" step="any" class="form-input" value="${esc(p ? p.rate : '')}" /></div>
         <div class="form-group">
           <label class="form-label">${t('unitLabel')}</label>
-          <input id="prodUnitInp" class="form-input" value="${esc(p ? p.unit : 'বস্তা/Bag')}" />
+          <select id="prodUnitInp" class="form-select">
+            ${UNIT_OPTIONS.map(u => `<option value="${u}" ${u === curUnit ? 'selected' : ''}>${u}</option>`).join('')}
+          </select>
         </div>
       </div>
       <div class="btn-row" style="margin-bottom:0;">
@@ -2320,7 +2419,7 @@
   window.saveProduct = function(id) {
     const name = (document.getElementById('prodNameInp').value || '').trim();
     const rate = Math.max(0, numVal(document.getElementById('prodRateInp').value));
-    const unit = (document.getElementById('prodUnitInp').value || 'বস্তা/Bag').trim();
+    const unit = document.getElementById('prodUnitInp').value || 'টি';
     if (!name) return showToast(bi('মালের নাম দিন', 'Enter item name'));
     if (id) {
       const p = state.products.find(x => x.id === id);
@@ -2340,84 +2439,6 @@
     renderProducts();
   };
 
-  // ==================== RECEIPT PREVIEW MODAL ====================
-  function findChallanById(id) {
-    return getAllChallansFlat().find(c => c.id === id) || null;
-  }
-
-  window.openReceiptModal = function(challanId) {
-    const c = findChallanById(challanId);
-    if (!c) return;
-    const prevDue = getShopDueBeforeChallan(c);
-    const updatedDue = prevDue + numVal(c.todayDue) - numVal(c.previousDuePaid);
-
-    openModal(`
-      <div class="card-header">
-        <div>
-          <h3 class="card-title c-primary">🧾 ${t('receiptTitle')}</h3>
-          <div style="font-size:12px;color:var(--muted);">
-            ${c.invoiceNo ? `<strong>${t('invoiceNo')}: ${esc(c.invoiceNo)}</strong> • ` : ''}${formatDateDisplay(c.date)}
-          </div>
-        </div>
-        <button class="btn btn-sm btn-outline" onclick="closeModal()">✕</button>
-      </div>
-
-      <div style="background:var(--bg);padding:10px 12px;border-radius:12px;margin-bottom:10px;">
-        <div style="font-weight:800;font-size:15.5px;">${esc(c.shopName)}</div>
-        ${c.shopPhone ? `<div style="font-size:12px;color:var(--muted);">${t('mobileNo')}: ${esc(c.shopPhone)}</div>` : ''}
-      </div>
-
-      <div style="overflow-x:auto;margin-bottom:10px;">
-        <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
-          <thead>
-            <tr style="background:var(--primary);color:#fff;">
-              <th style="padding:7px 6px;text-align:left;">${t('itemName')}</th>
-              <th style="padding:7px 6px;text-align:right;">${t('qty')}</th>
-              <th style="padding:7px 6px;text-align:right;">${t('adjustedRate')}</th>
-              <th style="padding:7px 6px;text-align:right;">${t('total')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${(c.items || []).map(it => `
-              <tr style="border-bottom:1px solid var(--border);">
-                <td style="padding:7px 6px;">
-                  <strong>${esc(it.name)}</strong>
-                  ${Math.abs(numVal(it.rateCutDiff)) > 0.005 ? `<div style="font-size:11px;color:var(--accent);">${t('challanRate')}: ${rupee(it.challanRate)} • ${t('rateCut')}: -${rupee(it.rateCutDiff)}</div>` : ''}
-                </td>
-                <td style="padding:7px 6px;text-align:right;">${it.qty}</td>
-                <td style="padding:7px 6px;text-align:right;">${rupee(it.adjustedRate)}</td>
-                <td style="padding:7px 6px;text-align:right;font-weight:700;">${rupee(it.finalTotal)}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      </div>
-
-      <div class="breakdown-box">
-        <div class="bd-row"><span>${t('totalOriginalBill')}</span><strong>${rupee(c.originalBill)}</strong></div>
-        ${Math.abs(numVal(c.rateCutTotal)) > 0.005 ? `<div class="bd-row"><span>${t('totalRateCut')}</span><strong class="c-orange">- ${rupee(c.rateCutTotal)}</strong></div>` : ''}
-        ${numVal(c.goodsReturn) > 0 ? `<div class="bd-row"><span>${t('goodsReturn')}</span><strong class="c-orange">- ${rupee(c.goodsReturn)}</strong></div>` : ''}
-        <div class="bd-row bd-hero"><span>${t('netBill')}</span><span>${rupee(c.netPayable)}</span></div>
-        <div class="bd-row"><span>${t('cashPaidToday')}</span><strong class="c-green">${rupee(c.cashPaid)}</strong></div>
-        ${numVal(c.onlinePaid) > 0 ? `<div class="bd-row"><span>${t('onlinePaidToday')}</span><strong class="c-blue">${rupee(c.onlinePaid)}</strong></div>` : ''}
-        ${numVal(c.previousDuePaid) > 0 ? `<div class="bd-row"><span>${t('prevDuePaid')}</span><strong class="c-green">${rupee(c.previousDuePaid)}</strong></div>` : ''}
-        <div class="bd-row"><span>${t('todayDue')}</span><strong>${rupee(c.todayDue)}</strong></div>
-        <div class="bd-row"><span>${t('prevDueShop')}</span><strong>${rupee(prevDue)}</strong></div>
-        <div class="bd-row" style="font-size:15.5px;font-weight:800;">
-          <span>${t('updatedTotalDue')}</span>
-          <span class="${updatedDue > 0 ? 'c-red' : 'c-green'}">${rupee(updatedDue)}</span>
-        </div>
-      </div>
-
-      <div class="btn-row" style="margin-bottom:0;">
-        <button class="btn btn-wa btn-full" onclick="shareChallanPdfFile('${c.id}')">📄 ${t('sharePdfWaBtn')}</button>
-        <button class="btn btn-outline flex-1" onclick="printChallanA4('${c.id}')">🖨️ ${t('printA4Btn')}</button>
-        <button class="btn btn-primary flex-1" onclick="shareChallanWhatsAppText('${c.id}')">💬 ${t('shareWaTextBtn')}</button>
-      </div>
-    `);
-  };
-
-  // ==================== BACKUP & RESTORE MODAL ====================
   window.openBackupModal = function() {
     openModal(`
       <div class="card-header">
@@ -2456,24 +2477,95 @@
           state = {
             shops: Array.isArray(parsed.shops) ? parsed.shops : [],
             products: Array.isArray(parsed.products) && parsed.products.length ? parsed.products : DEFAULT_PRODUCTS.slice(),
-            dailyData: parsed.dailyData,
-            invoiceCounter: parsed.invoiceCounter || 1
+            dailyData: parsed.dailyData
           };
           saveState();
           closeModal();
           renderActiveView();
           showToast(bi('রিস্টোর সফল হয়েছে!', 'Backup restored successfully!'));
-        } else {
-          showToast(bi('ফাইল ফরম্যাট সঠিক নয়', 'Invalid backup JSON file'));
-        }
-      } catch (e) {
-        showToast(bi('ফাইল পড়া যায়নি', 'Could not read JSON file'));
-      }
+        } else { showToast(bi('ফাইল ফরম্যাট সঠিক নয়', 'Invalid JSON file')); }
+      } catch (e) { showToast(bi('ফাইল পড়া যায়নি', 'Could not read file')); }
     };
     reader.readAsText(file);
   };
 
-  // ==================== WHATSAPP TEXT SHARING ====================
+  // ==================== TRADITIONAL CHALLAN PREVIEW MODAL ====================
+  function findChallanById(id) {
+    return getAllChallansFlat().find(c => c.id === id) || null;
+  }
+
+  window.openReceiptModal = function(challanId) {
+    const c = findChallanById(challanId);
+    if (!c) return;
+    const items = getNonEmptyItems(c);
+    const nonZeroLines = getNonZeroFooterLines(c);
+    const takaWord = langMode === 'en' ? 'Rs.' : 'টাকা';
+
+    openModal(`
+      <div class="card-header">
+        <h3 class="card-title c-primary">🧾 ${t('challanHeading')}</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal()">✕</button>
+      </div>
+
+      <div class="trad-challan-paper">
+        <div class="trad-title">${t('challanHeading')}</div>
+        <div class="trad-meta">
+          <div>
+            <div><strong>${t('buyerName')}:</strong> ${esc(c.shopName)}</div>
+            <div><strong>${t('dateLabel')}:</strong> ${formatChallanDate(c.date)}</div>
+          </div>
+          ${(c.invoiceNo || '').trim() ? `<div style="text-align:right;"><strong>${t('invoiceNo')}:</strong> ${esc(c.invoiceNo)}</div>` : ''}
+        </div>
+
+        <table class="trad-table">
+          <thead>
+            <tr>
+              <th style="width:36px;">${t('colSl')}</th>
+              <th>${t('colDesc')}</th>
+              <th>${t('colQty')}</th>
+              <th>${t('colUnitRate')}</th>
+              <th>${t('colTotalPrice')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${items.map((it, i) => `
+              <tr>
+                <td class="trad-center">${langMode === 'bn' ? toBnDigits(i + 1) : (i + 1)}</td>
+                <td><strong>${esc(it.name)}</strong></td>
+                <td class="trad-center">${esc(formatQtyUnit(it.qty, it.unit))}</td>
+                <td class="trad-num">${plainAmt(it.adjustedRate)}</td>
+                <td class="trad-num"><strong>${plainAmt(it.finalTotal)}</strong></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+
+        <div class="trad-footer-totals">
+          <div style="font-size:15px;font-weight:900;">${t('grandTotalTaka')}: ${plainAmt(c.netPayable)} ${takaWord}</div>
+          <div class="trad-words">${esc(amountInWordsForMode(c.netPayable))}</div>
+          ${nonZeroLines.map(ln => `
+            <div style="color:${ln.color};font-weight:${ln.bold ? '800' : '700'};font-size:13px;">
+              ${esc(ln.label)}: ${ln.sign}${plainAmt(ln.value)} ${takaWord}
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="trad-sign-row">
+          <div>${t('signatureLbl')}: ___________________</div>
+          <div style="text-align:right;font-weight:700;">${esc(t('preparedBy'))}</div>
+        </div>
+      </div>
+
+      <div class="share-grid-3">
+        <button class="btn btn-sm btn-img" onclick="shareChallanImage('${c.id}')">🖼️ ${t('shareImageBtn')}</button>
+        <button class="btn btn-sm btn-pdf" onclick="shareChallanPdfFile('${c.id}')">📄 ${t('sharePdfBtn')}</button>
+        <button class="btn btn-sm btn-wa" onclick="shareChallanWhatsAppText('${c.id}')">💬 ${t('shareWaTextBtn')}</button>
+      </div>
+      <button class="btn btn-outline btn-full btn-sm" onclick="printChallanA4('${c.id}')">🖨️ ${t('printA4Btn')}</button>
+    `);
+  };
+
+  // ==================== 3. WHATSAPP TEXT SHARING (STRICTLY NON-ZERO) ====================
   function openWhatsAppUrl(phone, text) {
     const digits = (phone || '').replace(/\D/g, '').slice(-10);
     const base = digits.length === 10 ? `https://wa.me/91${digits}?text=` : 'https://wa.me/?text=';
@@ -2483,36 +2575,25 @@
   window.shareChallanWhatsAppText = function(challanId) {
     const c = findChallanById(challanId);
     if (!c) return;
-    const prevDue = getShopDueBeforeChallan(c);
-    const updatedDue = prevDue + numVal(c.todayDue) - numVal(c.previousDuePaid);
+    const items = getNonEmptyItems(c);
+    const nonZeroLines = getNonZeroFooterLines(c);
+    const takaWord = langMode === 'en' ? 'Rs.' : 'টাকা';
 
     const lines = [
-      `🧾 *${t('receiptTitle')}*`,
+      `🧾 *${t('challanHeading')}*`,
       '━━━━━━━━━━━━━━━',
-      c.invoiceNo ? `🔢 ${t('invoiceNo')}: *${c.invoiceNo}*` : '',
-      `🏪 ${t('shopName')}: *${c.shopName}*`,
-      c.shopPhone ? `📞 ${t('mobileNo')}: ${c.shopPhone}` : '',
-      `📅 ${t('dateLabel')}: ${formatDateDisplay(c.date)}`,
+      `🏪 ${t('buyerName')}: *${c.shopName}*`,
+      `📅 ${t('dateLabel')}: ${formatChallanDate(c.date)}`,
+      (c.invoiceNo || '').trim() ? `🔢 ${t('invoiceNo')}: ${c.invoiceNo}` : '',
       '━━━━━━━━━━━━━━━',
-      `📦 *${t('itemsSection')}:*`,
-      ...(c.items || []).map((it, i) => {
-        const cutInfo = Math.abs(numVal(it.rateCutDiff)) > 0.005 ? ` (${t('challanRate')}: ${rupee(it.challanRate)})` : '';
-        return `${i + 1}. ${it.name}: ${it.qty} × ${rupee(it.adjustedRate)}${cutInfo} = *${rupee(it.finalTotal)}*`;
-      }),
+      ...items.map((it, idx) => `${idx + 1}. ${it.name} — ${formatQtyUnit(it.qty, it.unit)} × ${plainAmt(it.adjustedRate)} = *${plainAmt(it.finalTotal)} ${takaWord}*`),
       '━━━━━━━━━━━━━━━',
-      `${t('totalOriginalBill')}: ${rupee(c.originalBill)}`,
-      Math.abs(numVal(c.rateCutTotal)) > 0.005 ? `${t('totalRateCut')}: -${rupee(c.rateCutTotal)}` : '',
-      numVal(c.goodsReturn) > 0 ? `${t('goodsReturn')}: -${rupee(c.goodsReturn)}` : '',
-      `*${t('netBill')}: ${rupee(c.netPayable)}*`,
-      `💵 ${t('cashPaidToday')}: ${rupee(c.cashPaid)}`,
-      numVal(c.onlinePaid) > 0 ? `📱 ${t('onlinePaidToday')}: ${rupee(c.onlinePaid)}` : '',
-      numVal(c.previousDuePaid) > 0 ? `🔄 ${t('prevDuePaid')}: ${rupee(c.previousDuePaid)}` : '',
-      `📌 ${t('todayDue')}: ${rupee(c.todayDue)}`,
-      `📒 ${t('prevDueShop')}: ${rupee(prevDue)}`,
-      `🔴 *${t('updatedTotalDue')}: ${rupee(updatedDue)}*`,
-      c.note ? `📝 ${t('noteOptional')}: ${c.note}` : '',
+      `*${t('grandTotalTaka')}: ${plainAmt(c.netPayable)} ${takaWord}*`,
+      amountInWordsForMode(c.netPayable),
+      ...nonZeroLines.map(ln => `${ln.label}: ${ln.sign}${plainAmt(ln.value)} ${takaWord}`),
+      (c.note || '').trim() ? `📝 ${t('noteOptional')}: ${c.note}` : '',
       '━━━━━━━━━━━━━━━',
-      bi('ধন্যবাদ! 🙏', 'Thank you! 🙏')
+      t('preparedBy')
     ].filter(Boolean);
 
     openWhatsAppUrl(c.shopPhone, lines.join('\n'));
@@ -2528,12 +2609,19 @@
       '━━━━━━━━━━━━━━━',
       `🏪 ${t('shopName')}: *${shop.name}*`,
       shop.phone ? `📞 ${t('mobileNo')}: ${shop.phone}` : '',
-      `📅 ${t('dateLabel')}: ${formatDateDisplay(todayIso())}`,
+      `📅 ${t('dateLabel')}: ${formatChallanDate(todayIso())}`,
       '━━━━━━━━━━━━━━━',
-      `${t('openingDue')}: ${rupee(shop.openingDue)}`,
-      ...challans.map(c => `• ${formatDateDisplay(c.date)} ${c.invoiceNo ? `[${c.invoiceNo}]` : ''} | ${t('netBill')}: ${rupee(c.netPayable)} | ${bi('জমা', 'Paid')}: ${rupee(numVal(c.cashPaid) + numVal(c.onlinePaid))} | ${bi('বাকি', 'Due')}: ${rupee(c.todayDue)}`),
+      numVal(shop.openingDue) > 0 ? `${t('openingDue')}: ${rupee(shop.openingDue)}` : '',
+      ...challans.map(c => {
+        const parts = [`• ${formatDateDDMMYYYY(c.date)}${c.invoiceNo ? ` [${c.invoiceNo}]` : ''}`, `${t('netBill')}: ${rupee(c.netPayable)}`];
+        const paid = numVal(c.cashPaid) + numVal(c.onlinePaid);
+        if (paid > 0) parts.push(`${bi('জমা', 'Paid')}: ${rupee(paid)}`);
+        if (numVal(c.todayDue) > 0) parts.push(`${bi('বাকি', 'Due')}: ${rupee(c.todayDue)}`);
+        return parts.join(' | ');
+      }),
       '━━━━━━━━━━━━━━━',
-      `🔴 *${t('updatedTotalDue')}: ${rupee(due)}*`
+      `🔴 *${t('updatedTotalDue')}: ${rupee(due)}*`,
+      t('preparedBy')
     ].filter(Boolean);
     openWhatsAppUrl(shop.phone, lines.join('\n'));
   };
@@ -2551,26 +2639,28 @@
 
     const lines = [
       `📊 *${t('bossReportTitle')}*`,
-      `📅 ${t('dateLabel')}: ${formatDateDisplay(selectedDate)}`,
+      `📅 ${t('dateLabel')}: ${formatDateDDMMYYYY(selectedDate)}`,
       '━━━━━━━━━━━━━━━',
       `💰 *${t('totalCollectionToday')}: ${rupee(s.totalCollection)}*`,
-      `💵 *${t('grossCashBreakdown')}: ${rupee(s.totalCash)}*`,
-      `📱 *${t('onlineUpi')}: ${rupee(s.totalOnline)}*`,
-      `☕ *${t('totalExpensesDeducted')}: - ${rupee(s.totalExpenses)}*`,
-      ...(day.expenses.length ? day.expenses.map(e => `  - ${e.category}${e.note ? ` (${e.note})` : ''}: ${rupee(e.amount)}`) : [`  - ${t('noExpensesYet')}`]),
+      s.totalCash > 0 ? `💵 ${t('grossCashBreakdown')}: ${rupee(s.totalCash)}` : '',
+      s.totalOnline > 0 ? `📱 ${t('onlineUpi')}: ${rupee(s.totalOnline)}` : '',
+      s.totalExpenses > 0 ? `☕ ${t('totalExpensesDeducted')}: - ${rupee(s.totalExpenses)}` : '',
+      ...day.expenses.filter(e => numVal(e.amount) > 0).map(e => `  - ${e.category}${e.note ? ` (${e.note})` : ''}: ${rupee(e.amount)}`),
       '━━━━━━━━━━━━━━━',
       `🤝 *${t('netCashHandover')}: ${rupee(s.netCashToHandover)}*`,
+      counted > 0 ? '━━━━━━━━━━━━━━━' : '',
+      counted > 0 ? `💵 *${t('noteCounterTitle')}:*` : '',
+      cc.n500 > 0 ? `• ₹500 × ${cc.n500} = ${rupee(cc.n500 * 500)}` : '',
+      cc.n200 > 0 ? `• ₹200 × ${cc.n200} = ${rupee(cc.n200 * 200)}` : '',
+      cc.n100 > 0 ? `• ₹100 × ${cc.n100} = ${rupee(cc.n100 * 100)}` : '',
+      cc.n50 > 0 ? `• ₹50 × ${cc.n50} = ${rupee(cc.n50 * 50)}` : '',
+      cc.n20 > 0 ? `• ₹20 × ${cc.n20} = ${rupee(cc.n20 * 20)}` : '',
+      cc.n10 > 0 ? `• ₹10 × ${cc.n10} = ${rupee(cc.n10 * 10)}` : '',
+      numVal(cc.coins) > 0 ? `• ${t('coinsLabel')} = ${rupee(cc.coins)}` : '',
+      counted > 0 ? `*${t('grandCountedCash')}: ${rupee(counted)}*` : '',
+      counted > 0 ? status : '',
       '━━━━━━━━━━━━━━━',
-      `💵 *${t('noteCounterTitle')}:*`,
-      cc.n500 ? `• ₹500 × ${cc.n500} = ${rupee(cc.n500 * 500)}` : '',
-      cc.n200 ? `• ₹200 × ${cc.n200} = ${rupee(cc.n200 * 200)}` : '',
-      cc.n100 ? `• ₹100 × ${cc.n100} = ${rupee(cc.n100 * 100)}` : '',
-      cc.n50  ? `• ₹50 × ${cc.n50} = ${rupee(cc.n50 * 50)}` : '',
-      cc.n20  ? `• ₹20 × ${cc.n20} = ${rupee(cc.n20 * 20)}` : '',
-      cc.n10  ? `• ₹10 × ${cc.n10} = ${rupee(cc.n10 * 10)}` : '',
-      cc.coins ? `• ${t('coinsLabel')} = ${rupee(cc.coins)}` : '',
-      `*${t('grandCountedCash')}: ${rupee(counted)}*`,
-      status
+      t('preparedBy')
     ].filter(Boolean);
 
     openWhatsAppUrl('', lines.join('\n'));
@@ -2580,73 +2670,50 @@
   window.printChallanA4 = function(challanId) {
     const c = findChallanById(challanId);
     if (!c) return;
-    const prevDue = getShopDueBeforeChallan(c);
-    const updatedDue = prevDue + numVal(c.todayDue) - numVal(c.previousDuePaid);
+    const items = getNonEmptyItems(c);
+    const nonZeroLines = getNonZeroFooterLines(c);
+    const takaWord = langMode === 'en' ? 'Rs.' : 'টাকা';
 
     document.getElementById('a4PrintArea').innerHTML = `
-      <div class="a4-header">
+      <div class="p-trad-title">${t('challanHeading')}</div>
+      <div class="p-trad-meta">
         <div>
-          <h1>${t('receiptTitle')}</h1>
-          <p>${t('appTitle')} • ${c.invoiceNo ? `${t('invoiceNo')}: ${esc(c.invoiceNo)}` : ''}</p>
+          <div><strong>${t('buyerName')}:</strong> ${esc(c.shopName)}</div>
+          <div><strong>${t('dateLabel')}:</strong> ${formatChallanDate(c.date)}</div>
         </div>
-        <div style="text-align:right;font-weight:700;">${t('dateLabel')}: ${formatDateDisplay(c.date)}</div>
+        ${(c.invoiceNo || '').trim() ? `<div style="text-align:right;"><strong>${t('invoiceNo')}:</strong> ${esc(c.invoiceNo)}</div>` : ''}
       </div>
-      <div class="a4-meta">
-        <div>
-          <div style="font-size:17px;font-weight:800;">${t('shopName')}: ${esc(c.shopName)}</div>
-          ${c.shopPhone ? `<div>${t('mobileNo')}: ${esc(c.shopPhone)}</div>` : ''}
-        </div>
-        <div style="text-align:right;">
-          <div style="font-size:16px;font-weight:800;color:#C62828;">${t('updatedTotalDue')}: ${rupee(updatedDue)}</div>
-        </div>
-      </div>
-      <table class="a4-table">
+      <table class="p-trad-table">
         <thead>
           <tr>
-            <th>#</th>
-            <th>${t('itemName')}</th>
-            <th class="a4-num">${t('qty')}</th>
-            <th class="a4-num">${t('challanRate')}</th>
-            <th class="a4-num">${t('adjustedRate')}</th>
-            <th class="a4-num">${t('rateCut')}</th>
-            <th class="a4-num">${t('total')}</th>
+            <th style="width:48px;">${t('colSl')}</th>
+            <th>${t('colDesc')}</th>
+            <th>${t('colQty')}</th>
+            <th>${t('colUnitRate')}</th>
+            <th>${t('colTotalPrice')}</th>
           </tr>
         </thead>
         <tbody>
-          ${(c.items || []).map((it, idx) => `
+          ${items.map((it, idx) => `
             <tr>
-              <td>${idx + 1}</td>
+              <td class="p-center">${langMode === 'bn' ? toBnDigits(idx + 1) : (idx + 1)}</td>
               <td><strong>${esc(it.name)}</strong></td>
-              <td class="a4-num">${it.qty}</td>
-              <td class="a4-num">${rupee(it.challanRate)}</td>
-              <td class="a4-num">${rupee(it.adjustedRate)}</td>
-              <td class="a4-num" style="color:#C86D14;font-weight:700;">${Math.abs(numVal(it.rateCutDiff)) > 0.005 ? '-' + rupee(it.rateCutDiff) : '—'}</td>
-              <td class="a4-num"><strong>${rupee(it.finalTotal)}</strong></td>
+              <td class="p-center">${esc(formatQtyUnit(it.qty, it.unit))}</td>
+              <td class="p-num">${plainAmt(it.adjustedRate)}</td>
+              <td class="p-num"><strong>${plainAmt(it.finalTotal)}</strong></td>
             </tr>
           `).join('')}
         </tbody>
       </table>
-      <div class="a4-grid">
-        <div class="a4-col">
-          ${c.note ? `<p><strong>${t('noteOptional')}:</strong> ${esc(c.note)}</p>` : ''}
-          <p style="margin-top:44px;color:#555;">${bi('দোকানদারের স্বাক্ষর', 'Customer Signature')}: _____________________</p>
-        </div>
-        <div class="a4-col">
-          <div class="a4-summary-box">
-            <div class="a4-srow"><span>${t('totalOriginalBill')}</span><strong>${rupee(c.originalBill)}</strong></div>
-            ${Math.abs(numVal(c.rateCutTotal)) > 0.005 ? `<div class="a4-srow" style="color:#C86D14;"><span>${t('totalRateCut')}</span><strong>-${rupee(c.rateCutTotal)}</strong></div>` : ''}
-            ${numVal(c.goodsReturn) > 0 ? `<div class="a4-srow" style="color:#C86D14;"><span>${t('goodsReturn')}</span><strong>-${rupee(c.goodsReturn)}</strong></div>` : ''}
-            <div class="a4-srow" style="font-size:16px;font-weight:800;color:#0F5C44;"><span>${t('netBill')}</span><span>${rupee(c.netPayable)}</span></div>
-            <div class="a4-srow"><span>${t('cashPaidToday')}</span><strong>${rupee(c.cashPaid)}</strong></div>
-            <div class="a4-srow"><span>${t('onlinePaidToday')}</span><strong>${rupee(c.onlinePaid)}</strong></div>
-            ${numVal(c.previousDuePaid) > 0 ? `<div class="a4-srow"><span>${t('prevDuePaid')}</span><strong>${rupee(c.previousDuePaid)}</strong></div>` : ''}
-            <div class="a4-srow"><span>${t('todayDue')}</span><strong>${rupee(c.todayDue)}</strong></div>
-            <div class="a4-srow"><span>${t('prevDueShop')}</span><strong>${rupee(prevDue)}</strong></div>
-            <div class="a4-srow" style="font-size:16px;font-weight:800;color:#C62828;"><span>${t('updatedTotalDue')}</span><span>${rupee(updatedDue)}</span></div>
-          </div>
-        </div>
+      <div class="p-totals">
+        <div style="font-size:18px;font-weight:900;">${t('grandTotalTaka')}: ${plainAmt(c.netPayable)} ${takaWord}</div>
+        <div style="font-style:italic;margin-bottom:8px;">${esc(amountInWordsForMode(c.netPayable))}</div>
+        ${nonZeroLines.map(ln => `<div style="color:${ln.color};font-weight:700;">${esc(ln.label)}: ${ln.sign}${plainAmt(ln.value)} ${takaWord}</div>`).join('')}
       </div>
-      <div class="a4-footer">${t('appTitle')} • 100% Offline A4 Receipt</div>
+      <div class="p-sign">
+        <div>${t('signatureLbl')}: ______________________</div>
+        <div style="font-weight:700;">${esc(t('preparedBy'))}</div>
+      </div>
     `;
     window.print();
   };
@@ -2657,156 +2724,54 @@
     const cc = day.cashCount;
     const counted = computeCashCountTotal(cc);
     const diff = counted - s.netCashToHandover;
-    const status = Math.abs(diff) < 0.01
-      ? t('cashMatched')
+    const status = Math.abs(diff) < 0.01 ? t('cashMatched')
       : (diff < 0 ? bi(`⚠️ ${rupee(Math.abs(diff))} কম আছে`, `⚠️ Short by ${rupee(Math.abs(diff))}`)
                   : bi(`⚠️ ${rupee(diff)} বেশি আছে`, `⚠️ Excess by ${rupee(diff)}`));
 
     document.getElementById('a4PrintArea').innerHTML = `
-      <div class="a4-header">
-        <div>
-          <h1>${t('bossReportTitle')}</h1>
-          <p>${t('dateLabel')}: ${formatDateDisplay(selectedDate)} • ${s.challanCount} ${bi('চালান', 'Challans')}</p>
-        </div>
-        <div style="text-align:right;font-weight:800;font-size:16px;">${rupee(s.totalCollection)}</div>
+      <div class="p-trad-title">${t('bossReportTitle')}</div>
+      <div class="p-trad-meta">
+        <div><strong>${t('dateLabel')}:</strong> ${formatDateDDMMYYYY(selectedDate)}</div>
+        <div><strong>${s.challanCount} ${bi('টি চালান', 'Challans')}</strong></div>
       </div>
-      <div class="a4-summary-box" style="margin-bottom:16px;">
-        <div class="a4-srow"><strong>${t('totalCollectionToday')}</strong><strong>${rupee(s.totalCollection)}</strong></div>
-        <div class="a4-srow"><span>${t('grossCashBreakdown')}</span><strong>${rupee(s.totalCash)}</strong></div>
-        <div class="a4-srow"><span>${t('onlineUpi')}</span><strong>${rupee(s.totalOnline)}</strong></div>
-        <div class="a4-srow" style="color:#C86D14;"><span>${t('totalExpensesDeducted')}</span><strong>- ${rupee(s.totalExpenses)}</strong></div>
-        <div class="a4-srow" style="font-size:17px;font-weight:800;color:#0F5C44;"><span>${t('netCashHandover')}</span><span>${rupee(s.netCashToHandover)}</span></div>
+      <table class="p-trad-table">
+        <tbody>
+          <tr><td><strong>${t('totalCollectionToday')}</strong></td><td class="p-num"><strong>${rupee(s.totalCollection)}</strong></td></tr>
+          <tr><td>${t('grossCashBreakdown')}</td><td class="p-num">${rupee(s.totalCash)}</td></tr>
+          <tr><td>${t('onlineUpi')}</td><td class="p-num">${rupee(s.totalOnline)}</td></tr>
+          <tr><td>${t('totalExpensesDeducted')}</td><td class="p-num">- ${rupee(s.totalExpenses)}</td></tr>
+          <tr><td><strong>${t('netCashHandover')}</strong></td><td class="p-num"><strong>${rupee(s.netCashToHandover)}</strong></td></tr>
+        </tbody>
+      </table>
+      ${day.expenses.length ? `
+        <table class="p-trad-table">
+          <thead><tr><th>${t('dailyExpensesTitle')}</th><th class="p-num">${t('total')}</th></tr></thead>
+          <tbody>${day.expenses.map(e => `<tr><td>${esc(e.category)}${e.note ? ` (${esc(e.note)})` : ''}</td><td class="p-num">${rupee(e.amount)}</td></tr>`).join('')}</tbody>
+        </table>
+      ` : ''}
+      <table class="p-trad-table">
+        <thead><tr><th>${t('noteCounterTitle')}</th><th class="p-num">${t('total')}</th></tr></thead>
+        <tbody>
+          <tr><td>₹500 × ${cc.n500 || 0}</td><td class="p-num">${rupee(numVal(cc.n500) * 500)}</td></tr>
+          <tr><td>₹200 × ${cc.n200 || 0}</td><td class="p-num">${rupee(numVal(cc.n200) * 200)}</td></tr>
+          <tr><td>₹100 × ${cc.n100 || 0}</td><td class="p-num">${rupee(numVal(cc.n100) * 100)}</td></tr>
+          <tr><td>₹50 × ${cc.n50 || 0}</td><td class="p-num">${rupee(numVal(cc.n50) * 50)}</td></tr>
+          <tr><td>₹20 × ${cc.n20 || 0}</td><td class="p-num">${rupee(numVal(cc.n20) * 20)}</td></tr>
+          <tr><td>₹10 × ${cc.n10 || 0}</td><td class="p-num">${rupee(numVal(cc.n10) * 10)}</td></tr>
+          <tr><td>${t('coinsLabel')}</td><td class="p-num">${rupee(numVal(cc.coins))}</td></tr>
+          <tr><td><strong>${t('grandCountedCash')}</strong></td><td class="p-num"><strong>${rupee(counted)}</strong></td></tr>
+        </tbody>
+      </table>
+      <div style="font-weight:800;margin-top:6px;">${status}</div>
+      <div class="p-sign">
+        <div>${t('signatureLbl')}: ______________________</div>
+        <div style="font-weight:700;">${esc(t('preparedBy'))}</div>
       </div>
-      <div class="a4-grid">
-        <div class="a4-col">
-          <table class="a4-table">
-            <thead><tr><th>${t('dailyExpensesTitle')}</th><th class="a4-num">${t('total')}</th></tr></thead>
-            <tbody>
-              ${day.expenses.length ? day.expenses.map(e => `<tr><td>${esc(e.category)}${e.note ? ` (${esc(e.note)})` : ''}</td><td class="a4-num"><strong>${rupee(e.amount)}</strong></td></tr>`).join('') : `<tr><td colspan="2">${t('noExpensesYet')}</td></tr>`}
-            </tbody>
-          </table>
-        </div>
-        <div class="a4-col">
-          <table class="a4-table">
-            <thead><tr><th>${t('noteCounterTitle')}</th><th class="a4-num">${t('total')}</th></tr></thead>
-            <tbody>
-              <tr><td>₹500 × ${cc.n500 || 0}</td><td class="a4-num">${rupee(numVal(cc.n500) * 500)}</td></tr>
-              <tr><td>₹200 × ${cc.n200 || 0}</td><td class="a4-num">${rupee(numVal(cc.n200) * 200)}</td></tr>
-              <tr><td>₹100 × ${cc.n100 || 0}</td><td class="a4-num">${rupee(numVal(cc.n100) * 100)}</td></tr>
-              <tr><td>₹50 × ${cc.n50 || 0}</td><td class="a4-num">${rupee(numVal(cc.n50) * 50)}</td></tr>
-              <tr><td>₹20 × ${cc.n20 || 0}</td><td class="a4-num">${rupee(numVal(cc.n20) * 20)}</td></tr>
-              <tr><td>₹10 × ${cc.n10 || 0}</td><td class="a4-num">${rupee(numVal(cc.n10) * 10)}</td></tr>
-              <tr><td>${t('coinsLabel')}</td><td class="a4-num">${rupee(numVal(cc.coins))}</td></tr>
-              <tr><td><strong>${t('grandCountedCash')}</strong></td><td class="a4-num"><strong>${rupee(counted)}</strong></td></tr>
-            </tbody>
-          </table>
-          <div style="font-weight:800;margin-top:8px;">${status}</div>
-        </div>
-      </div>
-      <div class="a4-footer">${t('appTitle')} • 100% Offline A4 Boss Report</div>
     `;
     window.print();
   };
 
-  // ==================== 100% OFFLINE CANVAS -> STANDARD PDF 1.4 BINARY ENGINE ====================
-  function canvasToPdfBlob(canvas) {
-    const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.92);
-    const base64 = jpegDataUrl.split(',')[1];
-    const binaryStr = atob(base64);
-    const imgBytes = new Uint8Array(binaryStr.length);
-    for (let i = 0; i < binaryStr.length; i++) imgBytes[i] = binaryStr.charCodeAt(i);
-
-    const enc = new TextEncoder();
-    const chunks = [];
-    let offset = 0;
-    const offsets = [0];
-
-    function pushStr(str) {
-      const b = enc.encode(str);
-      chunks.push(b);
-      offset += b.length;
-    }
-    function pushBytes(u8) {
-      chunks.push(u8);
-      offset += u8.length;
-    }
-    function startObj(n) {
-      offsets[n] = offset;
-      pushStr(`${n} 0 obj\n`);
-    }
-
-    pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
-
-    // 1: Catalog
-    startObj(1);
-    pushStr('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-
-    // 2: Pages
-    startObj(2);
-    pushStr('<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
-
-    // 3: Page (A4 = 595.28 x 841.89 pt)
-    startObj(3);
-    pushStr('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
-
-    // 4: Image XObject
-    startObj(4);
-    pushStr(`<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
-    pushBytes(imgBytes);
-    pushStr('\nendstream\nendobj\n');
-
-    // 5: Content stream placing image full A4 page
-    const contentStream = 'q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';
-    startObj(5);
-    pushStr(`<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
-
-    // XRef table
-    const xrefPos = offset;
-    pushStr('xref\n0 6\n0000000000 65535 f \n');
-    for (let i = 1; i <= 5; i++) {
-      pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
-    }
-    pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
-
-    return new Blob(chunks, { type: 'application/pdf' });
-  }
-
-  async function shareOrDownloadPdf(blob, filename, title) {
-    const pdfFile = new File([blob], filename, { type: 'application/pdf' });
-    if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-      try {
-        await navigator.share({ files: [pdfFile], title: title, text: title });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
-    }
-    // Automatic fallback: direct .pdf download
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-    showToast(bi('A4 PDF ফাইল ডাউনলোড হয়েছে! WhatsApp-এ শেয়ার করুন।', 'A4 PDF downloaded! Share it on WhatsApp.'));
-  }
-
-  function drawRoundedRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
-  }
-
+  // ==================== HIGH-RES 2x CANVAS RENDERERS (EXACT TRADITIONAL CHALLAN & BOSS REPORT) ====================
   function trimText(ctx, text, maxW) {
     let s = String(text || '');
     if (ctx.measureText(s).width <= maxW) return s;
@@ -2814,196 +2779,221 @@
     return s + '…';
   }
 
-  // Generate High-Res A4 Shop Challan PDF offline
-  window.shareChallanPdfFile = async function(challanId) {
-    const c = findChallanById(challanId);
-    if (!c) return;
-    const prevDue = getShopDueBeforeChallan(c);
-    const updatedDue = prevDue + numVal(c.todayDue) - numVal(c.previousDuePaid);
+  function wrapLines(ctx, text, maxW) {
+    const words = String(text || '').split(' ');
+    const out = [];
+    let line = '';
+    words.forEach(w => {
+      const test = line ? `${line} ${w}` : w;
+      if (ctx.measureText(test).width > maxW && line) {
+        out.push(line);
+        line = w;
+      } else { line = test; }
+    });
+    if (line) out.push(line);
+    return out;
+  }
 
-    const W = 1240, H = 1754, M = 68;
+  /**
+   * Draws Exact Traditional Challan on a 2x crisp high-res canvas (1240 x 1754 for A4 aspect ratio).
+   * Used for BOTH PNG Image sharing AND offline binary A4 PDF generation!
+   */
+  function renderTraditionalChallanCanvas(c) {
+    const items = getNonEmptyItems(c);
+    const nonZeroLines = getNonZeroFooterLines(c);
+    const takaWord = langMode === 'en' ? 'Rs.' : 'টাকা';
+
+    const W = 1240, H = 1754, M = 76;
     const canvas = document.createElement('canvas');
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
     const FONT = 'system-ui, -apple-system, "Noto Sans Bengali", "Hind Siliguri", sans-serif';
 
+    // Crisp white paper background + thin outer border
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#222222';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(36, 36, W - 72, H - 72);
 
-    let y = M;
-    // Header Banner
-    ctx.fillStyle = '#0F5C44';
-    drawRoundedRect(ctx, M, y, W - M * 2, 136, 18);
-    ctx.fill();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = `bold 40px ${FONT}`;
-    ctx.fillText(t('receiptTitle'), M + 30, y + 58);
-    ctx.fillStyle = '#DFF5EC';
-    ctx.font = `600 22px ${FONT}`;
-    ctx.fillText(`${t('appTitle')}${c.invoiceNo ? `  •  ${t('invoiceNo')}: ${c.invoiceNo}` : ''}`, M + 30, y + 102);
-
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = `bold 24px ${FONT}`;
-    ctx.fillText(`${t('dateLabel')}: ${formatDateDisplay(c.date)}`, W - M - 30, y + 74);
-    ctx.textAlign = 'left';
-    y += 164;
-
-    // Shop Info Box
-    ctx.fillStyle = '#F6F3EC';
-    drawRoundedRect(ctx, M, y, W - M * 2, 114, 14);
-    ctx.fill();
-    ctx.strokeStyle = '#D4CCC0';
-    ctx.lineWidth = 2;
+    let y = 110;
+    // 1. Centered Bold Underlined Title: চালান / CHALLAN
+    const heading = t('challanHeading');
+    ctx.fillStyle = '#000000';
+    ctx.font = `900 54px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(heading, W / 2, y);
+    const hw = ctx.measureText(heading).width;
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - hw / 2, y + 12);
+    ctx.lineTo(W / 2 + hw / 2, y + 12);
     ctx.stroke();
-
-    ctx.fillStyle = '#1A221E';
-    ctx.font = `bold 28px ${FONT}`;
-    ctx.fillText(`${t('shopName')}: ${c.shopName}`, M + 24, y + 48);
-    ctx.fillStyle = '#55605A';
-    ctx.font = `22px ${FONT}`;
-    ctx.fillText(`${t('mobileNo')}: ${c.shopPhone || '—'}`, M + 24, y + 86);
-
-    ctx.textAlign = 'right';
-    ctx.fillStyle = updatedDue > 0 ? '#C62828' : '#1B7A3E';
-    ctx.font = `bold 28px ${FONT}`;
-    ctx.fillText(`${t('updatedTotalDue')}: ${rupee(updatedDue)}`, W - M - 24, y + 66);
     ctx.textAlign = 'left';
-    y += 144;
 
-    // Table Header
-    const colSl = M + 14;
-    const colName = M + 64;
-    const colQty = M + 485;
-    const colCR = M + 600;
-    const colAR = M + 760;
-    const colCut = M + 910;
-    const colEnd = W - M - 16;
-
-    ctx.fillStyle = '#0F5C44';
-    ctx.fillRect(M, y, W - M * 2, 54);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = `bold 21px ${FONT}`;
-    ctx.fillText('#', colSl, y + 35);
-    ctx.fillText(t('itemName'), colName, y + 35);
-    ctx.fillText(t('qty'), colQty, y + 35);
-    ctx.fillText(bi('চালান', 'Orig'), colCR, y + 35);
-    ctx.fillText(bi('ফাইনাল', 'Final'), colAR, y + 35);
-    ctx.fillText(bi('কাটা', 'Cut'), colCut, y + 35);
-    ctx.textAlign = 'right';
-    ctx.fillText(t('total'), colEnd, y + 35);
-    ctx.textAlign = 'left';
-    y += 54;
-
-    // Item Rows
-    (c.items || []).slice(0, 16).forEach((it, idx) => {
-      const rh = 52;
-      if (idx % 2 === 1) {
-        ctx.fillStyle = '#FAF8F4';
-        ctx.fillRect(M, y, W - M * 2, rh);
-      }
-      ctx.strokeStyle = '#D4CCC0';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(M, y, W - M * 2, rh);
-
-      ctx.fillStyle = '#1A221E';
-      ctx.font = `21px ${FONT}`;
-      ctx.fillText(String(idx + 1), colSl, y + 34);
-      ctx.font = `bold 22px ${FONT}`;
-      ctx.fillText(trimText(ctx, it.name, 405), colName, y + 34);
-      ctx.font = `21px ${FONT}`;
-      ctx.fillText(String(it.qty), colQty, y + 34);
-      ctx.fillText(rupee(it.challanRate), colCR, y + 34);
-      ctx.fillText(rupee(it.adjustedRate), colAR, y + 34);
-      ctx.fillStyle = Math.abs(numVal(it.rateCutDiff)) > 0.005 ? '#C86D14' : '#777';
-      ctx.fillText(Math.abs(numVal(it.rateCutDiff)) > 0.005 ? '-' + rupee(it.rateCutDiff) : '—', colCut, y + 34);
+    y += 72;
+    // 2. Left Header: ক্রেতার নাম & তারিখ | Right Header: ইনভয়েস নং (ONLY if entered!)
+    ctx.fillStyle = '#111111';
+    ctx.font = `bold 28px ${FONT}`;
+    ctx.fillText(`${t('buyerName')}: ${c.shopName}`, M, y);
+    if ((c.invoiceNo || '').trim()) {
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#0F5C44';
-      ctx.font = `bold 22px ${FONT}`;
-      ctx.fillText(rupee(it.finalTotal), colEnd, y + 34);
+      ctx.fillText(`${t('invoiceNo')}: ${c.invoiceNo.trim()}`, W - M, y);
       ctx.textAlign = 'left';
-      y += rh;
-    });
+    }
+    y += 42;
+    ctx.font = `600 26px ${FONT}`;
+    ctx.fillText(`${t('dateLabel')}: ${formatChallanDate(c.date)}`, M, y);
+    if ((c.shopPhone || '').trim()) {
+      ctx.textAlign = 'right';
+      ctx.fillText(`${t('mobileNo')}: ${c.shopPhone}`, W - M, y);
+      ctx.textAlign = 'left';
+    }
 
-    y += 34;
-    const sumX = M + 430;
-    const sumW = W - M - sumX;
-    const sumRows = [
-      [t('totalOriginalBill'), rupee(c.originalBill), '#1A221E', false],
-      ...(Math.abs(numVal(c.rateCutTotal)) > 0.005 ? [[t('totalRateCut'), '- ' + rupee(c.rateCutTotal), '#C86D14', false]] : []),
-      ...(numVal(c.goodsReturn) > 0 ? [[t('goodsReturn'), '- ' + rupee(c.goodsReturn), '#C86D14', false]] : []),
-      [t('netBill'), rupee(c.netPayable), '#0F5C44', true],
-      [t('cashPaidToday'), rupee(c.cashPaid), '#1B7A3E', false],
-      [t('onlinePaidToday'), rupee(c.onlinePaid), '#1565C0', false],
-      ...(numVal(c.previousDuePaid) > 0 ? [[t('prevDuePaid'), rupee(c.previousDuePaid), '#1B7A3E', false]] : []),
-      [t('todayDue'), rupee(c.todayDue), numVal(c.todayDue) > 0 ? '#C62828' : '#1B7A3E', false],
-      [t('prevDueShop'), rupee(prevDue), '#1A221E', false],
-      [t('updatedTotalDue'), rupee(updatedDue), updatedDue > 0 ? '#C62828' : '#1B7A3E', true]
+    y += 42;
+    // 3. Crisp 5-Column Bordered Table: ক্রম | বিবরণ | পরিমাণ | একক মূল্য (টাকা) | মোট মূল্য (টাকা)
+    const tableW = W - M * 2; // 1088
+    const cols = [
+      { x: M, w: 92, align: 'center', title: t('colSl') },
+      { x: M + 92, w: 428, align: 'left', title: t('colDesc') },
+      { x: M + 520, w: 184, align: 'center', title: t('colQty') },
+      { x: M + 704, w: 192, align: 'right', title: t('colUnitRate') },
+      { x: M + 896, w: 192, align: 'right', title: t('colTotalPrice') }
     ];
 
-    const boxH = sumRows.length * 46 + 30;
-    ctx.fillStyle = '#F6F3EC';
-    drawRoundedRect(ctx, sumX, y, sumW, boxH, 14);
-    ctx.fill();
-    ctx.strokeStyle = '#D4CCC0';
-    ctx.stroke();
+    const thH = 62;
+    ctx.fillStyle = '#EFEFEF';
+    ctx.fillRect(M, y, tableW, thH);
+    ctx.strokeStyle = '#111111';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(M, y, tableW, thH);
 
-    let sy = y + 40;
-    sumRows.forEach(([lbl, val, col, bold], i) => {
-      ctx.fillStyle = bold ? col : '#1A221E';
-      ctx.font = `${bold ? 'bold 23px' : '21px'} ${FONT}`;
-      ctx.fillText(trimText(ctx, lbl, sumW - 200), sumX + 22, sy);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = col;
-      ctx.font = `bold ${bold ? '25px' : '22px'} ${FONT}`;
-      ctx.fillText(val, sumX + sumW - 22, sy);
-      ctx.textAlign = 'left';
-      if (i < sumRows.length - 1) {
-        ctx.strokeStyle = '#E5DFD3';
+    ctx.fillStyle = '#000000';
+    ctx.font = `800 22px ${FONT}`;
+    cols.forEach((col, i) => {
+      if (i > 0) {
         ctx.beginPath();
-        ctx.moveTo(sumX + 18, sy + 13);
-        ctx.lineTo(sumX + sumW - 18, sy + 13);
+        ctx.moveTo(col.x, y);
+        ctx.lineTo(col.x, y + thH);
         ctx.stroke();
       }
-      sy += 46;
+      ctx.textAlign = 'center';
+      ctx.fillText(col.title, col.x + col.w / 2, y + 39);
+    });
+    ctx.textAlign = 'left';
+    y += thH;
+
+    // Non-empty rows only
+    const rowH = 58;
+    items.slice(0, 17).forEach((it, idx) => {
+      if (idx % 2 === 1) {
+        ctx.fillStyle = '#FAFAFA';
+        ctx.fillRect(M, y, tableW, rowH);
+      }
+      ctx.strokeStyle = '#111111';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(M, y, tableW, rowH);
+      cols.forEach((col, i) => {
+        if (i > 0) {
+          ctx.beginPath();
+          ctx.moveTo(col.x, y);
+          ctx.lineTo(col.x, y + rowH);
+          ctx.stroke();
+        }
+      });
+
+      const slStr = langMode === 'bn' ? toBnDigits(idx + 1) : String(idx + 1);
+      ctx.fillStyle = '#111111';
+      ctx.font = `600 23px ${FONT}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(slStr, cols[0].x + cols[0].w / 2, y + 38);
+
+      ctx.textAlign = 'left';
+      ctx.font = `bold 24px ${FONT}`;
+      ctx.fillText(trimText(ctx, it.name, cols[1].w - 22), cols[1].x + 12, y + 38);
+
+      ctx.textAlign = 'center';
+      ctx.font = `600 23px ${FONT}`;
+      ctx.fillText(trimText(ctx, formatQtyUnit(it.qty, it.unit), cols[2].w - 14), cols[2].x + cols[2].w / 2, y + 38);
+
+      ctx.textAlign = 'right';
+      ctx.font = `600 23px ${FONT}`;
+      ctx.fillText(plainAmt(it.adjustedRate), cols[3].x + cols[3].w - 14, y + 38);
+
+      ctx.font = `bold 24px ${FONT}`;
+      ctx.fillText(plainAmt(it.finalTotal), cols[4].x + cols[4].w - 14, y + 38);
+
+      ctx.textAlign = 'left';
+      y += rowH;
     });
 
-    if (c.note) {
-      ctx.fillStyle = '#0F5C44';
-      ctx.font = `bold 22px ${FONT}`;
-      ctx.fillText(t('noteOptional') + ':', M, y + 36);
-      ctx.fillStyle = '#1A221E';
-      ctx.font = `21px ${FONT}`;
-      ctx.fillText(trimText(ctx, c.note, 390), M, y + 72);
+    // 4. Right-Aligned Footer Below Table: মোট টাকা + Automatic Amount in Words + ONLY non-zero lines
+    y += 46;
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#000000';
+    ctx.font = `900 32px ${FONT}`;
+    ctx.fillText(`${t('grandTotalTaka')}: ${plainAmt(c.netPayable)} ${takaWord}`, W - M, y);
+
+    y += 38;
+    ctx.fillStyle = '#222222';
+    ctx.font = `italic 600 23px ${FONT}`;
+    const wordLines = wrapLines(ctx, amountInWordsForMode(c.netPayable), tableW - 20);
+    wordLines.forEach(wl => {
+      ctx.fillText(wl, W - M, y);
+      y += 32;
+    });
+
+    y += 12;
+    nonZeroLines.forEach(ln => {
+      ctx.fillStyle = ln.color || '#111111';
+      ctx.font = `${ln.bold ? '900' : '700'} 25px ${FONT}`;
+      ctx.fillText(`${ln.label}: ${ln.sign}${plainAmt(ln.value)} ${takaWord}`, W - M, y);
+      y += 38;
+    });
+    ctx.textAlign = 'left';
+
+    if ((c.note || '').trim()) {
+      y += 16;
+      ctx.fillStyle = '#444444';
+      ctx.font = `600 22px ${FONT}`;
+      ctx.fillText(`${t('noteOptional')}: ${trimText(ctx, c.note, tableW - 140)}`, M, y);
     }
-    ctx.fillStyle = '#55605A';
-    ctx.font = `20px ${FONT}`;
-    ctx.fillText(`${bi('দোকানদারের স্বাক্ষর', 'Customer Signature')}: ________________`, M, y + boxH - 18);
 
-    // Footer
-    ctx.strokeStyle = '#D4CCC0';
+    // 5. Bottom Signature Line (Left) & Hasnad Sekh Branding (Right)
+    const signY = H - 100;
+    ctx.strokeStyle = '#888888';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([8, 6]);
     ctx.beginPath();
-    ctx.moveTo(M, H - 74);
-    ctx.lineTo(W - M, H - 74);
+    ctx.moveTo(M, signY - 46);
+    ctx.lineTo(W - M, signY - 46);
     ctx.stroke();
-    ctx.fillStyle = '#55605A';
-    ctx.font = `19px ${FONT}`;
-    ctx.fillText(`${t('appTitle')} — 100% Offline A4 PDF`, M, H - 40);
+    ctx.setLineDash([]);
 
-    const blob = canvasToPdfBlob(canvas);
-    const safeInv = (c.invoiceNo || c.shopName).replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 24);
-    await shareOrDownloadPdf(blob, `Chalan_${safeInv}_${c.date}.pdf`, `${c.shopName} - ${c.invoiceNo || c.date}`);
-  };
+    ctx.fillStyle = '#111111';
+    ctx.font = `bold 24px ${FONT}`;
+    ctx.fillText(`${t('signatureLbl')}: ______________________`, M, signY);
 
-  // Generate High-Res A4 Boss Daily Settlement PDF offline
-  window.shareBossPdfFile = async function() {
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#0F5C44';
+    ctx.font = `bold 23px ${FONT}`;
+    ctx.fillText(t('preparedBy'), W - M, signY);
+    ctx.textAlign = 'left';
+
+    return canvas;
+  }
+
+  /**
+   * Draws High-Res Boss Daily Settlement Report on A4 Canvas (for BOTH PNG Image & A4 PDF).
+   */
+  function renderBossReportCanvas() {
     const day = getDayData(selectedDate);
     const s = computeDailySummary(selectedDate);
     const cc = day.cashCount;
     const counted = computeCashCountTotal(cc);
     const diff = counted - s.netCashToHandover;
-    const status = Math.abs(diff) < 0.01
-      ? t('cashMatched')
+    const status = Math.abs(diff) < 0.01 ? t('cashMatched')
       : (diff < 0 ? bi(`⚠️ ${rupee(Math.abs(diff))} কম আছে`, `⚠️ Short by ${rupee(Math.abs(diff))}`)
                   : bi(`⚠️ ${rupee(diff)} বেশি আছে`, `⚠️ Excess by ${rupee(diff)}`));
 
@@ -3017,19 +3007,18 @@
     ctx.fillRect(0, 0, W, H);
     let y = M;
 
-    // Header
+    // Header Banner
     ctx.fillStyle = '#0F5C44';
-    drawRoundedRect(ctx, M, y, W - M * 2, 132, 18);
-    ctx.fill();
+    ctx.fillRect(M, y, W - M * 2, 130);
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = `bold 36px ${FONT}`;
-    ctx.fillText(t('bossReportTitle'), M + 28, y + 58);
+    ctx.font = `900 36px ${FONT}`;
+    ctx.fillText(t('bossReportTitle'), M + 26, y + 56);
     ctx.fillStyle = '#DFF5EC';
     ctx.font = `600 22px ${FONT}`;
-    ctx.fillText(`${t('dateLabel')}: ${formatDateDisplay(selectedDate)}  •  ${s.challanCount} ${bi('টি চালান', 'Challans')}`, M + 28, y + 100);
-    y += 164;
+    ctx.fillText(`${t('dateLabel')}: ${formatDateDDMMYYYY(selectedDate)}  •  ${s.challanCount} ${bi('টি চালান', 'Challans')}`, M + 26, y + 98);
+    y += 160;
 
-    // Breakdown Box
+    // Breakdown Table
     const bdRows = [
       [t('totalCollectionToday'), rupee(s.totalCollection), '#0F5C44', true],
       [t('grossCashBreakdown'), rupee(s.totalCash), '#1B7A3E', false],
@@ -3037,49 +3026,40 @@
       [t('totalExpensesDeducted'), '- ' + rupee(s.totalExpenses), '#C86D14', false],
       [t('netCashHandover'), rupee(s.netCashToHandover), '#0F5C44', true]
     ];
-    const bdH = bdRows.length * 52 + 30;
+    const bdH = bdRows.length * 52 + 24;
     ctx.fillStyle = '#F6F3EC';
-    drawRoundedRect(ctx, M, y, W - M * 2, bdH, 14);
-    ctx.fill();
-    ctx.strokeStyle = '#D4CCC0';
+    ctx.fillRect(M, y, W - M * 2, bdH);
+    ctx.strokeStyle = '#333333';
     ctx.lineWidth = 2;
-    ctx.stroke();
+    ctx.strokeRect(M, y, W - M * 2, bdH);
 
-    let by = y + 42;
+    let by = y + 40;
     bdRows.forEach(([lbl, val, col, bold], i) => {
-      ctx.fillStyle = bold ? col : '#1A221E';
-      ctx.font = `${bold ? 'bold 25px' : '22px'} ${FONT}`;
-      ctx.fillText(lbl, M + 24, by);
+      ctx.fillStyle = bold ? col : '#111111';
+      ctx.font = `${bold ? '800 24px' : '600 22px'} ${FONT}`;
+      ctx.fillText(lbl, M + 20, by);
       ctx.textAlign = 'right';
       ctx.fillStyle = col;
-      ctx.font = `bold ${bold ? '28px' : '24px'} ${FONT}`;
-      ctx.fillText(val, W - M - 24, by);
+      ctx.font = `800 ${bold ? '27px' : '23px'} ${FONT}`;
+      ctx.fillText(val, W - M - 20, by);
       ctx.textAlign = 'left';
       if (i < bdRows.length - 1) {
-        ctx.strokeStyle = '#E5DFD3';
-        ctx.beginPath();
-        ctx.moveTo(M + 20, by + 15);
-        ctx.lineTo(W - M - 20, by + 15);
-        ctx.stroke();
+        ctx.strokeStyle = '#DCD6CA';
+        ctx.beginPath(); ctx.moveTo(M + 14, by + 15); ctx.lineTo(W - M - 14, by + 15); ctx.stroke();
       }
       by += 52;
     });
     y += bdH + 34;
 
-    // Two Columns: Expenses (Left) & Note Counter (Right)
-    const gap = 28;
-    const halfW = (W - M * 2 - gap) / 2;
-    const leftX = M;
-    const rightX = M + halfW + gap;
-
+    // 2 Columns: Expenses & Note Counter
+    const gap = 26, halfW = (W - M * 2 - gap) / 2;
+    const leftX = M, rightX = M + halfW + gap;
     ctx.fillStyle = '#0F5C44';
-    ctx.font = `bold 24px ${FONT}`;
+    ctx.font = `800 24px ${FONT}`;
     ctx.fillText(`☕ ${t('dailyExpensesTitle')}`, leftX, y);
     ctx.fillText(`💵 ${t('noteCounterTitle')}`, rightX, y);
     y += 18;
 
-    const expCount = Math.max(1, day.expenses.length);
-    const expH = expCount * 46 + 70;
     const noteLines = [
       ['₹500 × ' + (cc.n500 || 0), rupee(numVal(cc.n500) * 500)],
       ['₹200 × ' + (cc.n200 || 0), rupee(numVal(cc.n200) * 200)],
@@ -3089,131 +3069,136 @@
       ['₹10 × ' + (cc.n10 || 0), rupee(numVal(cc.n10) * 10)],
       [t('coinsLabel'), rupee(numVal(cc.coins))]
     ];
-    const noteH = noteLines.length * 44 + 106;
-    const splitH = Math.max(expH, noteH);
+    const splitH = Math.max(Math.max(1, day.expenses.length) * 44 + 74, noteLines.length * 42 + 106);
 
-    // Left Box
-    ctx.fillStyle = '#FFFFFF';
-    drawRoundedRect(ctx, leftX, y, halfW, splitH, 14);
-    ctx.fill();
-    ctx.strokeStyle = '#D4CCC0';
-    ctx.stroke();
-    let ey = y + 40;
-    if (day.expenses.length === 0) {
-      ctx.fillStyle = '#55605A';
-      ctx.font = `21px ${FONT}`;
-      ctx.fillText(t('noExpensesYet'), leftX + 20, ey);
+    // Expenses Box
+    ctx.strokeStyle = '#333333';
+    ctx.strokeRect(leftX, y, halfW, splitH);
+    let ey = y + 38;
+    if (!day.expenses.length) {
+      ctx.fillStyle = '#555'; ctx.font = `21px ${FONT}`; ctx.fillText(t('noExpensesYet'), leftX + 16, ey);
     } else {
       day.expenses.slice(0, 8).forEach(e => {
-        ctx.fillStyle = '#1A221E';
-        ctx.font = `21px ${FONT}`;
-        ctx.fillText(trimText(ctx, e.category + (e.note ? ` (${e.note})` : ''), halfW - 160), leftX + 20, ey);
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#C86D14';
-        ctx.font = `bold 22px ${FONT}`;
-        ctx.fillText(rupee(e.amount), leftX + halfW - 20, ey);
-        ctx.textAlign = 'left';
-        ey += 46;
+        ctx.fillStyle = '#111'; ctx.font = `21px ${FONT}`;
+        ctx.fillText(trimText(ctx, e.category + (e.note ? ` (${e.note})` : ''), halfW - 150), leftX + 16, ey);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#C86D14'; ctx.font = `bold 21px ${FONT}`;
+        ctx.fillText(rupee(e.amount), leftX + halfW - 16, ey); ctx.textAlign = 'left';
+        ey += 44;
       });
     }
-    ctx.fillStyle = '#C86D14';
-    ctx.font = `bold 23px ${FONT}`;
-    ctx.fillText(t('total'), leftX + 20, y + splitH - 22);
-    ctx.textAlign = 'right';
-    ctx.fillText(rupee(s.totalExpenses), leftX + halfW - 20, y + splitH - 22);
+    ctx.fillStyle = '#C86D14'; ctx.font = `bold 23px ${FONT}`;
+    ctx.fillText(t('total'), leftX + 16, y + splitH - 20);
+    ctx.textAlign = 'right'; ctx.fillText(rupee(s.totalExpenses), leftX + halfW - 16, y + splitH - 20);
     ctx.textAlign = 'left';
 
-    // Right Box
-    ctx.fillStyle = '#FFFFFF';
-    drawRoundedRect(ctx, rightX, y, halfW, splitH, 14);
-    ctx.fill();
-    ctx.strokeStyle = '#D4CCC0';
-    ctx.stroke();
-    let ny = y + 38;
+    // Notes Box
+    ctx.strokeRect(rightX, y, halfW, splitH);
+    let ny = y + 36;
     noteLines.forEach(([dLbl, dVal]) => {
-      ctx.fillStyle = '#1A221E';
-      ctx.font = `21px ${FONT}`;
-      ctx.fillText(dLbl, rightX + 20, ny);
-      ctx.textAlign = 'right';
-      ctx.font = `bold 21px ${FONT}`;
-      ctx.fillText(dVal, rightX + halfW - 20, ny);
-      ctx.textAlign = 'left';
-      ny += 44;
+      ctx.fillStyle = '#111'; ctx.font = `21px ${FONT}`; ctx.fillText(dLbl, rightX + 16, ny);
+      ctx.textAlign = 'right'; ctx.font = `bold 21px ${FONT}`; ctx.fillText(dVal, rightX + halfW - 16, ny);
+      ctx.textAlign = 'left'; ny += 42;
     });
-    ctx.strokeStyle = '#D4CCC0';
-    ctx.beginPath();
-    ctx.moveTo(rightX + 16, ny - 14);
-    ctx.lineTo(rightX + halfW - 16, ny - 14);
-    ctx.stroke();
-    ctx.fillStyle = '#0F5C44';
-    ctx.font = `bold 23px ${FONT}`;
-    ctx.fillText(t('grandCountedCash'), rightX + 20, ny + 18);
-    ctx.textAlign = 'right';
-    ctx.fillText(rupee(counted), rightX + halfW - 20, ny + 18);
-    ctx.textAlign = 'left';
+    ctx.fillStyle = '#0F5C44'; ctx.font = `800 22px ${FONT}`;
+    ctx.fillText(t('grandCountedCash'), rightX + 16, ny + 14);
+    ctx.textAlign = 'right'; ctx.fillText(rupee(counted), rightX + halfW - 16, ny + 14); ctx.textAlign = 'left';
     ctx.fillStyle = Math.abs(diff) < 0.01 ? '#1B7A3E' : (diff < 0 ? '#C62828' : '#C86D14');
-    ctx.font = `bold 21px ${FONT}`;
-    ctx.fillText(status, rightX + 20, ny + 54);
+    ctx.font = `bold 20px ${FONT}`;
+    ctx.fillText(status, rightX + 16, ny + 48);
 
-    y += splitH + 34;
+    // Footer Signature & Hasnad Sekh Branding
+    const signY = H - 70;
+    ctx.strokeStyle = '#888'; ctx.beginPath(); ctx.moveTo(M, signY - 38); ctx.lineTo(W - M, signY - 38); ctx.stroke();
+    ctx.fillStyle = '#111'; ctx.font = `bold 22px ${FONT}`;
+    ctx.fillText(`${t('signatureLbl')}: ______________________`, M, signY);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#0F5C44'; ctx.font = `bold 22px ${FONT}`;
+    ctx.fillText(t('preparedBy'), W - M, signY);
+    ctx.textAlign = 'left';
 
-    // Shop-wise Challan Table
-    if (day.challans.length > 0 && y < H - 220) {
-      ctx.fillStyle = '#0F5C44';
-      ctx.font = `bold 24px ${FONT}`;
-      ctx.fillText(`🧾 ${t('challanListTitle')} (${day.challans.length})`, M, y);
-      y += 16;
+    return canvas;
+  }
 
-      ctx.fillStyle = '#0F5C44';
-      ctx.fillRect(M, y, W - M * 2, 48);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = `bold 20px ${FONT}`;
-      ctx.fillText(t('invoiceNo'), M + 14, y + 31);
-      ctx.fillText(t('shopName'), M + 210, y + 31);
-      ctx.fillText(t('netBill'), M + 560, y + 31);
-      ctx.fillText(bi('নগদ', 'Cash'), M + 720, y + 31);
-      ctx.fillText('UPI', M + 870, y + 31);
-      ctx.textAlign = 'right';
-      ctx.fillText(bi('বাকি', 'Due'), W - M - 14, y + 31);
-      ctx.textAlign = 'left';
-      y += 48;
+  // ==================== OFFLINE BINARY PDF & PNG IMAGE SHARE HELPERS ====================
+  function canvasToPdfBlob(canvas) {
+    const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.93);
+    const binaryStr = atob(jpegDataUrl.split(',')[1]);
+    const imgBytes = new Uint8Array(binaryStr.length);
+    for (let i = 0; i < binaryStr.length; i++) imgBytes[i] = binaryStr.charCodeAt(i);
 
-      day.challans.slice(0, 10).forEach((c, i) => {
-        if (y > H - 120) return;
-        const rh = 46;
-        if (i % 2 === 1) { ctx.fillStyle = '#FAF8F4'; ctx.fillRect(M, y, W - M * 2, rh); }
-        ctx.strokeStyle = '#D4CCC0';
-        ctx.strokeRect(M, y, W - M * 2, rh);
-        ctx.fillStyle = '#1A221E';
-        ctx.font = `19px ${FONT}`;
-        ctx.fillText(trimText(ctx, c.invoiceNo || '-', 180), M + 14, y + 30);
-        ctx.font = `bold 20px ${FONT}`;
-        ctx.fillText(trimText(ctx, c.shopName, 330), M + 210, y + 30);
-        ctx.fillText(rupee(c.netPayable), M + 560, y + 30);
-        ctx.font = `19px ${FONT}`;
-        ctx.fillText(rupee(c.cashPaid), M + 720, y + 30);
-        ctx.fillText(rupee(c.onlinePaid), M + 870, y + 30);
-        ctx.textAlign = 'right';
-        ctx.fillStyle = numVal(c.todayDue) > 0 ? '#C62828' : '#1B7A3E';
-        ctx.font = `bold 20px ${FONT}`;
-        ctx.fillText(rupee(c.todayDue), W - M - 14, y + 30);
-        ctx.textAlign = 'left';
-        y += rh;
-      });
+    const enc = new TextEncoder();
+    const chunks = [];
+    let offset = 0;
+    const offsets = [0];
+    const pushStr = s => { const b = enc.encode(s); chunks.push(b); offset += b.length; };
+    const pushBytes = u8 => { chunks.push(u8); offset += u8.length; };
+    const startObj = n => { offsets[n] = offset; pushStr(`${n} 0 obj\n`); };
+
+    pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    startObj(1); pushStr('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    startObj(2); pushStr('<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+    startObj(3); pushStr('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+    startObj(4); pushStr(`<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+    pushBytes(imgBytes); pushStr('\nendstream\nendobj\n');
+    const cs = 'q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';
+    startObj(5); pushStr(`<< /Length ${cs.length} >>\nstream\n${cs}endstream\nendobj\n`);
+    const xrefPos = offset;
+    pushStr('xref\n0 6\n0000000000 65535 f \n');
+    for (let i = 1; i <= 5; i++) pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+    pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+
+  async function shareOrDownloadFile(blob, filename, mime, title) {
+    const file = new File([blob], filename, { type: mime });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
     }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast(bi(`ফাইল ডাউনলোড হয়েছে: ${filename}`, `Downloaded: ${filename}`));
+  }
 
-    // Footer
-    ctx.strokeStyle = '#D4CCC0';
-    ctx.beginPath();
-    ctx.moveTo(M, H - 74);
-    ctx.lineTo(W - M, H - 74);
-    ctx.stroke();
-    ctx.fillStyle = '#55605A';
-    ctx.font = `19px ${FONT}`;
-    ctx.fillText(`${t('appTitle')} — 100% Offline Boss Daily A4 PDF`, M, H - 40);
+  window.shareChallanImage = function(challanId) {
+    const c = findChallanById(challanId);
+    if (!c) return;
+    const canvas = renderTraditionalChallanCanvas(c);
+    const safe = (c.shopName || 'Challan').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 20);
+    canvas.toBlob(blob => {
+      if (blob) shareOrDownloadFile(blob, `Challan_${safe}_${c.date}.png`, 'image/png', `${c.shopName} — ${t('challanHeading')}`);
+    }, 'image/png');
+  };
 
+  window.shareChallanPdfFile = async function(challanId) {
+    const c = findChallanById(challanId);
+    if (!c) return;
+    const canvas = renderTraditionalChallanCanvas(c);
     const blob = canvasToPdfBlob(canvas);
-    await shareOrDownloadPdf(blob, `Boss_Daily_Report_${selectedDate}.pdf`, `${t('bossReportTitle')} (${formatDateDisplay(selectedDate)})`);
+    const safe = (c.shopName || 'Challan').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 20);
+    await shareOrDownloadFile(blob, `Challan_${safe}_${c.date}.pdf`, 'application/pdf', `${c.shopName} — ${t('challanHeading')}`);
+  };
+
+  window.shareBossImage = function() {
+    const canvas = renderBossReportCanvas();
+    canvas.toBlob(blob => {
+      if (blob) shareOrDownloadFile(blob, `Boss_Report_${selectedDate}.png`, 'image/png', `${t('bossReportTitle')} (${formatDateDDMMYYYY(selectedDate)})`);
+    }, 'image/png');
+  };
+
+  window.shareBossPdfFile = async function() {
+    const canvas = renderBossReportCanvas();
+    const blob = canvasToPdfBlob(canvas);
+    await shareOrDownloadFile(blob, `Boss_Report_${selectedDate}.pdf`, 'application/pdf', `${t('bossReportTitle')} (${formatDateDDMMYYYY(selectedDate)})`);
   };
 
   // ==================== BOOTSTRAP ====================

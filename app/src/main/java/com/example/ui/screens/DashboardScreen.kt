@@ -64,6 +64,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.ui.text.style.TextAlign
 import com.example.data.ChallanWithItems
 import com.example.data.ExpenseEntity
 import com.example.ui.LedgerUiState
@@ -71,7 +75,9 @@ import com.example.ui.components.DateFilterBar
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.MetricGridCard
 import com.example.ui.theme.LocalLedgerColors
+import com.example.util.ChallanBranding
 import com.example.util.Formatters
+import com.example.util.LocalAppLang
 import com.example.util.tr
 import kotlin.math.abs
 
@@ -88,6 +94,8 @@ fun DashboardScreen(
     onEditChallan: (ChallanWithItems) -> Unit,
     onDeleteChallan: (Long) -> Unit,
     onPreviewReceipt: (ChallanWithItems) -> Unit,
+    onShareChallanImage: (ChallanWithItems) -> Unit,
+    onShareChallanPdf: (ChallanWithItems) -> Unit,
     onShareChallanWhatsApp: (ChallanWithItems) -> Unit,
     onCallPhone: (String) -> Unit,
     onDeleteExpense: (Long) -> Unit,
@@ -426,12 +434,26 @@ fun DashboardScreen(
                     cw = cw,
                     shopTotalDue = uiState.getShopCurrentDue(cw.challan.shopId),
                     onPreviewReceipt = { onPreviewReceipt(cw) },
+                    onShareImage = { onShareChallanImage(cw) },
+                    onSharePdf = { onShareChallanPdf(cw) },
                     onShareWhatsApp = { onShareChallanWhatsApp(cw) },
                     onEdit = { onEditChallan(cw) },
                     onDelete = { challanPendingDelete = cw },
                     onCall = { onCallPhone(cw.challan.shopPhone) }
                 )
             }
+        }
+
+        item {
+            Text(
+                text = ChallanBranding.HEADER_FOOTER_BANNER,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
+            )
         }
     }
 
@@ -556,6 +578,8 @@ fun ChallanCard(
     cw: ChallanWithItems,
     shopTotalDue: Double,
     onPreviewReceipt: () -> Unit,
+    onShareImage: () -> Unit,
+    onSharePdf: () -> Unit,
     onShareWhatsApp: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
@@ -563,6 +587,7 @@ fun ChallanCard(
 ) {
     val c = cw.challan
     val ledgerColors = LocalLedgerColors.current
+    val appLang = LocalAppLang.current
 
     Surface(
         modifier = Modifier
@@ -659,7 +684,7 @@ fun ChallanCard(
             // Item preview snippet
             if (cw.items.isNotEmpty()) {
                 val previewText = cw.items.take(3).joinToString(" • ") {
-                    "${it.productName} (${Formatters.qty(it.quantity)})"
+                    "${it.productName} (${ChallanBranding.formatQtyWithUnit(it.quantity, it.unit, appLang)})"
                 } + if (cw.items.size > 3) " +${cw.items.size - 3}টি" else ""
                 Text(
                     text = previewText,
@@ -698,7 +723,7 @@ fun ChallanCard(
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-            // 4 Action Buttons: রসিদ / PDF, WhatsApp, এডিট, ডিলিট
+            // 3 Distinct Share Buttons side-by-side: ছবি শেয়ার | A4 PDF | WhatsApp
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -706,28 +731,60 @@ fun ChallanCard(
             ) {
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
+                    color = Color(0xFF6A1B9A).copy(alpha = 0.12f),
                     modifier = Modifier
-                        .weight(1.2f)
+                        .weight(1f)
                         .clip(RoundedCornerShape(10.dp))
-                        .clickable(onClick = onPreviewReceipt)
-                        .testTag("challan_receipt_btn_${c.id}")
+                        .clickable(onClick = onShareImage)
+                        .testTag("challan_image_btn_${c.id}")
                 ) {
                     Row(
-                        modifier = Modifier.padding(vertical = 9.dp, horizontal = 6.dp),
+                        modifier = Modifier.padding(vertical = 9.dp, horizontal = 4.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            Icons.Default.Print,
-                            contentDescription = "রসিদ / PDF",
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(16.dp)
+                            Icons.Default.Image,
+                            contentDescription = tr("ছবি শেয়ার", "Share Image"),
+                            tint = Color(0xFF6A1B9A),
+                            modifier = Modifier.size(15.dp)
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(3.dp))
                         Text(
-                            text = "রসিদ/PDF",
-                            style = MaterialTheme.typography.labelMedium,
+                            text = tr("ছবি", "Image"),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF6A1B9A),
+                            maxLines = 1
+                        )
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable(onClick = onSharePdf)
+                        .testTag("challan_pdf_btn_${c.id}")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(vertical = 9.dp, horizontal = 4.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            Icons.Default.PictureAsPdf,
+                            contentDescription = tr("A4 PDF শেয়ার", "Share PDF"),
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Spacer(modifier = Modifier.width(3.dp))
+                        Text(
+                            text = "A4 PDF",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             maxLines = 1
                         )
@@ -738,58 +795,96 @@ fun ChallanCard(
                     shape = RoundedCornerShape(10.dp),
                     color = ledgerColors.whatsappGreen.copy(alpha = 0.14f),
                     modifier = Modifier
-                        .weight(1.2f)
+                        .weight(1.1f)
                         .clip(RoundedCornerShape(10.dp))
                         .clickable(onClick = onShareWhatsApp)
                         .testTag("challan_whatsapp_btn_${c.id}")
                 ) {
                     Row(
-                        modifier = Modifier.padding(vertical = 9.dp, horizontal = 6.dp),
+                        modifier = Modifier.padding(vertical = 9.dp, horizontal = 4.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             Icons.Default.Share,
-                            contentDescription = "WhatsApp শেয়ার",
+                            contentDescription = "WhatsApp",
                             tint = ledgerColors.whatsappGreen,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(15.dp)
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(3.dp))
                         Text(
                             text = "WhatsApp",
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
                             color = ledgerColors.whatsappGreen,
                             maxLines = 1
                         )
                     }
                 }
+            }
 
-                IconButton(
-                    onClick = onEdit,
+            // Secondary Row: Preview Challan + Edit + Delete
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
                     modifier = Modifier
-                        .size(40.dp)
-                        .testTag("challan_edit_btn_${c.id}")
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable(onClick = onPreviewReceipt)
+                        .testTag("challan_receipt_btn_${c.id}")
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Edit,
-                        contentDescription = "এডিট",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
+                    Row(
+                        modifier = Modifier.padding(vertical = 7.dp, horizontal = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.Visibility,
+                            contentDescription = tr("চালান প্রিভিউ", "Preview Challan"),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = tr("চালান দেখুন / প্রিন্ট", "Preview / Print"),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
 
-                IconButton(
-                    onClick = onDelete,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .testTag("challan_delete_btn_${c.id}")
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.DeleteOutline,
-                        contentDescription = "ডিলিট",
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(20.dp)
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = onEdit,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .testTag("challan_edit_btn_${c.id}")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Edit,
+                            contentDescription = "এডিট",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+
+                    IconButton(
+                        onClick = onDelete,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .testTag("challan_delete_btn_${c.id}")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.DeleteOutline,
+                            contentDescription = "ডিলিট",
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
             }
         }

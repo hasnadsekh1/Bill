@@ -112,7 +112,6 @@ object ShareAndPrintHelper {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
             context.startActivity(intent)
         } catch (_: Exception) {
-            // Graceful fallback to standard Android Share Sheet
             try {
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
@@ -132,48 +131,59 @@ object ShareAndPrintHelper {
         lang: AppLang = AppLang.BOTH
     ): String {
         val c = cw.challan
+        val validItems = cw.items.filter { it.productName.isNotBlank() && it.quantity > 0.0 }
         fun t(bn: String, en: String) = biText(bn, en, lang)
+        val dateStr = ChallanBranding.formatDateDDMMYYYY(c.dateIso)
         return buildString {
-            appendLine("🧾 *${t("চালান ও পেমেন্ট রসিদ", "Challan & Payment Receipt")}*")
+            appendLine("🧾 *${t("চালান", "CHALLAN")}*")
             appendLine("━━━━━━━━━━━━━━━")
             if (c.invoiceNo.isNotBlank()) appendLine("🔢 ${t("ইনভয়েস নং", "Invoice No.")}: *${c.invoiceNo}*")
-            appendLine("🏪 ${t("দোকান", "Shop")}: *${c.shopName}*")
-            if (c.shopPhone.isNotBlank()) appendLine("📞 ${t("ফোন", "Phone")}: ${c.shopPhone}")
-            appendLine("📅 ${t("তারিখ", "Date")}: ${Formatters.displayDate(c.dateIso)}")
+            appendLine("🏪 ${t("ক্রেতার নাম", "Buyer")}: *${c.shopName}*")
+            if (c.shopPhone.isNotBlank()) appendLine("📞 ${t("মোবাইল", "Mobile")}: ${c.shopPhone}")
+            appendLine("📅 ${t("তারিখ", "Date")}: $dateStr")
             appendLine("━━━━━━━━━━━━━━━")
-            appendLine("📦 *${t("মালের বিবরণ", "Items")}:*")
-            cw.items.forEachIndexed { idx, item ->
+            appendLine("📦 *${t("বিবরণ", "Items")}:*")
+            validItems.forEachIndexed { idx, item ->
+                val qtyUnit = ChallanBranding.formatQtyWithUnit(item.quantity, item.unit, lang)
                 val rateInfo = if (abs(item.challanRate - item.adjustedRate) > 0.005) {
-                    "${Formatters.qty(item.quantity)} × ${Formatters.rupee(item.adjustedRate)} (${t("চালান রেট", "Orig")}: ${Formatters.rupee(item.challanRate)})"
+                    "$qtyUnit × ${Formatters.rupee(item.adjustedRate)} (${t("চালান রেট", "Orig")}: ${Formatters.rupee(item.challanRate)})"
                 } else {
-                    "${Formatters.qty(item.quantity)} × ${Formatters.rupee(item.adjustedRate)}"
+                    "$qtyUnit × ${Formatters.rupee(item.adjustedRate)}"
                 }
                 appendLine("${idx + 1}. ${item.productName}: $rateInfo = *${Formatters.rupee(item.finalTotal)}*")
             }
             appendLine("━━━━━━━━━━━━━━━")
-            appendLine("${t("মোট চালান বিল", "Original Bill")}: ${Formatters.rupee(c.originalBill)}")
             if (abs(c.rateCutTotal) > 0.005) {
-                appendLine("${t("রেট কাটা ছাড়", "Rate Cut")}: -${Formatters.rupee(c.rateCutTotal)}")
+                appendLine("${t("মোট রেট কাটা", "Rate Cut")}: -${Formatters.rupee(c.rateCutTotal)}")
             }
-            if (c.goodsReturn > 0.0) {
+            if (c.goodsReturn > 0.005) {
                 appendLine("${t("মাল ফেরত বাদ", "Goods Return")}: -${Formatters.rupee(c.goodsReturn)}")
             }
-            appendLine("*${t("নিট বিল", "Net Payable")}: ${Formatters.rupee(c.netPayable)}*")
-            appendLine("💵 ${t("নগদ ক্যাশ জমা", "Cash Paid")}: ${Formatters.rupee(c.cashPaid)}")
-            if (c.onlinePaid > 0.0) {
+            appendLine("*${t("মোট টাকা", "Total Amount")}: ${Formatters.rupee(c.netPayable)}*")
+            appendLine(AmountInWords.inWords(c.netPayable, lang))
+            if (c.cashPaid > 0.005) {
+                appendLine("💵 ${t("নগদ ক্যাশ জমা", "Cash Paid")}: ${Formatters.rupee(c.cashPaid)}")
+            }
+            if (c.onlinePaid > 0.005) {
                 appendLine("📱 ${t("অনলাইন / UPI জমা", "Online / UPI")}: ${Formatters.rupee(c.onlinePaid)}")
             }
-            if (c.previousDuePaid > 0.0) {
+            if (c.previousDuePaid > 0.005) {
                 appendLine("🔄 ${t("পুরনো বাকি আদায়", "Old Due Paid")}: ${Formatters.rupee(c.previousDuePaid)}")
             }
-            appendLine("📌 ${t("আজকের বাকি", "Today Due")}: ${Formatters.rupee(c.todayDue)}")
-            appendLine("📒 ${t("পূর্বের বাকি ছিল", "Previous Due")}: ${Formatters.rupee(existingDueBefore)}")
-            appendLine("🔴 *${t("বর্তমান মোট বাকি", "Total Shop Due")}: ${Formatters.rupee(updatedTotalDue)}*")
+            if (c.todayDue > 0.005) {
+                appendLine("📌 ${t("আজকের বাকি", "Today Due")}: ${Formatters.rupee(c.todayDue)}")
+            }
+            if (existingDueBefore > 0.005) {
+                appendLine("📒 ${t("পূর্বের বাকি ছিল", "Previous Due")}: ${Formatters.rupee(existingDueBefore)}")
+            }
+            if (updatedTotalDue > 0.005) {
+                appendLine("🔴 *${t("বর্তমান মোট বাকি", "Total Shop Due")}: ${Formatters.rupee(updatedTotalDue)}*")
+            }
             if (c.note.isNotBlank()) {
                 appendLine("📝 ${t("নোট", "Note")}: ${c.note}")
             }
             appendLine("━━━━━━━━━━━━━━━")
-            append(t("ধন্যবাদ! 🙏", "Thank you! 🙏"))
+            append(ChallanBranding.PREPARED_BY)
         }
     }
 
@@ -188,21 +198,22 @@ object ShareAndPrintHelper {
             appendLine("🏪 দোকান: *${shop.name}*")
             if (shop.area.isNotBlank()) appendLine("📍 এলাকা: ${shop.area}")
             if (shop.phone.isNotBlank()) appendLine("📞 ফোন: ${shop.phone}")
-            appendLine("📅 তারিখ: ${Formatters.displayDate(Formatters.todayIso())}")
+            appendLine("📅 তারিখ: ${ChallanBranding.formatDateDDMMYYYY(Formatters.todayIso())}")
             appendLine("━━━━━━━━━━━━━━━")
-            appendLine("শুরুর পুরনো বাকি: ${Formatters.rupee(shop.openingDue)}")
+            if (shop.openingDue > 0.005) {
+                appendLine("শুরুর পুরনো বাকি: ${Formatters.rupee(shop.openingDue)}")
+            }
             if (challans.isNotEmpty()) {
-                appendLine("")
                 appendLine("সাম্প্রতিক চালানসমূহ:")
                 challans.take(10).forEach { cw ->
                     val c = cw.challan
                     val paid = c.cashPaid + c.onlinePaid
-                    appendLine("• ${Formatters.displayDate(c.dateIso)} | বিল: ${Formatters.rupee(c.netPayable)} | জমা: ${Formatters.rupee(paid)} | পুরনো আদায়: ${Formatters.rupee(c.previousDuePaid)} | বাকি: ${Formatters.rupee(c.todayDue)}")
+                    appendLine("• ${ChallanBranding.formatDateDDMMYYYY(c.dateIso)} | বিল: ${Formatters.rupee(c.netPayable)} | জমা: ${Formatters.rupee(paid)} | বাকি: ${Formatters.rupee(c.todayDue)}")
                 }
             }
             appendLine("━━━━━━━━━━━━━━━")
             appendLine("🔴 *বর্তমান মোট বাকি: ${Formatters.rupee(totalDue)}*")
-            append("ধন্যবাদ! 🙏")
+            append(ChallanBranding.PREPARED_BY)
         }
     }
 
@@ -222,40 +233,47 @@ object ShareAndPrintHelper {
         }
         return buildString {
             appendLine("📊 *${t("মালিকের দৈনিক কালেকশন ও ক্যাশ রিপোর্ট", "Daily Boss Collection & Cash Report")}*")
-            appendLine("📅 ${t("তারিখ", "Date")}: ${Formatters.displayDate(dateIso)}")
+            appendLine("📅 ${t("তারিখ", "Date")}: ${ChallanBranding.formatDateDDMMYYYY(dateIso)}")
             appendLine("━━━━━━━━━━━━━━━")
             appendLine("💰 *${t("আজকের মোট কালেকশন", "Total Collection Today")}: ${Formatters.rupee(summary.totalCollection)}*")
-            appendLine("💵 *${t("মোট ক্যাশ আদায় (বিল + পুরনো বাকি)", "Gross Cash (Today + Old Due)")}: ${Formatters.rupee(summary.totalCashInHand)}*")
-            appendLine("   • ${t("আজকের বিল ক্যাশ", "Today Bill Cash")}: ${Formatters.rupee(summary.todayBillCash)}")
-            appendLine("   • ${t("পুরনো বাকি ক্যাশ", "Old Due Cash")}: ${Formatters.rupee(summary.previousDueCash)}")
-            appendLine("📱 *${t("মোট অনলাইন / UPI জমা", "Total Online / UPI")}: ${Formatters.rupee(summary.totalOnlineUpi)}*")
-            appendLine("━━━━━━━━━━━━━━━")
-            appendLine("☕ *${t("মোট খরচ বাদ", "Total Expenses Deducted")}: - ${Formatters.rupee(summary.totalExpenses)}*")
-            if (expenses.isNotEmpty()) {
+            appendLine("💵 *${t("মোট ক্যাশ আদায়", "Gross Cash Collected")}: ${Formatters.rupee(summary.totalCashInHand)}*")
+            if (summary.todayBillCash > 0.005) {
+                appendLine("   • ${t("আজকের বিল ক্যাশ", "Today Bill Cash")}: ${Formatters.rupee(summary.todayBillCash)}")
+            }
+            if (summary.previousDueCash > 0.005) {
+                appendLine("   • ${t("পুরনো বাকি ক্যাশ", "Old Due Cash")}: ${Formatters.rupee(summary.previousDueCash)}")
+            }
+            if (summary.totalOnlineUpi > 0.005) {
+                appendLine("📱 *${t("মোট অনলাইন / UPI জমা", "Total Online / UPI")}: ${Formatters.rupee(summary.totalOnlineUpi)}*")
+            }
+            if (summary.totalExpenses > 0.005 || expenses.isNotEmpty()) {
+                appendLine("━━━━━━━━━━━━━━━")
+                appendLine("☕ *${t("মোট খরচ বাদ", "Total Expenses Deducted")}: - ${Formatters.rupee(summary.totalExpenses)}*")
                 expenses.forEach { e ->
                     val notePart = if (e.note.isNotBlank()) " (${e.note})" else ""
                     appendLine("  - ${e.category}$notePart: ${Formatters.rupee(e.amount)}")
                 }
-            } else {
-                appendLine("  - ${t("কোনো খরচ নেই", "No expenses")}")
             }
             appendLine("━━━━━━━━━━━━━━━")
             appendLine("🤝 *${t("মালিককে দেওয়ার নিট ক্যাশ", "Net Cash to Handover")}: ${Formatters.rupee(summary.netCashToHandover)}*")
+            if (cashCount.grandTotal > 0.005) {
+                appendLine("━━━━━━━━━━━━━━━")
+                appendLine("💵 *${t("নোটের হিসাব (পকেটে নগদ)", "Cash Note Counter")}:*")
+                if (cashCount.n500 > 0) appendLine("• ₹500 × ${cashCount.n500} = ${Formatters.rupee(cashCount.n500 * 500.0)}")
+                if (cashCount.n200 > 0) appendLine("• ₹200 × ${cashCount.n200} = ${Formatters.rupee(cashCount.n200 * 200.0)}")
+                if (cashCount.n100 > 0) appendLine("• ₹100 × ${cashCount.n100} = ${Formatters.rupee(cashCount.n100 * 100.0)}")
+                if (cashCount.n50 > 0) appendLine("• ₹50 × ${cashCount.n50} = ${Formatters.rupee(cashCount.n50 * 50.0)}")
+                if (cashCount.n20 > 0) appendLine("• ₹20 × ${cashCount.n20} = ${Formatters.rupee(cashCount.n20 * 20.0)}")
+                if (cashCount.n10 > 0) appendLine("• ₹10 × ${cashCount.n10} = ${Formatters.rupee(cashCount.n10 * 10.0)}")
+                if (cashCount.coinsAmount > 0.005) appendLine("• ${t("কয়েন / খুচরো", "Coins")} = ${Formatters.rupee(cashCount.coinsAmount)}")
+                appendLine("*${t("পকেটে মোট নগদ টাকা", "Grand Counted Cash")}: ${Formatters.rupee(cashCount.grandTotal)}*")
+                appendLine(statusLine)
+            }
             appendLine("━━━━━━━━━━━━━━━")
-            appendLine("💵 *${t("নোটের হিসাব (পকেটে নগদ)", "Cash Note Counter")}:*")
-            if (cashCount.n500 > 0) appendLine("• ₹500 × ${cashCount.n500} = ${Formatters.rupee(cashCount.n500 * 500.0)}")
-            if (cashCount.n200 > 0) appendLine("• ₹200 × ${cashCount.n200} = ${Formatters.rupee(cashCount.n200 * 200.0)}")
-            if (cashCount.n100 > 0) appendLine("• ₹100 × ${cashCount.n100} = ${Formatters.rupee(cashCount.n100 * 100.0)}")
-            if (cashCount.n50 > 0) appendLine("• ₹50 × ${cashCount.n50} = ${Formatters.rupee(cashCount.n50 * 50.0)}")
-            if (cashCount.n20 > 0) appendLine("• ₹20 × ${cashCount.n20} = ${Formatters.rupee(cashCount.n20 * 20.0)}")
-            if (cashCount.n10 > 0) appendLine("• ₹10 × ${cashCount.n10} = ${Formatters.rupee(cashCount.n10 * 10.0)}")
-            if (cashCount.coinsAmount > 0.0) appendLine("• ${t("কয়েন / খুচরো", "Coins")} = ${Formatters.rupee(cashCount.coinsAmount)}")
-            appendLine("*${t("পকেটে মোট নগদ টাকা", "Grand Counted Cash")}: ${Formatters.rupee(cashCount.grandTotal)}*")
-            appendLine(statusLine)
+            append(ChallanBranding.PREPARED_BY)
         }
     }
 
-    // Hold a reference until printing starts so WebView isn't garbage collected prematurely
     private var activePrintWebView: WebView? = null
 
     private fun triggerHtmlA4Print(context: Context, jobName: String, html: String) {
@@ -293,27 +311,47 @@ object ShareAndPrintHelper {
         context: Context,
         cw: ChallanWithItems,
         existingDueBefore: Double,
-        updatedTotalDue: Double
+        updatedTotalDue: Double,
+        lang: AppLang = AppLang.BOTH
     ) {
         val c = cw.challan
+        val validItems = cw.items.filter { it.productName.isNotBlank() && it.quantity > 0.0 }
+        fun t(bn: String, en: String) = biText(bn, en, lang)
         val itemsHtml = buildString {
-            cw.items.forEachIndexed { idx, item ->
-                val cutCell = if (abs(item.rateCutDiff) > 0.005) "-${Formatters.rupee(item.rateCutDiff)}" else "—"
+            validItems.forEachIndexed { idx, item ->
+                val sl = if (lang == AppLang.BN) AmountInWords.toBengaliDigits("${idx + 1}") else "${idx + 1}"
+                val qtyUnit = ChallanBranding.formatQtyWithUnit(item.quantity, item.unit, lang)
+                val unitPrice = AmountInWords.formatTakaPlain(item.adjustedRate, lang)
+                val rowTot = AmountInWords.formatTakaPlain(item.finalTotal, lang)
                 append(
                     """
                     <tr>
-                        <td>${idx + 1}</td>
+                        <td class='center'>$sl</td>
                         <td class='bold'>${escapeHtml(item.productName)}</td>
-                        <td class='num'>${Formatters.qty(item.quantity)}</td>
-                        <td class='num'>${Formatters.rupee(item.challanRate)}</td>
-                        <td class='num'>${Formatters.rupee(item.adjustedRate)}</td>
-                        <td class='num cut'>$cutCell</td>
-                        <td class='num bold'>${Formatters.rupee(item.finalTotal)}</td>
+                        <td class='center'>$qtyUnit</td>
+                        <td class='num'>$unitPrice</td>
+                        <td class='num bold'>$rowTot</td>
                     </tr>
                     """.trimIndent()
                 )
             }
         }
+
+        val nonZeroRowsHtml = buildString {
+            if (abs(c.rateCutTotal) > 0.005) append("<div class='row cut'><span>${t("মোট রেট কাটা", "Rate Cut")}</span><span>-${Formatters.rupee(c.rateCutTotal)}</span></div>")
+            if (c.goodsReturn > 0.005) append("<div class='row cut'><span>${t("মাল ফেরত বাদ", "Goods Return")}</span><span>-${Formatters.rupee(c.goodsReturn)}</span></div>")
+            if (c.cashPaid > 0.005) append("<div class='row'><span>${t("নগদ ক্যাশ জমা", "Cash Paid")}</span><span class='bold'>${Formatters.rupee(c.cashPaid)}</span></div>")
+            if (c.onlinePaid > 0.005) append("<div class='row'><span>${t("অনলাইন / UPI জমা", "Online / UPI")}</span><span class='bold'>${Formatters.rupee(c.onlinePaid)}</span></div>")
+            if (c.previousDuePaid > 0.005) append("<div class='row'><span>${t("পুরনো বাকি আদায়", "Old Due Paid")}</span><span class='bold'>${Formatters.rupee(c.previousDuePaid)}</span></div>")
+            if (c.todayDue > 0.005) append("<div class='row due'><span>${t("আজকের বাকি", "Today Due")}</span><span>${Formatters.rupee(c.todayDue)}</span></div>")
+            if (existingDueBefore > 0.005) append("<div class='row'><span>${t("পূর্বের বাকি ছিল", "Previous Due")}</span><span>${Formatters.rupee(existingDueBefore)}</span></div>")
+            if (updatedTotalDue > 0.005) append("<div class='row due'><span>${t("বর্তমান মোট বাকি", "Total Shop Due")}</span><span>${Formatters.rupee(updatedTotalDue)}</span></div>")
+        }
+
+        val dateStr = ChallanBranding.formatDateDDMMYYYY(c.dateIso)
+        val shownDate = if (lang == AppLang.BN) AmountInWords.toBengaliDigits(dateStr) else dateStr
+        val totalTaka = AmountInWords.formatTakaPlain(c.netPayable, lang)
+        val words = AmountInWords.inWords(c.netPayable, lang)
 
         val html = """
             <!DOCTYPE html>
@@ -323,77 +361,63 @@ object ShareAndPrintHelper {
               <style>
                 @page { size: A4 portrait; margin: 12mm; }
                 * { box-sizing: border-box; }
-                body { font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif; color: #1A221E; margin: 0; padding: 0; font-size: 14px; width: 100%; }
-                .header { background: #0F5C44; color: #fff; padding: 18px 20px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-                .header h1 { margin: 0; font-size: 24px; }
-                .header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
-                .meta { display: flex; justify-content: space-between; background: #F6F3EC; border: 1px solid #D4CCC0; padding: 14px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
-                table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
-                th { background: #0F5C44; color: #fff; text-align: left; padding: 10px 8px; font-size: 13px; border: 1px solid #0F5C44; }
-                td { border: 1px solid #D4CCC0; padding: 10px 8px; font-size: 13.5px; }
-                tr:nth-child(even) td { background: #FAF8F4; }
+                body { font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif; color: #111613; margin: 0; padding: 14px; border: 1px solid #C8C2B8; font-size: 14px; }
+                .title { text-align: center; font-size: 26px; font-weight: 800; text-decoration: underline; margin: 0 0 18px; }
+                .meta { display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 14.5px; line-height: 1.6; }
+                table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+                th, td { border: 1.2px solid #1A221E; padding: 9px 8px; font-size: 14px; }
+                th { background: #ECEEEB; font-weight: 700; text-align: center; }
+                .center { text-align: center; }
                 .num { text-align: right; white-space: nowrap; }
                 .bold { font-weight: 700; }
-                .cut { color: #C86D14; font-weight: 700; }
-                .summary-wrap { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
-                .summary { width: 340px; border: 1.5px solid #D4CCC0; border-radius: 8px; padding: 12px 14px; background: #FAF8F4; }
-                .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #EAE4D9; font-size: 14px; }
+                .total-block { text-align: right; margin-bottom: 16px; }
+                .total-main { font-size: 18px; font-weight: 800; }
+                .total-words { font-size: 13.5px; color: #2A332E; margin-top: 4px; }
+                .summary { width: 320px; margin-left: auto; border: 1px solid #CFC8BC; border-radius: 6px; padding: 10px 14px; background: #FAF9F6; }
+                .row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #E6E0D6; font-size: 13.5px; }
                 .row:last-child { border-bottom: none; }
-                .row.highlight { font-weight: 800; font-size: 16px; color: #0F5C44; }
-                .row.due { color: #C62828; font-weight: 800; font-size: 16px; }
-                .footer { margin-top: 28px; text-align: center; font-size: 12px; color: #666; border-top: 1px dashed #BDB5A8; padding-top: 10px; }
+                .cut { color: #B85B0A; font-weight: 700; }
+                .due { color: #C62828; font-weight: 800; }
+                .bottom-sign { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 48px; padding-top: 10px; }
+                .brand { color: #0F5C44; font-weight: 700; font-size: 12.5px; }
+                .footer { margin-top: 14px; text-align: center; font-size: 11.5px; color: #55605A; border-top: 1px solid #DCD6CC; padding-top: 8px; }
               </style>
             </head>
             <body>
-              <div class="header">
-                <div>
-                  <h1>চালান ও পেমেন্ট রসিদ / Challan Receipt</h1>
-                  <p>${if (c.invoiceNo.isNotBlank()) "ইনভয়েস নং / Invoice No.: ${escapeHtml(c.invoiceNo)} • " else ""}চালান #${c.id}</p>
-                </div>
-                <div class="num bold">তারিখ / Date: ${Formatters.displayDate(c.dateIso)}</div>
-              </div>
+              <div class="title">${when (lang) { AppLang.BN -> "চালান"; AppLang.EN -> "CHALLAN"; AppLang.BOTH -> "চালান / CHALLAN" }}</div>
               <div class="meta">
                 <div>
-                  <div class="bold" style="font-size:16px;">দোকান: ${escapeHtml(c.shopName)}</div>
-                  ${if (c.shopPhone.isNotBlank()) "<div>মোবাইল: ${escapeHtml(c.shopPhone)}</div>" else ""}
+                  <div class="bold">${t("ক্রেতার নাম", "Buyer Name")}: ${escapeHtml(c.shopName)}</div>
+                  <div>${t("তারিখ", "Date")}: $shownDate</div>
                 </div>
                 <div class="num">
-                  <div class="bold" style="color:#C62828;font-size:16px;">বর্তমান মোট বাকি: ${Formatters.rupee(updatedTotalDue)}</div>
+                  ${if (c.invoiceNo.isNotBlank()) "<div class='bold'>${t("ইনভয়েস নং", "Invoice No.")}: ${escapeHtml(c.invoiceNo)}</div>" else ""}
+                  ${if (c.shopPhone.isNotBlank()) "<div>${t("মোবাইল", "Mobile")}: ${escapeHtml(c.shopPhone)}</div>" else ""}
                 </div>
               </div>
               <table>
                 <thead>
                   <tr>
-                    <th>#</th>
-                    <th>মালের নাম</th>
-                    <th class="num">পরিমাণ</th>
-                    <th class="num">চালান রেট</th>
-                    <th class="num">সংশোধিত রেট</th>
-                    <th class="num">রেট কাটা</th>
-                    <th class="num">মোট</th>
+                    <th style="width:48px;">${t("ক্রম", "Sl.")}</th>
+                    <th>${t("বিবরণ", "Item")}</th>
+                    <th style="width:110px;">${t("পরিমাণ", "Qty")}</th>
+                    <th style="width:115px;">${t("একক মূল্য (টাকা)", "Unit Price")}</th>
+                    <th style="width:120px;">${t("মোট মূল্য (টাকা)", "Total (₹)")}</th>
                   </tr>
                 </thead>
                 <tbody>$itemsHtml</tbody>
               </table>
-              <div class="summary-wrap">
-                <div style="flex:1;">
-                  ${if (c.note.isNotBlank()) "<p><b>নোট:</b> ${escapeHtml(c.note)}</p>" else ""}
-                  <p style="margin-top:40px;color:#555;">দোকানদারের স্বাক্ষর: _____________________</p>
-                </div>
-                <div class="summary">
-                  <div class="row"><span>মোট চালান বিল</span><span>${Formatters.rupee(c.originalBill)}</span></div>
-                  ${if (abs(c.rateCutTotal) > 0.005) "<div class='row cut'><span>মোট রেট কাটা</span><span>-${Formatters.rupee(c.rateCutTotal)}</span></div>" else ""}
-                  ${if (c.goodsReturn > 0.0) "<div class='row cut'><span>মাল ফেরত বাদ</span><span>-${Formatters.rupee(c.goodsReturn)}</span></div>" else ""}
-                  <div class="row highlight"><span>নিট বিল</span><span>${Formatters.rupee(c.netPayable)}</span></div>
-                  <div class="row"><span>নগদ ক্যাশ জমা</span><span>${Formatters.rupee(c.cashPaid)}</span></div>
-                  <div class="row"><span>অনলাইন / UPI জমা</span><span>${Formatters.rupee(c.onlinePaid)}</span></div>
-                  ${if (c.previousDuePaid > 0.0) "<div class='row'><span>পুরনো বাকি আদায়</span><span>${Formatters.rupee(c.previousDuePaid)}</span></div>" else ""}
-                  <div class="row"><span>আজকের বাকি</span><span>${Formatters.rupee(c.todayDue)}</span></div>
-                  <div class="row"><span>পূর্বের বাকি ছিল</span><span>${Formatters.rupee(existingDueBefore)}</span></div>
-                  <div class="row due"><span>বর্তমান মোট বাকি</span><span>${Formatters.rupee(updatedTotalDue)}</span></div>
-                </div>
+              <div class="total-block">
+                <div class="total-main">${t("মোট টাকা", "Total Amount")}: $totalTaka ${if (lang == AppLang.EN) "" else "টাকা"}</div>
+                <div class="total-words">$words</div>
               </div>
-              <div class="footer">চালান হিসাব অ্যাপ দ্বারা তৈরি ১০০% অফলাইন A4 রসিদ • ধন্যবাদ!</div>
+              ${if (nonZeroRowsHtml.isNotBlank()) "<div class='summary'>$nonZeroRowsHtml</div>" else ""}
+              ${if (c.note.isNotBlank()) "<p style='margin-top:16px;'><b>${t("নোট", "Note")}:</b> ${escapeHtml(c.note)}</p>" else ""}
+              <div class="bottom-sign">
+                <div>${t("স্বাক্ষর", "Signature")}: ______________________</div>
+                <div class="brand">${ChallanBranding.PREPARED_BY}</div>
+              </div>
+              <div class="footer">${ChallanBranding.HEADER_FOOTER_BANNER}</div>
             </body>
             </html>
         """.trimIndent()
@@ -446,12 +470,13 @@ object ShareAndPrintHelper {
                 td { padding: 8px; border: 1px solid #D4CCC0; }
                 .num { text-align: right; white-space: nowrap; }
                 .bold { font-weight: 700; }
+                .footer { margin-top: 28px; border-top: 1px solid #D4CCC0; padding-top: 10px; display: flex; justify-content: space-between; font-size: 12px; color: #0F5C44; font-weight: 700; }
               </style>
             </head>
             <body>
               <div class="header">
                 <h1>মালিকের দৈনিক কালেকশন ও ক্যাশ রিপোর্ট</h1>
-                <p>তারিখ: ${Formatters.displayDate(dateIso)} • মোট চালান: ${summary.challanCount}টি</p>
+                <p>তারিখ: ${ChallanBranding.formatDateDDMMYYYY(dateIso)} • মোট চালান: ${summary.challanCount}টি</p>
               </div>
               <div class="box">
                 <div class="row bold"><span>আজকের মোট কালেকশন</span><span>${Formatters.rupee(summary.totalCollection)}</span></div>
@@ -483,6 +508,10 @@ object ShareAndPrintHelper {
                   </table>
                   <p class="bold" style="margin-top:10px;">$statusText</p>
                 </div>
+              </div>
+              <div class="footer">
+                <span>${ChallanBranding.PREPARED_BY}</span>
+                <span>${ChallanBranding.HEADER_FOOTER_BANNER}</span>
               </div>
             </body>
             </html>

@@ -66,9 +66,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.ui.text.style.TextDecoration
 import com.example.data.ChallanWithItems
 import com.example.ui.theme.LocalLedgerColors
+import com.example.util.AmountInWords
+import com.example.util.AppLang
+import com.example.util.ChallanBranding
 import com.example.util.Formatters
+import com.example.util.LocalAppLang
 import com.example.util.tr
 import kotlin.math.abs
 
@@ -407,12 +413,15 @@ fun ReceiptPreviewDialog(
     existingDueBefore: Double,
     updatedTotalDue: Double,
     onDismiss: () -> Unit,
+    onShareImage: () -> Unit,
     onPrintPdf: () -> Unit,
     onSharePdfWhatsApp: () -> Unit,
     onShareWhatsApp: () -> Unit
 ) {
     val c = challanWithItems.challan
+    val validItems = challanWithItems.items.filter { it.productName.isNotBlank() && it.quantity > 0.0 }
     val ledgerColors = LocalLedgerColors.current
+    val appLang = LocalAppLang.current
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -420,8 +429,8 @@ fun ReceiptPreviewDialog(
     ) {
         Surface(
             modifier = Modifier
-                .fillMaxWidth(0.94f)
-                .padding(vertical = 16.dp),
+                .fillMaxWidth(0.95f)
+                .padding(vertical = 14.dp),
             shape = RoundedCornerShape(22.dp),
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp
@@ -429,187 +438,285 @@ fun ReceiptPreviewDialog(
             Column(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(18.dp),
+                    .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Header
+                // Top Close Row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = tr("চালান ও পেমেন্ট রসিদ", "Challan & Payment Receipt"),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        val invText = if (c.invoiceNo.isNotBlank()) "${tr("ইনভয়েস", "Inv")}: ${c.invoiceNo} • " else "#${c.id} • "
-                        Text(
-                            text = "$invText${Formatters.displayDate(c.dateIso)}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    Text(
+                        text = tr("চালান প্রিভিউ", "Challan Preview"),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Default.Close, contentDescription = "বন্ধ করুন")
                     }
                 }
 
-                // Shop box
+                // Traditional Challan Paper Card
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                    shape = RoundedCornerShape(10.dp),
+                    color = Color.White,
+                    border = BorderStroke(1.2.dp, Color(0xFF1A221E)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        // Centered Bold Underlined Title: চালান
                         Text(
-                            text = c.shopName,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            text = when (appLang) {
+                                AppLang.BN -> "চালান"
+                                AppLang.EN -> "CHALLAN"
+                                AppLang.BOTH -> "চালান / CHALLAN"
+                            },
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            textDecoration = TextDecoration.Underline,
+                            color = Color(0xFF111613),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
                         )
-                        if (c.shopPhone.isNotBlank()) {
+
+                        // Left: Buyer Name & Date | Right: Optional Invoice No. (only if entered)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "${tr("ক্রেতার নাম", "Buyer")}: ${c.shopName}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF111613)
+                                )
+                                val dStr = ChallanBranding.formatDateDDMMYYYY(c.dateIso)
+                                val shownDate = if (appLang == AppLang.BN) AmountInWords.toBengaliDigits(dStr) else dStr
+                                Text(
+                                    text = "${tr("তারিখ", "Date")}: $shownDate",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color(0xFF2A332E)
+                                )
+                            }
+                            if (c.invoiceNo.isNotBlank()) {
+                                Text(
+                                    text = "${tr("ইনভয়েস নং", "Inv No.")}: ${c.invoiceNo}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF111613)
+                                )
+                            }
+                        }
+
+                        // Crisp 5-Column Table (Only Non-Empty Items)
+                        Surface(
+                            shape = RoundedCornerShape(4.dp),
+                            border = BorderStroke(1.dp, Color(0xFF1A221E)),
+                            color = Color.White,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(Color(0xFFECEEEB))
+                                        .padding(horizontal = 6.dp, vertical = 6.dp)
+                                ) {
+                                    Text(tr("ক্রম", "Sl"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFF111613), modifier = Modifier.weight(0.45f))
+                                    Text(tr("বিবরণ", "Item"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFF111613), modifier = Modifier.weight(1.7f))
+                                    Text(tr("পরিমাণ", "Qty"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFF111613), textAlign = TextAlign.Center, modifier = Modifier.weight(0.9f))
+                                    Text(tr("একক মূল্য", "Rate"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFF111613), textAlign = TextAlign.End, modifier = Modifier.weight(0.85f))
+                                    Text(tr("মোট", "Total"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFF111613), textAlign = TextAlign.End, modifier = Modifier.weight(0.95f))
+                                }
+                                HorizontalDivider(color = Color(0xFF1A221E))
+                                validItems.forEachIndexed { idx, item ->
+                                    val sl = if (appLang == AppLang.BN) AmountInWords.toBengaliDigits("${idx + 1}") else "${idx + 1}"
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .background(if (idx % 2 == 1) Color(0xFFF8F9F7) else Color.White)
+                                            .padding(horizontal = 6.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(sl, style = MaterialTheme.typography.bodySmall, color = Color(0xFF111613), modifier = Modifier.weight(0.45f))
+                                        Text(item.productName, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = Color(0xFF111613), modifier = Modifier.weight(1.7f))
+                                        Text(ChallanBranding.formatQtyWithUnit(item.quantity, item.unit, appLang), style = MaterialTheme.typography.bodySmall, color = Color(0xFF111613), textAlign = TextAlign.Center, modifier = Modifier.weight(0.9f))
+                                        Text(AmountInWords.formatTakaPlain(item.adjustedRate, appLang), style = MaterialTheme.typography.bodySmall, color = Color(0xFF111613), textAlign = TextAlign.End, modifier = Modifier.weight(0.85f))
+                                        Text(AmountInWords.formatTakaPlain(item.finalTotal, appLang), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = Color(0xFF111613), textAlign = TextAlign.End, modifier = Modifier.weight(0.95f))
+                                    }
+                                    if (idx < validItems.lastIndex) {
+                                        HorizontalDivider(color = Color(0xFFD5D9D5))
+                                    }
+                                }
+                            }
+                        }
+
+                        // Right-aligned Total Amount & Automatic Amount in Words
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.End
+                        ) {
+                            val totalPlain = AmountInWords.formatTakaPlain(c.netPayable, appLang)
                             Text(
-                                text = "মোবাইল: ${c.shopPhone}",
+                                text = when (appLang) {
+                                    AppLang.BN -> "মোট টাকা: $totalPlain টাকা"
+                                    AppLang.EN -> "Total Amount: ₹$totalPlain"
+                                    AppLang.BOTH -> "মোট টাকা / Total: $totalPlain টাকা"
+                                },
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color(0xFF111613)
+                            )
+                            Text(
+                                text = AmountInWords.inWords(c.netPayable, appLang),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color(0xFF2A332E),
+                                textAlign = TextAlign.End
+                            )
+                        }
+
+                        // Strictly NON-ZERO (> 0.005) Payment / Adjustment Rows ONLY
+                        val hasAnyNonZero = abs(c.rateCutTotal) > 0.005 ||
+                            c.goodsReturn > 0.005 ||
+                            c.cashPaid > 0.005 ||
+                            c.onlinePaid > 0.005 ||
+                            c.previousDuePaid > 0.005 ||
+                            c.todayDue > 0.005 ||
+                            updatedTotalDue > 0.005
+
+                        if (hasAnyNonZero) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = Color(0xFFFAF9F6),
+                                border = BorderStroke(1.dp, Color(0xFFCFC8BC)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    if (abs(c.rateCutTotal) > 0.005) {
+                                        ReceiptRow(tr("মোট রেট কাটা", "Rate Cut"), "-${Formatters.rupee(c.rateCutTotal)}", ledgerColors.warningOrange)
+                                    }
+                                    if (c.goodsReturn > 0.005) {
+                                        ReceiptRow(tr("মাল ফেরত বাদ", "Goods Return"), "-${Formatters.rupee(c.goodsReturn)}", ledgerColors.warningOrange)
+                                    }
+                                    if (c.cashPaid > 0.005) {
+                                        ReceiptRow(tr("নগদ ক্যাশ জমা", "Cash Paid"), Formatters.rupee(c.cashPaid), ledgerColors.matchedGreen)
+                                    }
+                                    if (c.onlinePaid > 0.005) {
+                                        ReceiptRow(tr("অনলাইন / UPI জমা", "Online / UPI"), Formatters.rupee(c.onlinePaid), ledgerColors.onlineBlue)
+                                    }
+                                    if (c.previousDuePaid > 0.005) {
+                                        ReceiptRow(tr("পুরনো বাকি আদায়", "Old Due Paid"), Formatters.rupee(c.previousDuePaid), ledgerColors.matchedGreen)
+                                    }
+                                    if (c.todayDue > 0.005) {
+                                        ReceiptRow(tr("আজকের বাকি", "Today Due"), Formatters.rupee(c.todayDue), ledgerColors.dueRed)
+                                    }
+                                    if (existingDueBefore > 0.005) {
+                                        ReceiptRow(tr("পূর্বের বাকি ছিল", "Previous Due"), Formatters.rupee(existingDueBefore))
+                                    }
+                                    if (updatedTotalDue > 0.005) {
+                                        ReceiptRow(tr("বর্তমান মোট বাকি", "Total Shop Due"), Formatters.rupee(updatedTotalDue), ledgerColors.dueRed, bold = true)
+                                    }
+                                }
+                            }
+                        }
+
+                        if (c.note.isNotBlank()) {
+                            Text(
+                                text = "${tr("নোট", "Note")}: ${c.note}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = Color(0xFF4D5752)
+                            )
+                        }
+
+                        HorizontalDivider(color = Color(0xFFDCD6CC))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.Bottom
+                        ) {
+                            Text(
+                                text = "${tr("স্বাক্ষর", "Signature")}: ____________",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color(0xFF2A332E)
+                            )
+                            Text(
+                                text = ChallanBranding.PREPARED_BY,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF0F5C44),
+                                textAlign = TextAlign.End,
+                                modifier = Modifier.weight(1f)
                             )
                         }
                     }
                 }
 
-                // Items Table
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            Text("মাল", style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1.7f))
-                            Text("পরিমাণ", style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.End, modifier = Modifier.weight(0.7f))
-                            Text("রেট", style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.End, modifier = Modifier.weight(0.9f))
-                            Text("মোট", style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
-                        }
-                        HorizontalDivider()
-                        challanWithItems.items.forEach { item ->
-                            Column {
-                                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        text = item.productName,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = FontWeight.Medium,
-                                        modifier = Modifier.weight(1.7f)
-                                    )
-                                    Text(
-                                        text = Formatters.qty(item.quantity),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        textAlign = TextAlign.End,
-                                        modifier = Modifier.weight(0.7f)
-                                    )
-                                    Text(
-                                        text = Formatters.rupee(item.adjustedRate),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        textAlign = TextAlign.End,
-                                        modifier = Modifier.weight(0.9f)
-                                    )
-                                    Text(
-                                        text = Formatters.rupee(item.finalTotal),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        textAlign = TextAlign.End,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                }
-                                if (abs(item.rateCutDiff) > 0.005) {
-                                    Text(
-                                        text = "চালান রেট ${Formatters.rupee(item.challanRate)} • রেট কাটা ${Formatters.rupee(item.rateCutDiff)}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = ledgerColors.warningOrange
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Totals Breakdown
-                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    ReceiptRow("মোট চালান বিল", Formatters.rupee(c.originalBill))
-                    if (abs(c.rateCutTotal) > 0.005) {
-                        ReceiptRow("মোট রেট কাটা", "-${Formatters.rupee(c.rateCutTotal)}", ledgerColors.warningOrange)
-                    }
-                    if (c.goodsReturn > 0.0) {
-                        ReceiptRow("মাল ফেরত বাদ", "-${Formatters.rupee(c.goodsReturn)}", ledgerColors.warningOrange)
-                    }
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                    ReceiptRow("নিট বিল", Formatters.rupee(c.netPayable), MaterialTheme.colorScheme.primary, bold = true)
-                    ReceiptRow("নগদ ক্যাশ জমা", Formatters.rupee(c.cashPaid), ledgerColors.matchedGreen)
-                    if (c.onlinePaid > 0.0) {
-                        ReceiptRow("অনলাইন / UPI জমা", Formatters.rupee(c.onlinePaid), ledgerColors.onlineBlue)
-                    }
-                    if (c.previousDuePaid > 0.0) {
-                        ReceiptRow("পুরনো বাকি আদায়", Formatters.rupee(c.previousDuePaid), ledgerColors.matchedGreen)
-                    }
-                    ReceiptRow("আজকের বাকি", Formatters.rupee(c.todayDue))
-                    ReceiptRow("পূর্বের বাকি ছিল", Formatters.rupee(existingDueBefore))
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                    ReceiptRow(
-                        label = "বর্তমান মোট বাকি",
-                        value = Formatters.rupee(updatedTotalDue),
-                        valueColor = if (updatedTotalDue > 0.0) ledgerColors.dueRed else ledgerColors.matchedGreen,
-                        bold = true
-                    )
-                }
-
-                if (c.note.isNotBlank()) {
-                    Text(
-                        text = "নোট: ${c.note}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                // Action Buttons: Direct A4 PDF Share + A4 Print + WhatsApp Text
+                // 3 Distinct Sharing Buttons + A4 Print
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
-                        onClick = onSharePdfWhatsApp,
-                        colors = ButtonDefaults.buttonColors(containerColor = ledgerColors.whatsappGreen),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("receipt_share_pdf_whatsapp_button")
-                    ) {
-                        Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("PDF ফাইল শেয়ার করুন (WhatsApp)")
-                    }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        OutlinedButton(
-                            onClick = onPrintPdf,
+                        Button(
+                            onClick = onShareImage,
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6A1B9A)),
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier
                                 .weight(1f)
-                                .testTag("receipt_print_pdf_button")
+                                .testTag("receipt_share_image_button")
                         ) {
-                            Icon(Icons.Default.Print, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("A4 প্রিন্ট")
+                            Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(17.dp))
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(tr("ছবি শেয়ার", "Share Image"), maxLines = 1)
                         }
+                        Button(
+                            onClick = onSharePdfWhatsApp,
+                            colors = ButtonDefaults.buttonColors(containerColor = ledgerColors.whatsappGreen),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("receipt_share_pdf_whatsapp_button")
+                        ) {
+                            Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(17.dp))
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(tr("A4 PDF শেয়ার", "Share PDF"), maxLines = 1)
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         Button(
                             onClick = onShareWhatsApp,
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier
-                                .weight(1f)
+                                .weight(1.1f)
                                 .testTag("receipt_whatsapp_button")
                         ) {
-                            Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("WhatsApp টেক্সট")
+                            Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(17.dp))
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(tr("WhatsApp টেক্সট", "WhatsApp Text"), maxLines = 1)
+                        }
+                        OutlinedButton(
+                            onClick = onPrintPdf,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(0.9f)
+                                .testTag("receipt_print_pdf_button")
+                        ) {
+                            Icon(Icons.Default.Print, contentDescription = null, modifier = Modifier.size(17.dp))
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(tr("A4 প্রিন্ট", "Print A4"), maxLines = 1)
                         }
                     }
                 }

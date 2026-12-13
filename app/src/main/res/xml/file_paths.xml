@@ -3,4 +3,7 @@
     <cache-path
         name="generated_pdfs"
         path="pdfs/" />
+    <cache-path
+        name="generated_images"
+        path="images/" />
 </paths>

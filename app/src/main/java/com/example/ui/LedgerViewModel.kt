@@ -81,6 +81,7 @@ data class DraftChallanItem(
     val localId: Long = System.nanoTime(),
     val productName: String = "",
     val quantityText: String = "1",
+    val unit: String = "টি",
     val challanRateText: String = "",
     val adjustedRateText: String = "",
     val adjustedManually: Boolean = false
@@ -306,6 +307,7 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
                     challanId = editingChallanId,
                     productName = d.productName.trim(),
                     quantity = d.quantity,
+                    unit = d.unit.trim().ifBlank { "টি" },
                     challanRate = d.challanRate,
                     adjustedRate = d.adjustedRate,
                     originalTotal = d.originalTotal,
@@ -333,7 +335,7 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
 
             val challan = ChallanEntity(
                 id = editingChallanId,
-                invoiceNo = invoiceNo.trim().ifBlank { suggestInvoiceNo(dateIso) },
+                invoiceNo = invoiceNo.trim(),
                 shopId = shop.id,
                 shopName = shop.name,
                 shopPhone = shop.phone,

@@ -338,6 +338,8 @@ fun ShopLedgerDetailScreen(
     onCallPhone: (String) -> Unit,
     onShareLedgerWhatsApp: (ShopWithStats) -> Unit,
     onPreviewReceipt: (ChallanWithItems) -> Unit,
+    onShareChallanImage: (ChallanWithItems) -> Unit,
+    onShareChallanPdf: (ChallanWithItems) -> Unit,
     onShareChallanWhatsApp: (ChallanWithItems) -> Unit,
     onEditChallan: (ChallanWithItems) -> Unit,
     onDeleteChallan: (Long) -> Unit
@@ -489,6 +491,8 @@ fun ShopLedgerDetailScreen(
                         cw = cw,
                         shopTotalDue = stat.currentTotalDue,
                         onPreviewReceipt = { onPreviewReceipt(cw) },
+                        onShareImage = { onShareChallanImage(cw) },
+                        onSharePdf = { onShareChallanPdf(cw) },
                         onShareWhatsApp = { onShareChallanWhatsApp(cw) },
                         onEdit = { onEditChallan(cw) },
                         onDelete = { onDeleteChallan(cw.challan.id) },

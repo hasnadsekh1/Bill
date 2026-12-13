@@ -76,8 +76,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import com.example.ui.theme.ChalanHisabTheme
 import com.example.util.AppLang
+import com.example.util.ChallanBranding
 import com.example.util.Formatters
 import com.example.util.LocalAppLang
 import com.example.util.OfflineA4PdfGenerator
@@ -242,6 +245,48 @@ private fun ChalanHisabAppContent(
         return
     }
 
+    fun shareChallanImage(cw: ChallanWithItems) {
+        val before = uiState.getExistingDueBeforeChallan(cw.challan)
+        val updated = before + cw.challan.todayDue - cw.challan.previousDuePaid
+        scope.launch {
+            val imgFile = withContext(Dispatchers.IO) {
+                OfflineA4PdfGenerator.generateChallanPngImage(
+                    context = context,
+                    cw = cw,
+                    existingDueBefore = before,
+                    updatedTotalDue = updated,
+                    lang = appLang
+                )
+            }
+            OfflineA4PdfGenerator.shareImageFile(
+                context = context,
+                imageFile = imgFile,
+                title = "${cw.challan.shopName} — ${cw.challan.invoiceNo.ifBlank { Formatters.displayDate(cw.challan.dateIso) }}"
+            )
+        }
+    }
+
+    fun shareChallanPdf(cw: ChallanWithItems) {
+        val before = uiState.getExistingDueBeforeChallan(cw.challan)
+        val updated = before + cw.challan.todayDue - cw.challan.previousDuePaid
+        scope.launch {
+            val pdfFile = withContext(Dispatchers.IO) {
+                OfflineA4PdfGenerator.generateChallanA4Pdf(
+                    context = context,
+                    cw = cw,
+                    existingDueBefore = before,
+                    updatedTotalDue = updated,
+                    lang = appLang
+                )
+            }
+            OfflineA4PdfGenerator.sharePdfFile(
+                context = context,
+                pdfFile = pdfFile,
+                title = "${cw.challan.shopName} — ${cw.challan.invoiceNo.ifBlank { Formatters.displayDate(cw.challan.dateIso) }}"
+            )
+        }
+    }
+
     // 2. Full-Screen Customer Ledger Detail Overlay
     val activeShopLedger = openedShopLedgerId?.let { id ->
         uiState.shopsWithStats.find { it.shop.id == id }
@@ -267,10 +312,12 @@ private fun ChalanHisabAppContent(
                 ShareAndPrintHelper.openWhatsApp(context, stat.shop.phone, text)
             },
             onPreviewReceipt = { previewingChallan = it },
+            onShareChallanImage = ::shareChallanImage,
+            onShareChallanPdf = ::shareChallanPdf,
             onShareChallanWhatsApp = { cw ->
                 val before = uiState.getExistingDueBeforeChallan(cw.challan)
                 val updated = before + cw.challan.todayDue - cw.challan.previousDuePaid
-                val text = ShareAndPrintHelper.buildChallanWhatsAppText(cw, before, updated)
+                val text = ShareAndPrintHelper.buildChallanWhatsAppText(cw, before, updated, appLang)
                 ShareAndPrintHelper.openWhatsApp(context, cw.challan.shopPhone, text)
             },
             onEditChallan = { cw ->
@@ -328,7 +375,25 @@ private fun ChalanHisabAppContent(
                             containerColor = MaterialTheme.colorScheme.surface
                         )
                     )
-                    // 3-Mode Language Switcher Bar (বাংলা | EN | বাংলা+EN)
+                    // Permanent Developer & Operator Branding Badge + 3-Mode Language Switcher
+                    Surface(
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = ChallanBranding.HEADER_FOOTER_BANNER,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 4.dp)
+                                .testTag("brand_header_badge")
+                        )
+                    }
                     Surface(
                         color = MaterialTheme.colorScheme.surface,
                         tonalElevation = 1.dp,
@@ -366,37 +431,56 @@ private fun ChalanHisabAppContent(
                 }
             },
             bottomBar = {
-                NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 4.dp
-                ) {
-                    MainTab.entries.forEach { tab ->
-                        val selected = currentTab == tab
-                        val tabText = biText(tab.bnLabel, tab.enLabel, appLang)
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = { currentTab = tab },
-                            icon = {
-                                Icon(
-                                    imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                    contentDescription = tabText,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                            },
-                            label = {
-                                Text(
-                                    text = tabText,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    maxLines = 1
-                                )
-                            },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = MaterialTheme.colorScheme.primaryContainer
-                            ),
-                            modifier = Modifier.testTag(tab.testTag)
+                Column {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = ChallanBranding.HEADER_FOOTER_BANNER,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 3.dp)
+                                .testTag("brand_footer_badge")
                         )
+                    }
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 4.dp
+                    ) {
+                        MainTab.entries.forEach { tab ->
+                            val selected = currentTab == tab
+                            val tabText = biText(tab.bnLabel, tab.enLabel, appLang)
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { currentTab = tab },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                        contentDescription = tabText,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        text = tabText,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1
+                                    )
+                                },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer
+                                ),
+                                modifier = Modifier.testTag(tab.testTag)
+                            )
+                        }
                     }
                 }
             },
@@ -445,6 +529,8 @@ private fun ChalanHisabAppContent(
                             },
                             onDeleteChallan = viewModel::deleteChallan,
                             onPreviewReceipt = { previewingChallan = it },
+                            onShareChallanImage = ::shareChallanImage,
+                            onShareChallanPdf = ::shareChallanPdf,
                             onShareChallanWhatsApp = { cw ->
                                 val before = uiState.getExistingDueBeforeChallan(cw.challan)
                                 val updated = before + cw.challan.todayDue - cw.challan.previousDuePaid
@@ -463,6 +549,26 @@ private fun ChalanHisabAppContent(
                             onJumpToday = viewModel::jumpToToday,
                             onUpdateCashCount = viewModel::updateCashCount,
                             onResetNotes = viewModel::resetCashCountForSelectedDate,
+                            onShareBossImage = {
+                                scope.launch {
+                                    val imgFile = withContext(Dispatchers.IO) {
+                                        OfflineA4PdfGenerator.generateBossDailyPngImage(
+                                            context = context,
+                                            dateIso = uiState.selectedDateIso,
+                                            summary = uiState.dailySummary,
+                                            expenses = uiState.dailyExpenses,
+                                            cashCount = uiState.currentCashCount,
+                                            challans = uiState.dailyChallans,
+                                            lang = appLang
+                                        )
+                                    }
+                                    OfflineA4PdfGenerator.shareImageFile(
+                                        context = context,
+                                        imageFile = imgFile,
+                                        title = "${biText("মালিকের দৈনিক রিপোর্ট", "Boss Daily Report", appLang)} (${Formatters.displayDate(uiState.selectedDateIso)})"
+                                    )
+                                }
+                            },
                             onSendBossWhatsApp = {
                                 val text = ShareAndPrintHelper.buildBossSettlementWhatsAppText(
                                     dateIso = uiState.selectedDateIso,
@@ -550,27 +656,11 @@ private fun ChalanHisabAppContent(
             existingDueBefore = before,
             updatedTotalDue = updated,
             onDismiss = { previewingChallan = null },
+            onShareImage = { shareChallanImage(cw) },
             onPrintPdf = {
-                ShareAndPrintHelper.printChallanReceipt(context, cw, before, updated)
+                ShareAndPrintHelper.printChallanReceipt(context, cw, before, updated, appLang)
             },
-            onSharePdfWhatsApp = {
-                scope.launch {
-                    val pdfFile = withContext(Dispatchers.IO) {
-                        OfflineA4PdfGenerator.generateChallanA4Pdf(
-                            context = context,
-                            cw = cw,
-                            existingDueBefore = before,
-                            updatedTotalDue = updated,
-                            lang = appLang
-                        )
-                    }
-                    OfflineA4PdfGenerator.sharePdfFile(
-                        context = context,
-                        pdfFile = pdfFile,
-                        title = "${cw.challan.shopName} — ${cw.challan.invoiceNo.ifBlank { Formatters.displayDate(cw.challan.dateIso) }}"
-                    )
-                }
-            },
+            onSharePdfWhatsApp = { shareChallanPdf(cw) },
             onShareWhatsApp = {
                 val text = ShareAndPrintHelper.buildChallanWhatsAppText(cw, before, updated, appLang)
                 ShareAndPrintHelper.openWhatsApp(context, cw.challan.shopPhone, text)

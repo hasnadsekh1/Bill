@@ -52,10 +52,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.filled.Image
 import com.example.data.CashCountEntity
 import com.example.ui.LedgerUiState
 import com.example.ui.components.DateFilterBar
 import com.example.ui.theme.LocalLedgerColors
+import com.example.util.ChallanBranding
 import com.example.util.Formatters
 import com.example.util.tr
 import kotlin.math.abs
@@ -69,6 +71,7 @@ fun CashCounterScreen(
     onJumpToday: () -> Unit,
     onUpdateCashCount: (CashCountEntity) -> Unit,
     onResetNotes: () -> Unit,
+    onShareBossImage: () -> Unit,
     onSendBossWhatsApp: () -> Unit,
     onShareBossPdfWhatsApp: () -> Unit,
     onPrintBossA4: () -> Unit,
@@ -462,57 +465,82 @@ fun CashCounterScreen(
             }
         }
 
-        // Boss A4 PDF Share, Print & WhatsApp Settlement Actions
+        // Boss 3-Way Sharing: PNG Image + A4 PDF + WhatsApp Text + A4 Print
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(
-                    onClick = onShareBossPdfWhatsApp,
-                    colors = ButtonDefaults.buttonColors(containerColor = ledgerColors.whatsappGreen),
-                    shape = RoundedCornerShape(16.dp),
-                    contentPadding = PaddingValues(vertical = 15.dp, horizontal = 16.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("boss_pdf_whatsapp_button")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(20.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "মালিকের A4 PDF ফাইল শেয়ার করুন (WhatsApp)",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Button(
+                        onClick = onShareBossImage,
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6A1B9A)),
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(vertical = 13.dp, horizontal = 8.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("boss_share_image_button")
+                    ) {
+                        Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(tr("ছবি শেয়ার", "Share Image"), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                    }
+
+                    Button(
+                        onClick = onShareBossPdfWhatsApp,
+                        colors = ButtonDefaults.buttonColors(containerColor = ledgerColors.whatsappGreen),
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(vertical = 13.dp, horizontal = 8.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("boss_pdf_whatsapp_button")
+                    ) {
+                        Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(tr("A4 PDF শেয়ার", "Share PDF"), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                    }
                 }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedButton(
-                        onClick = onPrintBossA4,
-                        shape = RoundedCornerShape(14.dp),
-                        contentPadding = PaddingValues(vertical = 13.dp, horizontal = 10.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("boss_print_a4_button")
-                    ) {
-                        Icon(Icons.Default.Print, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("A4 প্রিন্ট", style = MaterialTheme.typography.labelLarge)
-                    }
-
                     Button(
                         onClick = onSendBossWhatsApp,
                         shape = RoundedCornerShape(14.dp),
-                        contentPadding = PaddingValues(vertical = 13.dp, horizontal = 10.dp),
+                        contentPadding = PaddingValues(vertical = 13.dp, horizontal = 8.dp),
                         modifier = Modifier
-                            .weight(1.3f)
+                            .weight(1.2f)
                             .testTag("boss_whatsapp_button")
                     ) {
                         Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("মালিককে রিপোর্ট (WhatsApp)", style = MaterialTheme.typography.labelLarge)
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(tr("WhatsApp টেক্সট", "WhatsApp Text"), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                    }
+
+                    OutlinedButton(
+                        onClick = onPrintBossA4,
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(vertical = 13.dp, horizontal = 8.dp),
+                        modifier = Modifier
+                            .weight(0.9f)
+                            .testTag("boss_print_a4_button")
+                    ) {
+                        Icon(Icons.Default.Print, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(tr("A4 প্রিন্ট", "Print A4"), style = MaterialTheme.typography.labelLarge, maxLines = 1)
                     }
                 }
+
+                Text(
+                    text = ChallanBranding.HEADER_FOOTER_BANNER,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp)
+                )
             }
         }
     }
